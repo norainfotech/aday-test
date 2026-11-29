@@ -73,10 +73,10 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94%}dialog
  <div class="row" style="margin-top:14px"><button id="da_ok">Kaydet</button><div class="sp"></div><button class="sec" id="da_x">Kapat</button></div></dialog>
 
 <dialog id="dk"><h2>Müşteri: <span id="dk_n"></span></h2>
- <div class="row"><div style="flex:1"><label>Durum</label><input id="dk_st" maxlength="300"></div><div style="flex:1"><label>Sonraki adım</label><input id="dk_nx" maxlength="300"></div></div>
- <label>Not</label><textarea id="dk_note" rows="3"></textarea>
+ <div class="row"><div style="flex:1"><label>Tür</label><select id="dk_kind"><option value="">Bilinmiyor</option><option value="araci">Aracı firma</option><option value="son_musteri">Son müşteri</option></select></div><div style="flex:1"><label>Türkiye'den B2B danışmana açık mı?</label><select id="dk_b2b"><option value="">Bilinmiyor</option><option value="evet">Evet</option><option value="hayir">Hayır</option></select></div></div>
+ <label>Kısa not (en fazla bir cümle)</label><input id="dk_note" maxlength="300">
  <h3 style="margin-top:14px">Muhataplar</h3><div id="dk_list"></div>
- <div class="row" style="margin-top:6px"><input id="dk_cn" placeholder="Ad soyad" style="flex:1;min-width:120px;width:auto"><input id="dk_ce" placeholder="E-posta" style="flex:1;min-width:120px;width:auto"><input id="dk_cl" placeholder="LinkedIn linki" style="flex:1;min-width:120px;width:auto"><button class="sec" id="dk_add">Ekle</button></div>
+ <div class="row" style="margin-top:6px"><input id="dk_cn" placeholder="Ad soyad" style="flex:1;min-width:110px;width:auto"><input id="dk_ct" placeholder="Unvan" style="flex:1;min-width:110px;width:auto"><input id="dk_ce" placeholder="E-posta" style="flex:1;min-width:110px;width:auto"><input id="dk_cl" placeholder="LinkedIn linki" style="flex:1;min-width:110px;width:auto"><input id="dk_cs" placeholder="Durum (ör. istek bekliyor)" style="flex:1;min-width:110px;width:auto"><button class="sec" id="dk_add">Ekle</button></div>
  <div class="row" style="margin-top:14px"><button id="dk_ok">Kaydet</button><div class="sp"></div><button class="sec" id="dk_x">Kapat</button></div></dialog>
 
 <script>
@@ -137,6 +137,8 @@ function contacts(){return (CUR.client&&CUR.client.client_contacts)||[]}
 function sentKinds(cid){var row=CUR.procs.filter(function(p){return p.candidate_id===cid})[0];var k=(CUR.sent||[]).filter(function(s){return row&&s.process_id===row.id}).map(function(s){return s.kind});
  (CUR.actions||[]).forEach(function(a){var m=a.meta||{};if(a.kind==='belge'&&(a.status==='gonderildi'||a.status==='tamam')&&m.doc&&((m.candidate_ids||[]).indexOf(cid)>-1||a.candidate_id===cid)&&k.indexOf(m.doc)<0)k.push(m.doc)});return k}
 function critChips(c){if(!c)return '';var L=[['tech','Teknik'],['loc','Konum'],['lang','Dil'],['kind','Tür']];return L.map(function(x){var v=c[x[0]]||{};return '<span class="cr s-'+(v.s||'unk')+'" title="'+esc(v.t||'')+'">'+x[1]+'</span>'}).join('')}
+function pinfo(){var r=CUR.procs.filter(function(p){return p.info})[0];return r?r.info:''}
+var KINDL={araci:'Aracı firma',son_musteri:'Son müşteri'},B2BL={evet:'açık',hayir:'açık değil'};
 function grp(pno){return G.filter(function(g){return g.pno===pno})[0]}
 function nextStep(ai){var d=CUR,A=d.actions,dues=A.filter(due),dr=A.filter(function(a){return a.status==='acik'}),aiA=ai.filter(function(a){return a.kind!=='not'}),rs=d.suggestions||[];
  if(dues.length)return {t:'Takip mesajı at: '+dues[0].title,c:'err'};if(dr.length)return {t:'Taslağı gönder: '+dr[0].title};
@@ -149,12 +151,12 @@ function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job,cs=contacts();
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0];
  var wait=d.actions.filter(function(a){return a.status==='gonderildi'}).length,dr=d.actions.filter(function(a){return a.status==='acik'}).length,nsug=ai.filter(function(a){return a.kind!=='not'}).length+(d.suggestions||[]).length;
  var h='<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><h2 style="margin:0">'+esc(d.pno)+' · '+esc(RL().join(' · '))+'</h2><div class="muted">'+esc(p0.client||'')+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · ilan bağlı değil')
-  +' · Muhatap: '+(cs.length?cs.map(function(c){return esc(c.name)}).join(', '):'<i>yok</i>')+' <a href="#" id="b_cl">düzenle</a></div></div>'
+  +'</div><div class="muted">İlan bilgisi: '+(pinfo()?esc(pinfo()):'<i>yok</i>')+' <a href="#" id="b_inf">'+(pinfo()?'düzenle':'ekle')+'</a></div></div>'
   +'<button class="sec" id="b_mg" title="Bu süreci aynı müşterinin başka bir süreciyle birleştir">Birleştir</button><button id="b_ai">AI Analiz</button></div>';
  // durum özeti
  var nx=nextStep(ai);
  h+='<div class="sb"><div>'+stageLine()+'</div><div class="nx'+(nx.c?' '+nx.c:'')+'">Sıradaki adım: '+esc(nx.t)+'</div>'
-  +'<div class="muted" style="margin-top:4px">'+wait+' cevap bekleniyor · '+dr+' taslak · '+nsug+' öneri'+(d.client&&d.client.next_step?' · <span title="'+esc(d.client.next_step)+'">Müşteri notu: '+esc(d.client.next_step.length>120?d.client.next_step.slice(0,120)+'…':d.client.next_step)+'</span>':'')+'</div>'
+  +'<div class="muted" style="margin-top:4px">'+wait+' cevap bekleniyor · '+dr+' taslak · '+nsug+' öneri'+'</div>'
   +(aiSum?'<div style="margin-top:8px;padding-top:8px;border-top:1px solid #e3e6ec"><span class="src ai" style="margin:0 4px 0 0">YZ</span>'+esc(aiSum.body)+' <span class="muted">('+ago(aiSum.created_at)+')</span></div>':'')+'</div>';
  // adaylar
  var hc=Object.keys(d.crit||{}).length>0;h+='<table><thead><tr><th>Aday</th><th>Durum</th><th>Gönderilen belgeler</th>'+(hc?'<th>Kriterler</th>':'')+'</tr></thead><tbody>'+d.procs.map(function(p){var c=cand(p.candidate_id),sk=sentKinds(p.candidate_id);
@@ -175,10 +177,11 @@ var EMPL={contract:'yalnız sözleşmeli',permanent:'yalnız kadrolu',both:'söz
 function infoHtml(){var d=CUR,cl=d.client||{},cs=contacts(),p0=d.procs[0],h='';
  // müşteri
  var other=G.filter(function(g){return g.pno!==d.pno&&(g.client||'').toLocaleLowerCase('tr')===(p0.client||'').toLocaleLowerCase('tr')});
- h+='<div class="box"><div class="row"><h3 style="margin:0">Müşteri: '+esc(p0.client||'')+'</h3><div class="sp"></div><a href="#" id="b_cl2">düzenle</a></div>'
-  +'<div class="kv" style="margin-top:6px">'+(cl.status?'Durum: '+esc(cl.status)+'<br>':'')+(cl.next_step?'Sonraki adım: '+esc(cl.next_step)+'<br>':'')+(cl.note?'Not: '+esc(cl.note)+'<br>':'')+(!cl.status&&!cl.next_step&&!cl.note?'<span class="muted">Müşteri notu yok.</span>':'')+'</div>'
-  +'<div class="kv" style="margin-top:6px"><b>Muhataplar:</b> '+(cs.length?cs.map(function(c){return esc(c.name)+(c.title?' ('+esc(c.title)+')':'')+(c.email?' · '+esc(c.email):'')+(c.linkedin_url?' · <a href="'+esc(c.linkedin_url)+'" target="_blank" rel="noopener">LinkedIn</a>':'')}).join('<br>'):'<span class="muted">yok</span>')+'</div>'
-  +'<div class="kv" style="margin-top:6px"><b>Bu müşteriyle diğer süreçler:</b> '+(other.length?other.map(function(g){return '<a href="#" data-go="'+esc(g.pno)+'">'+esc(g.pno)+'</a> '+esc(g.roles.join(' · '))+' <span class="muted">('+(g.isOpen?'açık':'kapalı')+', '+ago(g.last)+')</span>'}).join('<br>'):'<span class="muted">yok</span>')+'</div></div>';
+ h+='<div class="box"><div class="row"><h3 style="margin:0">'+esc(p0.client||'')+'</h3><span class="muted">'+(KINDL[cl.kind]||'tür bilinmiyor')+' · B2B: '+(B2BL[cl.b2b]||'bilinmiyor')+'</span><div class="sp"></div><a href="#" id="b_cl2">düzenle</a></div>'
+  +'<div class="kv" style="margin-top:8px"><b>Muhataplar</b>'+(cs.length?cs.map(function(c){return '<div style="margin-top:3px">'+esc(c.name)+(c.title?' <span class="muted">('+esc(c.title)+')</span>':'')+(c.email?' · '+esc(c.email):'')+(c.linkedin_url?' · <a href="'+esc(c.linkedin_url)+'" target="_blank" rel="noopener">LinkedIn</a>':'')+(c.note?' — <span class="muted">'+esc(c.note)+'</span>':'')+'</div>'}).join(''):' <span class="muted">yok</span>')+'</div>'
+  +(cl.note?'<div class="kv" style="margin-top:8px"><b>Not:</b> '+esc(cl.note)+'</div>':'')
+  +'<div class="kv" style="margin-top:8px"><b>Bu müşteriyle diğer süreçler:</b> '+(other.length?other.map(function(g){return '<a href="#" data-go="'+esc(g.pno)+'">'+esc(g.pno)+'</a> '+esc(g.roles.join(' · '))+' <span class="muted">('+(g.isOpen?'açık':'kapalı')+', '+ago(g.last)+')</span>'}).join('<br>'):'<span class="muted">yok</span>')+'</div>'
+  +(cl.status||cl.next_step?'<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">Eski tablo notları</summary><div class="kv" style="white-space:pre-wrap">'+esc([cl.status,cl.next_step].filter(Boolean).join('\n'))+'</div></details>':'')+'</div>';
  // adaylar
  h+=d.procs.map(function(p){var c=cand(p.candidate_id),pf=c.prefs||{},wr=pf.work_rights,rl=pf.reloc,lg=Array.isArray(pf.langs)?pf.langs:[];
   var oth=(D.procs||[]).filter(function(r){return r.candidate_id===p.candidate_id&&r.process_no!==d.pno});
@@ -210,6 +213,7 @@ $('det').addEventListener('change',function(e){var t=e.target;
   call(Object.assign({action:'status',process_id:t.getAttribute('data-ps'),status:st},ex)).then(function(j){if(!j.ok)alert('Kaydedilemedi: '+(j.error||j._s));refresh()})}});
 $('det').addEventListener('click',function(e){var b=e.target.closest('button,a');if(!b)return;var g=function(k){return b.getAttribute(k)};
  if(b.id==='b_cl'||b.id==='b_cl2'){e.preventDefault();openClient();return}
+ if(b.id==='b_inf'){e.preventDefault();var v=prompt('İlan bilgisi (çalışma şekli, son müşteri, tür, süre…)',pinfo());if(v===null)return;call({action:'info_save',process_no:CUR.pno,info:v}).then(function(j){if(!j.ok)alert('Kaydedilemedi: '+(j.error||j._s));openDetail(CUR.pno,false)});return}
  if(g('data-tab')){e.preventDefault();TAB=g('data-tab');renderDetail();return}
  if(g('data-go')){e.preventDefault();openDetail(g('data-go'),true);return}
  if(b.id==='b_mg'){mergeInto();return}
@@ -361,10 +365,11 @@ function mergeInto(){var cl=CUR.procs[0].client,L=G.filter(function(g){return g.
  call({action:'merge',from:CUR.pno,to:to}).then(function(j){if(!j.ok){alert('Birleştirilemedi: '+(j.error||j._s));return}CUR=null;return loadList().then(function(){return openDetail(to,true)})})}
 
 // ---- müşteri / muhatap ----
-function openClient(){var c=CUR.client||{};$('dk_n').textContent=CUR.procs[0].client||'';$('dk_st').value=c.status||'';$('dk_nx').value=c.next_step||'';$('dk_note').value=c.note||'';drawContacts();$('dk').showModal()}
-function drawContacts(){var cs=contacts();$('dk_list').innerHTML=cs.length?cs.map(function(c){return '<div class="row" style="padding:4px 0;border-top:1px solid #eef0f4"><div style="flex:1"><b>'+esc(c.name)+'</b> '+(c.title?'<span class="muted">'+esc(c.title)+'</span>':'')+'<div class="muted">'+esc(c.email||'')+(c.linkedin_url?' · <a href="'+esc(c.linkedin_url)+'" target="_blank" rel="noopener">LinkedIn</a>':'')+'</div></div><button class="red" data-kd="'+c.id+'" style="padding:4px 10px;font-size:12px">Sil</button></div>'}).join(''):'<p class="muted">Muhatap yok.</p>'}
-function ensureClient(){return call({action:'client_save',name:CUR.procs[0].client,status:$('dk_st').value,next_step:$('dk_nx').value,note:$('dk_note').value}).then(function(j){return j.id})}
-$('dk_add').onclick=function(){var n=$('dk_cn').value.trim();if(!n){alert('Ad gerekli.');return}ensureClient().then(function(id){return call({action:'contact_save',client_id:id,name:n,email:$('dk_ce').value,linkedin_url:$('dk_cl').value})}).then(function(){$('dk_cn').value=$('dk_ce').value=$('dk_cl').value='';return openDetail(CUR.pno,false)}).then(drawContacts)};
+function openClient(){var c=CUR.client||{};$('dk_n').textContent=CUR.procs[0].client||'';$('dk_kind').value=c.kind||'';$('dk_b2b').value=c.b2b||'';$('dk_note').value=c.note||'';drawContacts();$('dk').showModal()}
+function drawContacts(){var cs=contacts();$('dk_list').innerHTML=cs.length?cs.map(function(c){return '<div class="row" style="padding:6px 0;border-top:1px solid #eef0f4"><div style="flex:1;min-width:180px"><b>'+esc(c.name)+'</b> '+(c.title?'<span class="muted">'+esc(c.title)+'</span>':'')+'<div class="muted">'+esc(c.email||'')+(c.linkedin_url?' · <a href="'+esc(c.linkedin_url)+'" target="_blank" rel="noopener">LinkedIn</a>':'')+'</div></div>'+'<input data-ks="'+c.id+'" value="'+esc(c.note||'')+'" placeholder="Durum" style="flex:1;min-width:160px;width:auto;padding:5px 8px;font-size:13px"><button class="red" data-kd="'+c.id+'" style="padding:4px 10px;font-size:12px">Sil</button></div>'}).join(''):'<p class="muted">Muhatap yok.</p>'}
+function ensureClient(){return call({action:'client_save',name:CUR.procs[0].client,kind:$('dk_kind').value,b2b:$('dk_b2b').value,note:$('dk_note').value}).then(function(j){return j.id})}
+$('dk_add').onclick=function(){var n=$('dk_cn').value.trim();if(!n){alert('Ad gerekli.');return}ensureClient().then(function(id){return call({action:'contact_save',client_id:id,name:n,title:$('dk_ct').value,email:$('dk_ce').value,linkedin_url:$('dk_cl').value,note:$('dk_cs').value})}).then(function(){$('dk_cn').value=$('dk_ct').value=$('dk_ce').value=$('dk_cl').value=$('dk_cs').value='';return openDetail(CUR.pno,false)}).then(drawContacts)};
+$('dk_list').onchange=function(e){var t=e.target.closest('[data-ks]');if(!t)return;call({action:'contact_save',id:t.getAttribute('data-ks'),note:t.value}).then(function(){return openDetail(CUR.pno,false)})};
 $('dk_list').onclick=function(e){var b=e.target.closest('[data-kd]');if(!b||!confirm('Muhatap silinsin mi?'))return;call({action:'contact_save',id:b.getAttribute('data-kd'),delete:true}).then(function(){return openDetail(CUR.pno,false)}).then(drawContacts)};
 $('dk_ok').onclick=function(){ensureClient().then(function(){$('dk').close();return openDetail(CUR.pno,false)})};
 $('dk_x').onclick=function(){$('dk').close()};
