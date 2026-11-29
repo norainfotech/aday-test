@@ -57,12 +57,16 @@ function pgProfile(expected) {
     let top = null;
     for (let i = 0; i < 40; i++) { top = document.querySelector('main section'); if (top && top.querySelector('h1,h2')) break; await new Promise((r) => setTimeout(r, 500)); }
     if (!top) return { err: 'Profil sayfası açılmadı' + (/login|checkpoint|authwall/.test(location.href) ? ' (LinkedIn oturumu yok)' : '') };
-    const name = T(top.querySelector('h1,h2'));
-    const els = [...top.querySelectorAll('a,button')];
+    const h = top.querySelector('h1,h2'), name = T(h);
+    // yalnız profil başlığı: isimden yukarı, butonların bulunduğu kutuya kadar
+    const isAct = (e) => /^(Mesaj gönder|Mesaj|Message|Bağlantı kur|Connect|Beklemede|Pending|Takip et|Follow)$/.test(T(e));
+    let box = h; while (box && box !== top && ![...box.querySelectorAll('a,button')].some(isAct)) box = box.parentElement;
+    box = box || top;
+    const els = [...box.querySelectorAll('a,button')];
     const byTxt = (re) => els.find((e) => re.test(T(e)));
     const exp = norm(expected).split(' ').filter(Boolean), got = norm(name);
     const nameOk = exp.length ? (got.includes(exp[0]) && got.includes(exp[exp.length - 1])) : false;
-    const head = top.innerText || '';
+    const head = box.innerText || '';
     const msg = byTxt(/^(Mesaj gönder|Mesaj|Message)$/);
     return {
       name, nameOk,
