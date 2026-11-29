@@ -154,7 +154,9 @@ $('e_ok').onclick=function(){var y=$('e_y').value.trim();call({action:'update',i
 
 // ---- Arama: aday x ilan eşleşmeleri (Teknik / Konum / Dil), ilana göre gruplu ----
 var CR=[['tech','Teknik'],['loc','Konum'],['lang','Dil'],['kind','Tür']],ST={hazir:'Hazır',dogrulanmali:'Doğrulanmalı',kismen:'Kısmen',elendi:'Elendi'},EMPL={contract:'Sözleşmeli',permanent:'Kadrolu'},OPEN={};
-var CACHE=null;
+var CACHE=null,DIRTY=false;
+// başka sekmede (Süreçler) bilgi girilmiş olabilir: sayfaya dönünce sonraki aramada taze oku
+document.addEventListener('visibilitychange',function(){if(!document.hidden)DIRTY=true});
 function stc(s){return {ok:'✓',part:'~',unk:'?',no:'✗'}[s]||'•'}
 function stn(s){return {ok:'Uygun',part:'Kısmen',unk:'Bilinmiyor',no:'Uygun değil'}[s]||''}
 async function loadCache(run){
@@ -167,7 +169,7 @@ async function liveElendi(list,run){var out={},q=list.slice(),done=0;
  async function w(){while(q.length&&run===RUN){var c=q.shift();try{var j=await call({action:'match',id:c.id,status:'elendi'});out[c.id]=j.jobs||[]}catch(e){out[c.id]=[]}done++;$('sm').textContent='Elenenler taranıyor '+done+'/'+(done+q.length)+'…'}}
  await Promise.all([w(),w(),w()]);return out}
 var MODE='m',UNM=null,UF='',UN=60;
-async function search(){if(MODE==='u')return searchUnm();var run=++RUN;if(!CVS.length){$('res').innerHTML='<span class="muted">Henüz aday yok.</span>';$('sm').textContent='';return}
+async function search(){if(MODE==='u')return searchUnm();var run=++RUN;if(DIRTY){DIRTY=false;try{CVS=(await call({action:'list'})).cvs||CVS}catch(e){}CACHE=null}if(!CVS.length){$('res').innerHTML='<span class="muted">Henüz aday yok.</span>';$('sm').textContent='';return}
  var st=$('st').value,emp=$('emp').value,q=$('q').value.trim().toLowerCase();
  var candOk=function(c){return !q||[c.full_name,c.headline,c.country,(c.skills||[]).join(' ')].join(' ').toLowerCase().indexOf(q)>-1};
  var jobsBy={};
