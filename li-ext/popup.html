@@ -16,8 +16,11 @@ button:disabled{opacity:.5}
 <h1>Nora LinkedIn</h1>
 <div id="login" class="hide">
   <div class="muted">Panelde kullandığın e-postayla giriş yap.</div>
-  <div id="s1"><input id="em" type="email" value="kerem@norainfotech.com"><button id="b_otp">Kod gönder</button></div>
-  <div id="s2" class="hide"><input id="code" inputmode="numeric" placeholder="E-postadaki kod"><button id="b_ver">Giriş yap</button></div>
+  <div id="s1"><input id="em" type="email" value="kerem@norainfotech.com"><button id="b_otp">Giriş linki gönder</button></div>
+  <div id="s2" class="hide">
+    <div class="muted">E-postadaki giriş linkine tıkla. Açılan sayfa hata verir, sorun değil: o sayfanın adres çubuğundaki adresin tamamını kopyalayıp buraya yapıştır.</div>
+    <input id="lnk" placeholder="http://localhost:3000/#access_token=..."><button id="b_lnk">Giriş yap</button>
+  </div>
   <div id="lm" class="muted"></div>
 </div>
 <div id="main" class="hide">

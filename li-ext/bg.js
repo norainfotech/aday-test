@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.0';
+const VER = '1.0.1';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
@@ -293,6 +293,18 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
         chrome.alarms.create('tick', { periodInMinutes: 3 });
         const s = await api({ action: 'status' }).catch((e) => ({ error: e.message }));
         return reply({ ok: !s.error, error: s.error });
+      }
+      if (m.t === 'link') {
+        // e-postadaki giriş linkinin açtığı adresten oturumu alır (kod yerine link gelen hesaplar için)
+        const h = String(m.url || '').split('#')[1] || '';
+        const q = Object.fromEntries(new URLSearchParams(h));
+        if (!q.access_token || !q.refresh_token) return reply({ ok: false, error: 'Adreste giriş bilgisi yok. Adres çubuğundaki adresin tamamını kopyala.' });
+        let email = null; try { email = JSON.parse(atob(q.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email; } catch (e) { /* boş */ }
+        await put({ sess: { access_token: q.access_token, refresh_token: q.refresh_token, expires_at: +q.expires_at || Math.floor(Date.now() / 1000) + (+q.expires_in || 3600), email } });
+        chrome.alarms.create('tick', { periodInMinutes: 3 });
+        const s = await api({ action: 'status' }).catch((e) => ({ error: e.message }));
+        if (s.error) { await put({ sess: null }); return reply({ ok: false, error: 'Giriş başarısız: ' + s.error }); }
+        return reply({ ok: true });
       }
       if (m.t === 'status') return reply(Object.assign({ ok: true, ver: VER, email: ((await st('sess')) || {}).email || null, paused: !!(await st('paused')), log: (await st('log')) || [] }, await api({ action: 'status' }).catch((e) => ({ error: e.message }))));
       if (m.t === 'send') return reply({ ok: true, msg: await lock(() => sendNext(true)) });
