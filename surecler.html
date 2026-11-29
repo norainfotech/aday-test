@@ -94,6 +94,8 @@ var DOCS=['ozet_pdf','anonim_cv','cv'],DOCL={ozet_pdf:'Özet',anonim_cv:'Anonim 
 var KL={soru:'Soru',cv:'CV',belge:'Belge',mesaj:'Mesaj',not:'Not',durum:'Durum'};
 var D=null,G=[],CUR=null,SEL={},CMP=null,NOTE=null,TAB='is',LASTL=[];
 function fmt(t){return t?new Date(t).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit'}):''}
+function dm(t){var x=new Date(t);return ('0'+x.getDate()).slice(-2)+'.'+('0'+(x.getMonth()+1)).slice(-2)}
+function hm(t){var x=new Date(t);return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
 function agol(t){if(!t)return '';var x=new Date(t),y=new Date();x.setHours(0,0,0,0);y.setHours(0,0,0,0);var d=Math.round((y-x)/864e5);return d<=0?'bugün':d===1?'dün':d+' gün önce'}
 function ago(t){return cap(agol(t))}
 // Etiket ve cümle başları büyük harf (Türkçe i→İ)
@@ -146,12 +148,12 @@ function pinfo(){var r=CUR.procs.filter(function(p){return p.info})[0];return r?
 var KINDL={araci:'Aracı firma',son_musteri:'Son müşteri'},B2BL={evet:'Açık',hayir:'Açık değil'};
 function grp(pno){return G.filter(function(g){return g.pno===pno})[0]}
 function nextStep(ai){var d=CUR,A=d.actions,dues=A.filter(due),dr=A.filter(function(a){return a.status==='acik'}),aiA=ai.filter(function(a){return a.kind!=='not'}),rs=d.suggestions||[];
- if(dues.length)return {t:'Takip mesajı at: '+dues[0].title,c:'err'};if(dr.length)return {t:'Taslağı gönder: '+dr[0].title};
+ if(dues.length)return {t:'Takip mesajı at. '+dm(dues[0].sent_at)+' tarihli "'+dues[0].title+'" mesajına cevap gelmedi.',c:'err'};if(dr.length)return {t:'Taslağı gönder: '+dr[0].title};
  if(aiA.length)return {t:(aiA[0].candidate_id?cname(aiA[0].candidate_id)+': ':'')+aiA[0].title};if(rs.length)return {t:rs[0].title};var w=A.filter(function(a){return a.status==='gonderildi'&&a.sent_at}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))})[0];
- if(w)return {t:'Cevap bekle · Takip zamanı '+fmt(new Date(new Date(w.sent_at).getTime()+48*3600e3))+' ('+w.title+')'};return {t:'Bekleyen iş yok'}}
+ if(w){var tz=new Date(new Date(w.sent_at).getTime()+48*3600e3);return {t:'Müşteriden cevap bekleniyor. Gelmezse '+dm(tz)+' saat '+hm(tz)+'\'den sonra takip mesajı at.'}}return {t:'Bekleyen iş yok'}}
 function stageLine(){var A=CUR.actions.filter(function(a){return a.side==='musteri'&&a.sent_at&&(a.status==='gonderildi'||a.status==='tamam')}).sort(function(a,b){return String(b.sent_at).localeCompare(String(a.sent_at))});
  if(!A.length)return 'Müşteriyle henüz iletişim yok.';var l=A[0];
- return 'Son müşteri teması: '+esc(l.title)+' ('+fmt(l.sent_at)+')'+(l.status==='gonderildi'?' · <b'+(due(l)?' class="err"':'')+'>Cevap bekleniyor, '+agol(l.sent_at)+'</b>':' · Cevap alındı')}
+ return 'Son müşteri teması: '+dm(l.sent_at)+' — '+esc(l.title)+(l.status==='gonderildi'?' · <b'+(due(l)?' class="err"':'')+'>Cevap gelmedi</b>':' · Cevap alındı')}
 function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job,cs=contacts();
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0];
  var wait=d.actions.filter(function(a){return a.status==='gonderildi'}).length,dr=d.actions.filter(function(a){return a.status==='acik'}).length,nsug=ai.filter(function(a){return a.kind!=='not'}).length+(d.suggestions||[]).length;
@@ -164,9 +166,8 @@ function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job,cs=contacts();
   +'<div class="muted" style="margin-top:4px">'+wait+' cevap bekleniyor · '+dr+' taslak · '+nsug+' öneri'+'</div>'
   +(aiSum?'<div style="margin-top:8px;padding-top:8px;border-top:1px solid #e3e6ec"><span class="src ai" style="margin:0 4px 0 0">YZ</span>'+esc(cap(aiSum.body))+' <span class="muted">('+ago(aiSum.created_at)+')</span></div>':'')+'</div>';
  // adaylar
- var hc=Object.keys(d.crit||{}).length>0;h+='<table><thead><tr><th>Aday</th><th>Durum</th><th>Gönderilen belgeler</th>'+(hc?'<th>Kriterler</th>':'')+'</tr></thead><tbody>'+d.procs.map(function(p){var c=cand(p.candidate_id),sk=sentKinds(p.candidate_id);
-  return '<tr><td><b>'+esc(c.full_name||'?')+'</b> <span class="muted">'+esc(c.nora_code||'')+'</span>'+(RL().length>1?'<div class="muted">Rol: <b>'+esc(roleOfC(p.candidate_id))+'</b></div>':'')+'</td><td><select data-ps="'+esc(p.id)+'" style="padding:4px 6px;font-size:13px">'+Object.keys(STL).map(function(s){return '<option value="'+s+'"'+(s===p.status?' selected':'')+'>'+STL[s]+'</option>'}).join('')+'</select>'+(p.loss_reason?'<div class="muted">'+esc(p.loss_reason)+'</div>':'')+'</td><td>'
-   +DOCS.map(function(k){var y=sk.indexOf(k)>-1;return '<span class="doc '+(y?'y':'n')+'">'+DOCL[k]+(y?' ✓':' –')+'</span>'}).join('')+'</td>'+(hc?'<td>'+critChips(d.crit&&d.crit[p.candidate_id])+'</td>':'')+'</tr>'}).join('')+'</tbody></table>';
+ var hc=Object.keys(d.crit||{}).length>0;h+='<table><thead><tr><th>Aday</th><th>Durum</th>'+(hc?'<th>Kriterler</th>':'')+'</tr></thead><tbody>'+d.procs.map(function(p){var c=cand(p.candidate_id),sk=sentKinds(p.candidate_id);
+  return '<tr><td><b>'+esc(c.full_name||'?')+'</b> <span class="muted">'+esc(c.nora_code||'')+'</span>'+'<div class="muted">'+[RL().length>1?'Rol: <b>'+esc(roleOfC(p.candidate_id))+'</b>':'',sk.length?'Gönderilen: '+DOCS.filter(function(k){return sk.indexOf(k)>-1}).map(function(k){return DOCL[k]}).join(', '):'Henüz belge gönderilmedi'].filter(Boolean).join(' · ')+'</div></td><td><select data-ps="'+esc(p.id)+'" style="padding:4px 6px;font-size:13px">'+Object.keys(STL).map(function(s){return '<option value="'+s+'"'+(s===p.status?' selected':'')+'>'+STL[s]+'</option>'}).join('')+'</select>'+(p.loss_reason?'<div class="muted">'+esc(p.loss_reason)+'</div>':'')+'</td>'+(hc?'<td>'+critChips(d.crit&&d.crit[p.candidate_id])+'</td>':'')+'</tr>'}).join('')+'</tbody></table>';
  var tl=d.actions.filter(function(a){return a.status==='gonderildi'||a.status==='tamam'});
  h+='<div class="tabs"><a data-tab="is"'+(TAB==='is'?' class="on"':'')+'>Yapılacaklar ('+(wait+dr+nsug)+')</a><a data-tab="bilgi"'+(TAB==='bilgi'?' class="on"':'')+'>Bilgiler</a><a data-tab="gecmis"'+(TAB==='gecmis'?' class="on"':'')+'>Geçmiş ('+tl.length+')</a></div>';
  if(TAB==='is'){h+='<div class="cols">'+['aday','musteri'].map(function(side){return '<div class="col"><h3>'+(side==='aday'?'Aday tarafı':'Müşteri tarafı')+'</h3>'+sideHtml(side,ai)+'</div>'}).join('')+'</div>';
@@ -202,9 +203,9 @@ function infoHtml(){var d=CUR,cl=d.client||{},cs=contacts(),p0=d.procs[0],h='';
 function sideHtml(side,ai){var d=CUR,h='';
  var rs=(d.suggestions||[]).filter(function(s){return s.side===side}),as=ai.filter(function(a){return a.side===side&&a.kind!=='not'});
  var open=d.actions.filter(function(a){return a.side===side&&(a.status==='acik'||a.status==='gonderildi')});
- if(open.length){h+='<div class="muted" style="margin-bottom:2px">Yapılacaklar</div>'+open.map(function(a){var dd=due(a);
-  return '<div class="it"><div class="tt">'+(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+' '+(a.status==='acik'?'<span class="bd bd-open">Taslak</span>':'<span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':'Gönderildi')+' · '+ago(a.sent_at)+'</span>')+'</div>'
-   +'<div class="bt">'+(a.status==='acik'?'<button data-op="'+a.id+'">Aç</button><button class="sec" data-akn="'+a.id+'">Cevabı biliyorum</button>':'<button data-an="'+a.id+'">Cevap gir</button><button class="sec" data-fu="'+a.id+'">Takip mesajı</button><button class="sec" data-op="'+a.id+'">Gör</button>')+'</div></div>'}).join('')}
+ if(open.length){h+='<div class="muted" style="margin-bottom:2px">Bekleyen işler</div>'+open.map(function(a){var dd=due(a);
+  return '<div class="it"><div class="tt">'+(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+' '+(a.status==='acik'?'<span class="bd bd-open">Taslak</span>':'<span class="bd '+(dd?'bd-due':'bd-wait')+'">'+dm(a.sent_at)+' gönderildi · '+(dd?'Takip zamanı':'Cevap bekleniyor')+'</span>')+'</div>'
+   +'<div class="bt">'+(a.status==='acik'?'<button data-op="'+a.id+'">Aç</button><button class="sec" data-akn="'+a.id+'">Cevabı biliyorum</button>':'<button data-an="'+a.id+'">Cevap geldi</button><button class="sec" data-fu="'+a.id+'">Takip mesajı yaz</button><button class="sec" data-op="'+a.id+'">Gönderileni gör</button>')+'</div></div>'}).join('')}
  if(as.length||rs.length){h+='<div class="muted" style="margin:10px 0 2px">Öneriler</div>';
   h+=as.map(function(a){var m=a.meta||{};return '<div class="it"><div class="tt">'+(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+'<span class="src ai">YZ</span></div>'+(m.why?'<div class="muted">'+esc(cap(m.why))+'</div>':'')+'<div class="bt"><button data-ao="'+a.id+'">Onayla</button>'+(a.kind!=='belge'?'<button class="sec" data-akn="'+a.id+'">Cevabı biliyorum</button>':'')+'<button class="sec" data-ax="'+a.id+'">Geç</button></div></div>'}).join('');
   h+=rs.map(function(s){var mergeable=s.kind!=='belge'||s.doc==='ozet_pdf';return '<div class="it"><div class="tt">'+(mergeable?'<input type="checkbox" data-sk="'+esc(s.key)+'"'+(SEL[s.key]?' checked':'')+' style="width:auto;margin-right:6px">':'')+(s.candidate_id&&s.kind!=='belge'?esc(cname(s.candidate_id))+': ':'')+esc(s.title)+'<span class="src">Kural</span></div><div class="muted">'+esc(cap(s.reason||''))+'</div><div class="bt"><button data-hz="'+esc(s.key)+'">Hazırla</button>'+(s.kind!=='belge'?'<button class="sec" data-kn="'+esc(s.key)+'">Cevabı biliyorum</button>':'')+'<button class="sec" data-gc="'+esc(s.key)+'">Geç</button></div></div>'}).join('');
