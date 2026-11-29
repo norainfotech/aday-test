@@ -101,8 +101,9 @@ function build(){var by={},jobs={};(D.jobs||[]).forEach(function(x){jobs[x.id]=x
  (D.procs||[]).forEach(function(p){var k=p.process_no||p.id;var g=by[k]||(by[k]={pno:k,rows:[],client:p.client,role:p.role,job:null,acts:[],last:p.created_at,created:p.created_at});g.rows.push(p);if(p.job_id&&jobs[p.job_id])g.job=jobs[p.job_id];
   [p.updated_at,p.created_at].forEach(function(t){if(t&&t>g.last)g.last=t});if(p.created_at<g.created)g.created=p.created_at});
  (D.acts||[]).forEach(function(a){var g=by[a.process_no];if(!g)return;g.acts.push(a);[a.updated_at,a.sent_at,a.done_at].forEach(function(t){if(t&&t>g.last)g.last=t})});
- G=Object.keys(by).map(function(k){var g=by[k];g.names=g.rows.map(function(r){return D.names[r.candidate_id]||'?'});g.due=g.acts.filter(due).length;g.draft=g.acts.filter(function(a){return a.status==='acik'}).length;g.wait=g.acts.filter(function(a){return a.status==='gonderildi'}).length;g.isOpen=g.rows.some(function(r){return OPEN.indexOf(r.status)>-1});return g});
+ G=Object.keys(by).map(function(k){var g=by[k];g.roles=dist(g.rows.map(function(r){return jobs[r.job_id]?jobs[r.job_id].title:r.role}));g.names=g.rows.map(function(r){return D.names[r.candidate_id]||'?'});g.due=g.acts.filter(due).length;g.draft=g.acts.filter(function(a){return a.status==='acik'}).length;g.wait=g.acts.filter(function(a){return a.status==='gonderildi'}).length;g.isOpen=g.rows.some(function(r){return OPEN.indexOf(r.status)>-1});return g});
  G.sort(function(a,b){return (b.due-a.due)||String(b.last).localeCompare(String(a.last))})}
+function dist(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 function opts(el,label,vals){var cur=el.value;el.innerHTML='<option value="">'+label+'</option>'+vals.map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
 function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i}).sort(function(a,b){return a.localeCompare(b,'tr')})}
 function fillFilters(){opts($('fcl'),'Tüm müşteriler',uniq(G.map(function(g){return g.client||''})));opts($('fca'),'Tüm adaylar',uniq([].concat.apply([],G.map(function(g){return g.names}))))}
@@ -110,11 +111,11 @@ function render(){var q=$('q').value.trim().toLocaleLowerCase('tr'),cl=$('fcl').
  var L=G.filter(function(g){if(cl&&g.client!==cl)return false;if(ca&&g.names.indexOf(ca)<0)return false;
   if(st==='open'&&!g.isOpen)return false;if(st!=='open'&&st!=='all'&&!g.rows.some(function(r){return r.status===st}))return false;
   if(dt&&(Date.now()-new Date(g.last))>dt*864e5)return false;if(du&&!(g.due||g.draft))return false;
-  if(q&&[g.pno,g.role,g.client,g.names.join(' '),g.job&&g.job.title].join(' ').toLocaleLowerCase('tr').indexOf(q)<0)return false;return true});
+  if(q&&[g.pno,g.roles.join(' '),g.client,g.names.join(' '),g.job&&g.job.title].join(' ').toLocaleLowerCase('tr').indexOf(q)<0)return false;return true});
  var dueAll=G.reduce(function(s,g){return s+g.due},0),drAll=G.reduce(function(s,g){return s+g.draft},0);
  $('sum').innerHTML=L.length+' süreç'+(dueAll?' · <b class="err">'+dueAll+' takip zamanı geçti</b>':'')+(drAll?' · '+drAll+' taslak bekliyor':'');
  $('tb').innerHTML=L.length?L.map(function(g){var stc={};g.rows.forEach(function(r){stc[r.status]=(stc[r.status]||0)+1});
-  return '<tr class="pr'+(CUR&&CUR.pno===g.pno?' on':'')+'" data-p="'+esc(g.pno)+'"><td><b>'+esc(g.pno)+'</b></td><td>'+esc(g.job?g.job.title:g.role)+'</td><td>'+esc(g.client||'')+'</td><td>'+g.names.map(esc).join(', ')+'</td><td>'
+  return '<tr class="pr'+(CUR&&CUR.pno===g.pno?' on':'')+'" data-p="'+esc(g.pno)+'"><td><b>'+esc(g.pno)+'</b></td><td>'+esc(g.roles.join(' · '))+'</td><td>'+esc(g.client||'')+'</td><td>'+g.names.map(esc).join(', ')+'</td><td>'
    +Object.keys(stc).map(function(s){return '<span class="st st-'+s+'">'+STL[s]+(g.rows.length>1?' '+stc[s]:'')+'</span>'}).join('')+'</td><td>'
    +(g.due?'<span class="bd bd-due" title="Takip zamanı geçti">'+g.due+'</span> ':'')+(g.draft?'<span class="bd bd-open" title="Taslak">'+g.draft+'</span> ':'')+(g.wait?'<span class="bd bd-wait" title="Cevap bekleniyor">'+g.wait+'</span>':'')+'</td><td class="muted">'+ago(g.last)+'</td></tr>'}).join('')
   :'<tr><td colspan="7" class="muted">Bu filtrede süreç yok.</td></tr>'}
@@ -132,12 +133,12 @@ function sentKinds(cid){var row=CUR.procs.filter(function(p){return p.candidate_
  (CUR.actions||[]).forEach(function(a){var m=a.meta||{};if(a.kind==='belge'&&(a.status==='gonderildi'||a.status==='tamam')&&m.doc&&((m.candidate_ids||[]).indexOf(cid)>-1||a.candidate_id===cid)&&k.indexOf(m.doc)<0)k.push(m.doc)});return k}
 function critChips(c){if(!c)return '';var L=[['tech','Teknik'],['loc','Konum'],['lang','Dil'],['kind','Tür']];return L.map(function(x){var v=c[x[0]]||{};return '<span class="cr s-'+(v.s||'unk')+'" title="'+esc(v.t||'')+'">'+x[1]+'</span>'}).join('')}
 function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job,cs=contacts();
- var h='<div class="row"><div><h2 style="margin:0">'+esc(d.pno)+' · '+esc(job?job.title:p0.role)+'</h2><div class="muted">'+esc(p0.client||'')+(job&&job.location?' · '+esc(job.location):'')+(job&&job.apply_url?' · <a href="'+esc(job.apply_url)+'" target="_blank" rel="noopener">İlan ↗</a>':' · ilan bağlı değil')+'</div></div><div class="sp"></div>'
-  +'<button id="b_ai">AI Analiz</button><button class="sec" id="b_close" title="Kapat">×</button></div>';
+ var h='<div class="row"><div><h2 style="margin:0">'+esc(d.pno)+' · '+esc(RL().join(' · '))+'</h2><div class="muted">'+esc(p0.client||'')+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · ilan bağlı değil')+'</div></div><div class="sp"></div>'
+  +'<button class="sec" id="b_mg" title="Bu süreci aynı müşterinin başka bir süreciyle birleştir">Birleştir</button><button id="b_ai">AI Analiz</button><button class="sec" id="b_close" title="Kapat">×</button></div>';
  h+='<div class="muted" style="margin:8px 0 14px">Muhatap: '+(cs.length?cs.map(function(c){return esc(c.name)+(c.email?' &lt;'+esc(c.email)+'&gt;':'')+(c.linkedin_url?' <a href="'+esc(c.linkedin_url)+'" target="_blank" rel="noopener">in</a>':'')}).join(' · '):'<i>kayıtlı muhatap yok</i>')+' · <a href="#" id="b_cl">düzenle</a>'+(d.client&&d.client.next_step?'<br>Sonraki adım (müşteri): '+esc(d.client.next_step):'')+'</div>';
  // adaylar
  h+='<table style="margin-bottom:14px"><thead><tr><th>Aday</th><th>Durum</th><th>Gönderilen belgeler</th><th>Kriterler</th></tr></thead><tbody>'+d.procs.map(function(p){var c=cand(p.candidate_id),sk=sentKinds(p.candidate_id);
-  return '<tr><td><b>'+esc(c.full_name||'?')+'</b><div class="muted">'+esc(c.nora_code||'')+(c.headline?' · '+esc(c.headline):'')+'</div></td><td><select data-ps="'+esc(p.id)+'" style="padding:4px 6px;font-size:13px">'+Object.keys(STL).map(function(s){return '<option value="'+s+'"'+(s===p.status?' selected':'')+'>'+STL[s]+'</option>'}).join('')+'</select>'+(p.loss_reason?'<div class="muted">'+esc(p.loss_reason)+'</div>':'')+'</td><td>'
+  return '<tr><td><b>'+esc(c.full_name||'?')+'</b><div class="muted">'+esc(c.nora_code||'')+(c.headline?' · '+esc(c.headline):'')+'</div>'+(RL().length>1?'<div class="muted">Rol: <b>'+esc(roleOfC(p.candidate_id))+'</b></div>':'')+'</td><td><select data-ps="'+esc(p.id)+'" style="padding:4px 6px;font-size:13px">'+Object.keys(STL).map(function(s){return '<option value="'+s+'"'+(s===p.status?' selected':'')+'>'+STL[s]+'</option>'}).join('')+'</select>'+(p.loss_reason?'<div class="muted">'+esc(p.loss_reason)+'</div>':'')+'</td><td>'
    +DOCS.map(function(k){var y=sk.indexOf(k)>-1;return '<span class="doc '+(y?'y':'n')+'">'+DOCL[k]+(y?' ✓':' –')+'</span>'}).join('')+'</td><td>'+critChips(d.crit&&d.crit[p.candidate_id])+'</td></tr>'}).join('')+'</tbody></table>';
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0];
  if(aiSum)h+='<div class="aib"><b>YZ değerlendirmesi</b> — '+esc(aiSum.body)+' <span class="muted">('+ago(aiSum.created_at)+')</span></div>';
@@ -170,6 +171,7 @@ $('det').addEventListener('change',function(e){var t=e.target;
 $('det').addEventListener('click',function(e){var b=e.target.closest('button,a');if(!b)return;var g=function(k){return b.getAttribute(k)};
  if(b.id==='b_close'){$('det').classList.add('hide');CUR=null;render();return}
  if(b.id==='b_cl'){e.preventDefault();openClient();return}
+ if(b.id==='b_mg'){mergeInto();return}
  if(b.id==='b_ai'){b.disabled=true;b.textContent='Analiz ediliyor…';call({action:'plan',process_no:CUR.pno}).then(function(j){if(!j.ok)alert('Analiz yapılamadı: '+(j.error||j._s)+(j.detail?' '+j.detail:''));return refresh()}).catch(function(){b.disabled=false;b.textContent='AI Analiz'});return}
  if(b.id==='b_new'){compose({manual:1});return}
  if(b.id==='b_note'){openNote(null);return}
@@ -181,7 +183,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
  if(g('data-op')){compose({action:act(g('data-op'))});return}
  if(g('data-an')){openAns({action:act(g('data-an'))});return}
  if(g('data-akn')){openAns({action:act(g('data-akn'))});return}
- if(g('data-kn')){var s1=sug(g('data-kn'));openAns({key:s1.key,title:s1.title,side:s1.side,cid:s1.candidate_id});return}
+ if(g('data-kn')){var s1=sug(g('data-kn'));openAns({key:s1.key,title:s1.title,side:s1.side,cid:s1.candidate_id,job_id:s1.job_id});return}
  if(g('data-fu')){var a0=act(g('data-fu'));compose({follow:a0});return}});
 function sug(k){return (CUR.suggestions||[]).filter(function(s){return s.key===k})[0]}
 function act(id){return CUR.actions.filter(function(a){return a.id===id})[0]}
@@ -189,12 +191,18 @@ function refresh(){return Promise.all([openDetail(CUR.pno,false),loadList()])}
 
 // ---- mesaj taslakları ----
 var SIG='Kerem Uzlu\nNora Information Technologies';
-function roleName(){return CUR.job?CUR.job.title:CUR.procs[0].role}
-function candMail(cid,lines){return {subject:roleName()+' – birkaç soru',body:'Merhaba '+first(cname(cid))+',\n\nDeğerlendirdiğimiz "'+roleName()+'" pozisyonu için ilerlemeden önce şunları netleştirmemiz gerekiyor:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nKısa bir dönüş yeterli. Teşekkürler,\n'+SIG}}
-function clientMail(lines){var c=contacts()[0];return {subject:roleName()+' – quick questions',body:'Hi '+greet(c)+',\n\nRegarding your "'+roleName()+'" opening:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nThanks,\n'+SIG}}
+function JB(){return CUR.jobs||(CUR.job?[CUR.job]:[])}
+function roleOfRow(p){var j=JB().filter(function(x){return x.id===p.job_id})[0];return j?j.title:(p.role||'')}
+function RL(){return dist(CUR.procs.map(roleOfRow))}
+function roleOfC(cid){var p=CUR.procs.filter(function(x){return x.candidate_id===cid})[0];return p?roleOfRow(p):RL()[0]||''}
+function rolesFor(cids){return dist((cids&&cids.length?cids.map(roleOfC):RL()))}
+function qr(list,one,many){return list.length>1?list.slice(0,-1).map(function(r){return '"'+r+'"'}).join(', ')+' and "'+list[list.length-1]+'" '+many:'"'+(list[0]||'')+'" '+one}
+function roleName(){return RL().join(' / ')}
+function candMail(cid,lines){return {subject:roleOfC(cid)+' – birkaç soru',body:'Merhaba '+first(cname(cid))+',\n\nDeğerlendirdiğimiz "'+roleOfC(cid)+'" pozisyonu için ilerlemeden önce şunları netleştirmemiz gerekiyor:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nKısa bir dönüş yeterli. Teşekkürler,\n'+SIG}}
+function clientMail(lines){var c=contacts()[0];return {subject:roleName()+' – quick questions',body:'Hi '+greet(c)+',\n\nRegarding your '+qr(RL(),'opening','openings')+':\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nThanks,\n'+SIG}}
 function docMail(doc,cids){var c=contacts()[0],codes=cids.map(function(id){return cand(id).nora_code||''}).filter(Boolean).join(', ');
  var what=doc==='ozet_pdf'?'a short anonymous summary of '+(cids.length>1?cids.length+' consultants':'a consultant')+' ('+codes+')':doc==='anonim_cv'?'the anonymous CV of '+codes:'the full CV of '+cids.map(cname).join(', ');
- return {subject:roleName()+' – '+(doc==='cv'?'CV':'candidate profile'+(cids.length>1?'s':'')),body:'Hi '+greet(c)+',\n\nFor the "'+roleName()+'" role, please find attached '+what+'. The consultant'+(cids.length>1?'s are':' is')+' available through Nora Information Technologies on B2B terms.\n\nHappy to share more detail or arrange a call.\n\nBest regards,\n'+SIG}}
+ return {subject:rolesFor(cids).join(' / ')+' – '+(doc==='cv'?'CV':'candidate profile'+(cids.length>1?'s':'')),body:'Hi '+greet(c)+',\n\nFor the '+qr(rolesFor(cids),'role','roles')+', please find attached '+what+'. The consultant'+(cids.length>1?'s are':' is')+' available through Nora Information Technologies on B2B terms.\n\nHappy to share more detail or arrange a call.\n\nBest regards,\n'+SIG}}
 function toFor(side,cid){if(side==='aday'){var c=cand(cid);return c.email||c.linkedin_url||''}var k=contacts()[0];return k?(k.email||k.linkedin_url||k.name):''}
 function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)return;var s0=ss[0];
  if(ss.some(function(s){return s.kind==='belge'})){var docs=ss.filter(function(s){return s.kind==='belge'});var dk=docs[0].doc,cids=docs.filter(function(s){return s.doc===dk}).map(function(s){return s.candidate_id});
@@ -237,7 +245,7 @@ $('dc').addEventListener('click',function(e){var t=e.target;
 function gen(btn){if(!CMP.cids.length){alert('Önce aday seç.');return}var doc=CMP.doc||'ozet_pdf',cvs=CMP.cids.map(function(cid){var c=(CUR.cvs||[]).filter(function(x){return x.profile_id===cid})[0];return c&&c.id});
  if(cvs.some(function(x){return !x})){alert('Bazı adaylar için CV kaydı yok; belge üretilemez.');return}
  btn.disabled=true;btn.textContent='Üretiliyor…';
- var req=doc==='ozet_pdf'?{action:'ozet',client:CUR.procs[0].client||'Client',roles:roleName(),items:cvs.map(function(id){return {cv_id:id,relevant_for:roleName()}})}:(cvs.length>1?null:{action:'cv',cv_id:cvs[0],kind:doc==='cv'?'full':'anon'});
+ var req=doc==='ozet_pdf'?{action:'ozet',client:CUR.procs[0].client||'Client',roles:rolesFor(CMP.cids).join(' / '),items:cvs.map(function(id,i){return {cv_id:id,relevant_for:roleOfC(CMP.cids[i])}})}:(cvs.length>1?null:{action:'cv',cv_id:cvs[0],kind:doc==='cv'?'full':'anon'});
  if(!req){alert('Anonim/tam CV tek aday için üretilir. Adayları ayrı ayrı hazırla.');btn.disabled=false;btn.textContent='Belge üret';return}
  call(req,'gen-docs').then(function(j){btn.disabled=false;if(!j.ok){alert('Üretilemedi: '+(j.error||j._s)+(j.leaks?' ('+j.leaks.join(', ')+')':''));drawDoc();return}CMP.file={id:j.file_id,name:j.name};CMP.seen=0;drawDoc()}).catch(function(){btn.disabled=false;drawDoc()})}
 function payload(st){var p={title:CMP.manual?($('dc_title').value.trim()||'Aksiyon'):CMP.title,subject:$('dc_sub').value,body:$('dc_body').value,recipient:$('dc_to').value.trim(),channel:$('dc_ch').value,status:st};
@@ -270,10 +278,10 @@ $('dn_x').onclick=function(){$('dn').close()};
 
 // ---- Kerem'in bildiği cevap ----
 var ANS=null;
-function qOf(k){var m=String(k||'').split(':');return m[0]==='c'?(m[2]||''):m[0]==='job'?(m[1]||''):''}
+function qOf(k){var m=String(k||'').split(':');return m[0]==='c'?(m[2]||''):m[0]==='job'?(m[m.length-1]||''):''}
 function sel(id,opts){return '<select id="'+id+'"><option value="">Seç</option>'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select>'}
-function jobCC(){var j=CUR.job||{};return (j.facts&&j.facts.cc)||j.country||''}
-function openAns(o){var a=o.action;ANS={key:o.key||(a&&a.rule_key)||'',action:a||null,title:o.title||(a&&a.title)||'',side:o.side||(a&&a.side)||'musteri',cid:o.cid||(a&&a.candidate_id)||null};
+function jobCC(){var j=(ANS&&ANS.job_id&&JB().filter(function(x){return x.id===ANS.job_id})[0])||(ANS&&ANS.cid&&JB().filter(function(x){return CUR.procs.some(function(p){return p.candidate_id===ANS.cid&&p.job_id===x.id})})[0])||JB()[0]||{};return (j.facts&&j.facts.cc)||j.country||''}
+function openAns(o){var a=o.action;ANS={key:o.key||(a&&a.rule_key)||'',action:a||null,title:o.title||(a&&a.title)||'',side:o.side||(a&&a.side)||'musteri',cid:o.cid||(a&&a.candidate_id)||null,job_id:o.job_id||null};
  var q=ANS.q=(a&&a.meta&&a.meta.rule_keys&&a.meta.rule_keys.length>1)?'':qOf(ANS.key),c=ANS.cid?cand(ANS.cid):{},pf=c.prefs||{},h='';
  if(q==='clear')h='<label>Güvenlik yetkisi (UK SC/DV vb.)</label>'+sel('da_a',[['SC','Var: SC'],['DV','Var: DV'],['other','Var: diğer'],['no','Yok']]);
  else if(q==='permit')h='<div class="row"><div style="flex:1"><label>Çalışma izni / vatandaşlık</label>'+sel('da_a',[['yes','Var'],['no','Yok']])+'</div><div style="flex:1"><label>Ülke kodu</label><input id="da_b" value="'+esc(jobCC())+'"></div></div>';
@@ -301,8 +309,15 @@ $('da_ok').onclick=function(){var q=ANS.q,v={},A=function(){return $('da_a')?$('
  if(q==='skills_job'&&A())v.desc=A();
  var t=$('da_t').value.trim();if(!Object.keys(v).length&&!t){alert('Bir cevap gir.');return}
  $('da_ok').disabled=true;
- call({action:'answer',process_no:CUR.pno,key:ANS.action?null:ANS.key,action_id:ANS.action?ANS.action.id:null,meta:ANS.action?ANS.action.meta:null,q:q,candidate_id:ANS.cid,side:ANS.side,title:ANS.title,value:v,text:t}).then(function(j){$('da_ok').disabled=false;if(!j.ok){alert('Kaydedilemedi: '+(j.error||j._s));return}$('da').close();refresh()}).catch(function(){$('da_ok').disabled=false})};
+ call({action:'answer',process_no:CUR.pno,key:ANS.action?null:ANS.key,action_id:ANS.action?ANS.action.id:null,meta:ANS.action?ANS.action.meta:null,q:q,candidate_id:ANS.cid,job_id:ANS.job_id,side:ANS.side,title:ANS.title,value:v,text:t}).then(function(j){$('da_ok').disabled=false;if(!j.ok){alert('Kaydedilemedi: '+(j.error||j._s));return}$('da').close();refresh()}).catch(function(){$('da_ok').disabled=false})};
 $('da_x').onclick=function(){$('da').close()};
+
+// ---- süreç birleştirme ----
+function mergeInto(){var cl=CUR.procs[0].client,L=G.filter(function(g){return g.pno!==CUR.pno&&g.isOpen&&(g.client||'').toLocaleLowerCase('tr')===(cl||'').toLocaleLowerCase('tr')});
+ if(!L.length){alert((cl||'Bu müşteri')+' için başka açık süreç yok.');return}
+ var to=prompt(CUR.pno+' hangi sürece eklensin? Adaylar, roller ve geçmiş oraya taşınır.\n\n'+L.map(function(g){return g.pno+' · '+g.roles.join(' · ')+' ('+g.names.join(', ')+')'}).join('\n'),L[0].pno);
+ if(!to)return;to=to.trim().toUpperCase();if(!L.some(function(g){return g.pno===to})){alert(to+' listede yok.');return}
+ call({action:'merge',from:CUR.pno,to:to}).then(function(j){if(!j.ok){alert('Birleştirilemedi: '+(j.error||j._s));return}CUR=null;return loadList().then(function(){return openDetail(to,true)})})}
 
 // ---- müşteri / muhatap ----
 function openClient(){var c=CUR.client||{};$('dk_n').textContent=CUR.procs[0].client||'';$('dk_st').value=c.status||'';$('dk_nx').value=c.next_step||'';$('dk_note').value=c.note||'';drawContacts();$('dk').showModal()}
