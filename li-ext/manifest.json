@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Nora LinkedIn",
+  "version": "1.0.0",
+  "description": "Nora panelinde onaylanan LinkedIn mesaj ve davetlerini gönderir, kabul ve cevapları panele işler.",
+  "permissions": ["alarms", "storage", "tabs", "scripting"],
+  "host_permissions": ["https://www.linkedin.com/*", "https://fulwkbmmsobyecelmqdj.supabase.co/*"],
+  "background": { "service_worker": "bg.js" },
+  "action": { "default_title": "Nora LinkedIn", "default_popup": "popup.html", "default_icon": { "128": "icon.png" } },
+  "icons": { "128": "icon.png" }
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Nora LinkedIn</title>
+<style>
+body{font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;width:320px;margin:0;padding:14px;color:#1c2333}
+h1{font-size:15px;margin:0 0 10px}
+input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cfd6e2;border-radius:8px;font:inherit;margin:4px 0 8px}
+button{background:#1f3a6b;color:#fff;border:0;border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer;margin:2px 4px 2px 0}
+button.sec{background:#eef1f6;color:#1c2333}
+button:disabled{opacity:.5}
+.muted{color:#6b7385}.ok{color:#1d7a3a}.err{color:#b3261e}
+.hide{display:none}
+.kv{margin:4px 0}
+#log{max-height:160px;overflow:auto;border-top:1px solid #eef0f4;margin-top:10px;padding-top:6px;font-size:12px}
+</style></head>
+<body>
+<h1>Nora LinkedIn</h1>
+<div id="login" class="hide">
+  <div class="muted">Panelde kullandığın e-postayla giriş yap.</div>
+  <div id="s1"><input id="em" type="email" value="kerem@norainfotech.com"><button id="b_otp">Kod gönder</button></div>
+  <div id="s2" class="hide"><input id="code" inputmode="numeric" placeholder="E-postadaki kod"><button id="b_ver">Giriş yap</button></div>
+  <div id="lm" class="muted"></div>
+</div>
+<div id="main" class="hide">
+  <div class="kv" id="who"></div>
+  <div class="kv" id="stat"></div>
+  <div class="kv muted">Gönderim saatleri 09:00–20:00, iki gönderim arası 1,5–4 dakika.</div>
+  <div style="margin-top:8px">
+    <button id="b_send">Sıradakini şimdi gönder</button>
+    <button class="sec" id="b_chk">Şimdi kontrol et</button>
+  </div>
+  <div style="margin-top:4px"><button class="sec" id="b_pause"></button><button class="sec" id="b_out">Çıkış</button></div>
+  <div id="msg" class="kv"></div>
+  <div id="log"></div>
+</div>
+<script src="popup.js"></script>
+</body></html>

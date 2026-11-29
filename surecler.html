@@ -52,7 +52,7 @@ button.icb{background:#fff;color:#475467;border:1px solid #e3e6ec;border-radius:
 <div id="nologin" class="card hide" style="max-width:460px;margin:60px auto"><h1>Nora Yönetim</h1><p class="muted">Oturum bulunamadı. Önce yönetim sayfasından giriş yap.</p><a href="admin.html">Giriş sayfasına git →</a></div>
 
 <div id="app" class="hide">
- <div class="row" style="margin-bottom:14px"><div><h1>Nora Yönetim</h1><div class="muted" id="who"></div></div><div class="sp"></div>
+ <div class="row" style="margin-bottom:14px"><div><h1>Nora Yönetim</h1><div class="muted"><span id="who"></span> · <span id="lis">LinkedIn eklentisi: …</span></div></div><div class="sp"></div>
   <div class="nav"><a href="admin.html">Eşleşmeler</a><a href="surecler.html" class="on">Süreçler</a></div></div>
 
  <div class="lay">
@@ -73,8 +73,19 @@ button.icb{background:#fff;color:#475467;border:1px solid #e3e6ec;border-radius:
  <div class="row" style="margin:10px 0 3px"><span class="muted">Metin</span><div class="sp"></div><button class="icb" id="dc_at" title="Belge ekle">📎</button><button class="icb" id="dc_cp" title="Metni kopyala">⧉</button></div><textarea id="dc_body" rows="5"></textarea>
  <div id="dc_doc" class="docbox hide"></div>
  <div id="dc_warn" class="warn hide"></div>
- <div class="row" style="margin-top:14px"><button id="dc_mail" class="hide">Gönder</button><button id="dc_send">Gönderildi olarak işaretle</button><button class="sec" id="dc_gm">Gmail'de aç</button><button class="sec" id="dc_save">Taslak kaydet</button><div class="sp"></div><button class="red hide" id="dc_del">Vazgeç (sil)</button></div>
+ <div class="row" style="margin-top:14px"><button id="dc_mail" class="hide">Gönder</button><button id="dc_li" class="hide">Onayla, LinkedIn'den gönder</button><button class="sec hide" id="dc_liq">Sıradan çıkar</button><label class="hide" id="dc_iml" style="display:flex;gap:5px;align-items:center;margin:0;font-size:13px"><input type="checkbox" id="dc_im" style="width:auto"> Bağlantı değilse InMail</label><button id="dc_send">Gönderildi olarak işaretle</button><button class="sec" id="dc_gm">Gmail'de aç</button><button class="sec" id="dc_save">Taslak kaydet</button><div class="sp"></div><button class="red hide" id="dc_del">Vazgeç (sil)</button></div>
  <div class="muted" id="dc_msg" style="margin-top:6px"></div>
+</dialog>
+
+<dialog id="dli"><button class="xb" id="dli_x">Kapat ✕</button><h2>LinkedIn eklentisi</h2>
+ <div id="dli_st" class="kv"></div>
+ <ol style="padding-left:18px;line-height:1.7">
+  <li><a href="nora-linkedin.zip" download>Eklentiyi indir (zip)</a> ve bir klasöre çıkar.</li>
+  <li>Chrome'da adres çubuğuna <b>chrome://extensions</b> yaz, sağ üstten <b>Geliştirici modu</b>nu aç.</li>
+  <li><b>Paketlenmemiş öğe yükle</b> ile çıkardığın klasörü seç.</li>
+  <li>Eklenti simgesine tıkla, e-postanı yaz, gelen kodla giriş yap.</li>
+ </ol>
+ <div class="muted">Panelde "Onayla, LinkedIn'den gönder" dediğin mesajları Chrome açıkken 09:00–20:00 arasında tek tek gönderir. Günde en fazla 20 mesaj. Günde bir kez davet kabullerini ve cevapları kontrol edip sürece işler.</div>
 </dialog>
 
 <dialog id="dn"><button class="xb" id="dn_x">Kapat ✕</button><h2 id="dn_h">Cevap</h2><div class="muted" id="dn_sub"></div><label id="dn_l">Cevap / not</label><textarea id="dn_t" rows="3"></textarea>
@@ -206,7 +217,7 @@ function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side=
  ai.forEach(function(a){var m=a.meta||{};if(m.fu)fuIds[m.fu]=1});
  var KB=function(kind){return kind==='soru'||kind==='cv'};
  A.filter(due).forEach(function(a){if(fuIds[a.id])return;it.push({side:a.side,cid:a.candidate_id,hot:1,html:'Takip mesajı at: '+esc(cap(a.title))+' <span class="muted">('+dm(lastTouch(a))+' gönderildi, cevap yok)</span>',btn:'<button data-fu="'+a.id+'">Takip mesajı yaz</button><button class="sec" data-an="'+a.id+'">Cevap geldi</button>'})});
- A.filter(function(a){return a.status==='acik'}).forEach(function(a){it.push({side:a.side,cid:a.candidate_id,html:'Taslak: '+esc(cap(a.title)),btn:'<button data-op="'+a.id+'">Aç</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')})});
+ A.filter(function(a){return a.status==='acik'}).forEach(function(a){var li=(a.meta||{}).li||{};it.push({side:a.side,cid:a.candidate_id,hot:li.q==='hata',html:(li.q==='sirada'?'<span class="bd bd-wait">LinkedIn sırada</span> ':li.q==='hata'?'<span class="bd bd-due">LinkedIn hatası</span> ':'Taslak: ')+esc(cap(a.title))+(li.q==='hata'&&li.err?'<div class="muted">'+esc(li.err)+'</div>':''),btn:'<button data-op="'+a.id+'">Aç</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')})});
  ai.filter(function(a){return a.kind!=='not'}).sort(function(a,b){var x=(a.meta||{}).n,y=(b.meta||{}).n;return x&&y?x-y:sr(a)-sr(b)}).forEach(function(a){var m=a.meta||{},o=m.fu?act(m.fu):null,why=m.why&&m.why.trim()!==String(a.title).trim()?m.why:'',tt=String(a.title||'');if(m.when&&tt.toLocaleLowerCase('tr').indexOf(String(m.when).toLocaleLowerCase('tr'))===0)tt=tt.slice(m.when.length).replace(/^[\s,:;-]+/,'');
   it.push({k:m.n?'ai'+m.n:null,after:m.after?'ai'+m.after:null,when:m.when||'',hot:!!(o&&due(o)),side:a.side,cid:a.candidate_id,
    html:esc(cap(tt))+(o?' <span class="muted">('+dm(lastTouch(o))+' gönderildi, cevap yok)</span>':'')+' <span class="src ai">YZ</span>'+(why?'<div class="muted">'+esc(cap(why))+'</div>':''),
@@ -449,7 +460,7 @@ function gen(btn){if(!CMP.cids.length){alert('Önce aday seç.');return}var doc=
   drawDoc()}).catch(function(){btn.disabled=false;drawDoc()})}
 function payload(st){var p={title:CMP.manual?autoTitle():CMP.title,subject:$('dc_sub').value,body:$('dc_body').value,recipient:$('dc_to').value.trim(),channel:$('dc_ch').value,status:st};
  if(CMP.manual)CMP.side=$('dc_side').value;
- var meta={};if(CMP.keys.length>1)meta.rule_keys=CMP.keys;if(CMP.kind==='belge'){meta.doc=CMP.doc;meta.candidate_ids=CMP.cids;if(CMP.file)meta.file_name=CMP.file.name}if(CMP.msgid)meta.msgid=CMP.msgid
+ var meta={};if(CMP.li)meta.li=CMP.li;if(CMP.keys.length>1)meta.rule_keys=CMP.keys;if(CMP.kind==='belge'){meta.doc=CMP.doc;meta.candidate_ids=CMP.cids;if(CMP.file)meta.file_name=CMP.file.name}if(CMP.msgid)meta.msgid=CMP.msgid
  return {p:p,meta:meta}}
 function persist(st){var x=payload(st);
  if(CMP.id)return call({action:'update',id:CMP.id,patch:Object.assign({},x.p,{meta:x.meta},CMP.file?{file_id:CMP.file.id}:{})});
@@ -465,8 +476,33 @@ var MAILOK=false;
 function thread(side,cid){return CUR.actions.filter(function(a){var m=a.meta||{};return m.msgid&&a.channel==='mail'&&a.sent_at&&a.side===side&&(side!=='aday'||a.candidate_id===cid)}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))})}
 function thrNow(){var cid=CMP.cids.length===1?CMP.cids[0]:null;return $('dc_ch').value==='mail'?thread(CMP.side,cid):[]}
 function thrSubj(){var T=thrNow();if(!T.length)return;var root=String(T[0].subject||'').replace(/^(re:\s*)+/i,'');if(root&&!/^re:/i.test($('dc_sub').value))$('dc_sub').value='Re: '+root;$('dc_msg').textContent='Önceki '+T.length+' mailin devamı olarak aynı zincirde gider.'}
-function mailBtns(){var m=MAILOK&&$('dc_ch').value==='mail'&&!$('dc_send').classList.contains('hide')&&!$('dc_mail').dataset.ro;$('dc_mail').classList.toggle('hide',!m);$('dc_send').style.display=m?'none':'';$('dc_gm').style.display=m?'none':''}
+function mailBtns(){var m=MAILOK&&$('dc_ch').value==='mail'&&!$('dc_send').classList.contains('hide')&&!$('dc_mail').dataset.ro;$('dc_mail').classList.toggle('hide',!m);$('dc_send').style.display=m?'none':'';$('dc_gm').style.display=m?'none':'';liBtns()}
 $('dc_ch').addEventListener('change',mailBtns);
+// ---- LinkedIn: panelde onaylanan mesajı Chrome eklentisi gönderir ----
+var LIS=null;
+function liNorm(u){var m=String(u||'').match(/linkedin\.com\/in\/([^/?#\s]+)/i);if(!m)return '';var v=m[1];try{v=decodeURIComponent(v)}catch(e){}return 'https://www.linkedin.com/in/'+v.toLowerCase()+'/'}
+function liPeople(){return contacts().map(function(k){return {name:k.name,url:liNorm(k.linkedin_url),email:k.email}}).concat(CUR.candidates.map(function(c){return {name:c.full_name,url:liNorm(c.linkedin_url),email:c.email}})).filter(function(x){return x.url&&x.name})}
+function liFind(v){v=String(v||'').trim();var u=liNorm(v),lv=v.toLocaleLowerCase('tr');return liPeople().filter(function(x){return u?x.url===u:(x.name.toLocaleLowerCase('tr')===lv)||(x.email&&x.email.toLowerCase()===lv)})[0]||null}
+function liTo(){if($('dc_ch').value!=='linkedin')return;var v=$('dc_to').value.trim();if(liNorm(v))return;var p=liFind(v);if(p)$('dc_to').value=p.url}
+function liBtns(){if(!CMP)return;var a=CMP.a,li=(a&&a.meta&&a.meta.li)||{},ro=!!$('dc_mail').dataset.ro,on=$('dc_ch').value==='linkedin'&&!ro,q=li.q==='sirada';
+ $('dc_li').classList.toggle('hide',!on||q);$('dc_iml').classList.toggle('hide',!on||q);$('dc_liq').classList.toggle('hide',!on||!q);
+ $('dc_li').textContent=li.q==='hata'?'Tekrar dene (LinkedIn)':"Onayla, LinkedIn'den gönder";$('dc_im').checked=!!li.inmail;
+ if(on){$('dc_gm').style.display='none';var n=$('dc_body').value.trim().length;
+  $('dc_msg').innerHTML=q?'<span class="bd bd-wait">Sırada</span> Eklenti gönderecek ('+dm(li.at)+' '+hm(li.at)+' onaylandı)':li.q==='hata'?'<span class="bd bd-due">LinkedIn hatası</span> '+esc(li.err||''):n+' karakter'+(n>300?' · Bağlantı değilse davet notu en fazla 300 karakter olabilir':'')}
+ else if(!ro&&/karakter/.test($('dc_msg').textContent))$('dc_msg').textContent=''}
+$('dc_ch').addEventListener('change',function(){liTo();liBtns()});
+$('dc_body').addEventListener('input',liBtns);
+$('dc_li').onclick=function(){liTo();if(CMP.kind==='belge'){alert('LinkedIn\'den belge gönderilemiyor; belgeyi e-postayla gönder.');return}var u=liNorm($('dc_to').value.trim()),p=u?liFind(u):null;
+ if(!u){alert('Kime alanına kişinin LinkedIn profil linkini yaz (linkedin.com/in/...).');return}
+ if(!p){alert('Bu LinkedIn linki kayıtlı bir muhatap ya da adayla eşleşmedi. Önce muhatabın kartına linki ekle; eklenti göndermeden önce profildeki ismi bununla karşılaştırır.');return}
+ if(!$('dc_body').value.trim()&&!confirm('Metin boş. Kişi bağlantın değilse notsuz davet gider. Devam edilsin mi?'))return;
+ CMP.li={q:'sirada',url:u,name:p.name,at:new Date().toISOString(),inmail:$('dc_im').checked,err:null};$('dc_to').value=u;$('dc_ch').value='linkedin';
+ persist('acik').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();refresh()})};
+$('dc_liq').onclick=function(){var a=CMP.a;call({action:'update',id:a.id,patch:{meta:{li:Object.assign({},a.meta.li,{q:'iptal'})}}}).then(function(){$('dc').close();refresh()})};
+function liStatus(){return call({action:'status'},'li-ext').then(function(j){if(!j||!j.ok){$('lis').textContent='';return}LIS=j;var s=j.seen?new Date(j.seen):null,on=s&&Date.now()-s<10*60e3;
+ $('lis').innerHTML='<a href="#" id="b_lis">LinkedIn eklentisi: '+(on?'<b style="color:#1d7a3a">Açık</b>':s?'Kapalı (son '+dm(s)+' '+hm(s)+')':'Kurulmadı')+'</a>';
+ $('b_lis').onclick=function(e){e.preventDefault();$('dli_st').innerHTML=on?'Eklenti açık. Bugün gönderilen: <b>'+j.today+'/'+j.max+'</b> · Son kontrol: '+(j.checked?dm(j.checked)+' '+hm(j.checked):'Henüz yok'):s?'Eklenti son '+dm(s)+' '+hm(s)+' saatinde görüldü. Chrome kapalı ya da eklenti duraklatılmış olabilir.':'Eklenti henüz kurulmadı.';$('dli').showModal()}}).catch(function(){$('lis').textContent=''})}
+$('dli_x').onclick=function(){$('dli').close()};
 $('dc_mail').onclick=function(){var to=$('dc_to').value.trim(),b=this;if(!/@/.test(to)){alert('Alıcı e-posta adresi gerekli.');return}if(!$('dc_sub').value.trim()||!$('dc_body').value.trim()){alert('Konu ve metin gerekli.');return}if(!docOk())return;
  if(!confirm(to+' adresine kerem@norainfotech.com adresinden'+(CMP.kind==='belge'?' ekiyle birlikte':'')+' gönderilsin mi?'))return;
  b.disabled=true;b.textContent='Gönderiliyor…';
@@ -593,7 +629,7 @@ $('dw_x').onclick=function(){$('dw').close();$('dw_b').innerHTML=''};
 // ---- başlat ----
 (function(){if(!sess){$('nologin').classList.remove('hide');return}
  call({action:'ping'},'admin-api').then(function(j){if(!j.ok){$('nologin').classList.remove('hide');return}$('who').textContent=j.email;$('app').classList.remove('hide');
-  call({action:'status'},'mail-send').then(function(m){MAILOK=!!(m&&m.configured)}).catch(function(){});
+  call({action:'status'},'mail-send').then(function(m){MAILOK=!!(m&&m.configured)}).catch(function(){});liStatus();
   loadList().then(function(){var m=location.hash.match(/^#(SR-\d+)/);if(m)openDetail(m[1],false);else if(LASTL.length)openDetail(LASTL[0].pno,false)})}).catch(function(){$('nologin').classList.remove('hide')})})();
 </script>
 </body></html>

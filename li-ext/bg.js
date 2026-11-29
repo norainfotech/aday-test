@@ -1,0 +1,302 @@
+// Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
+const VER = '1.0.0';
+const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
+const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
+const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
+const GAP = [90, 240];          // iki gönderim arası rastgele bekleme (sn)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const st = (k) => chrome.storage.local.get(k).then((o) => (typeof k === 'string' ? o[k] : o));
+const put = (o) => chrome.storage.local.set(o);
+async function log(msg) { const l = (await st('log')) || []; l.unshift(new Date().toLocaleString('tr-TR') + ' · ' + msg); await put({ log: l.slice(0, 30) }); }
+
+// ---------- oturum ----------
+async function session() {
+  let s = await st('sess');
+  if (!s) return null;
+  if (s.expires_at - Date.now() / 1000 < 120) {
+    const r = await fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.access_token) { if (r.status === 400 || r.status === 401) await put({ sess: null }); return null; }
+    s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: s.email };
+    await put({ sess: s });
+  }
+  return s;
+}
+async function api(body) {
+  const s = await session();
+  if (!s) throw new Error('Oturum yok');
+  const r = await fetch(SB + '/functions/v1/li-ext', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(Object.assign({ ver: VER }, body)) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+
+// ---------- sekme ----------
+async function openTab(url) { const t = await chrome.tabs.create({ url, active: false }); await waitLoad(t.id); return t.id; }
+async function go(tabId, url) { await chrome.tabs.update(tabId, { url }); await waitLoad(tabId); }
+function waitLoad(tabId) {
+  return new Promise((res) => {
+    let done = false; const fin = () => { if (!done) { done = true; chrome.tabs.onUpdated.removeListener(fn); res(); } };
+    const fn = (id, info) => { if (id === tabId && info.status === 'complete') setTimeout(fin, 1500); };
+    chrome.tabs.onUpdated.addListener(fn); setTimeout(fin, 30000);
+  });
+}
+async function run(tabId, func, args) {
+  const [r] = await chrome.scripting.executeScript({ target: { tabId }, func, args: args || [] });
+  return r ? r.result : null;
+}
+async function closeTab(tabId) { try { await chrome.tabs.remove(tabId); } catch (e) { /* zaten kapalı */ } }
+
+// ---------- sayfada çalışan kod (her biri kendi içinde bağımsız) ----------
+// Profil başlığı: isim, derece, butonlar
+function pgProfile(expected) {
+  const norm = (s) => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const T = (e) => (e.innerText || '').trim();
+  return (async () => {
+    let top = null;
+    for (let i = 0; i < 40; i++) { top = document.querySelector('main section'); if (top && top.querySelector('h1,h2')) break; await new Promise((r) => setTimeout(r, 500)); }
+    if (!top) return { err: 'Profil sayfası açılmadı' + (/login|checkpoint|authwall/.test(location.href) ? ' (LinkedIn oturumu yok)' : '') };
+    const name = T(top.querySelector('h1,h2'));
+    const els = [...top.querySelectorAll('a,button')];
+    const byTxt = (re) => els.find((e) => re.test(T(e)));
+    const exp = norm(expected).split(' ').filter(Boolean), got = norm(name);
+    const nameOk = exp.length ? (got.includes(exp[0]) && got.includes(exp[exp.length - 1])) : false;
+    const head = top.innerText || '';
+    const msg = byTxt(/^(Mesaj gönder|Mesaj|Message)$/);
+    return {
+      name, nameOk,
+      degree1: /·\s*1\.|·\s*1st\b/.test(head),
+      pending: !!byTxt(/^(Beklemede|Pending)$/),
+      connect: !!byTxt(/^(Bağlantı kur|Connect)$/),
+      msgHref: msg && msg.tagName === 'A' ? msg.href : null,
+    };
+  })();
+}
+
+// Bağlantı daveti (not varsa ekler). Gönder butonuna basmadan önce notu doğrular.
+function pgInvite(note) {
+  const T = (e) => (e.innerText || '').trim();
+  const deep = (pred) => { const r = []; const w = (n) => { if (n.nodeType === 1 && pred(n)) r.push(n); if (n.shadowRoot) w(n.shadowRoot); for (const c of n.children || []) w(c); }; w(document.documentElement); return r; };
+  const wait = async (fn, ms) => { for (let i = 0; i < ms / 300; i++) { const v = fn(); if (v) return v; await new Promise((r) => setTimeout(r, 300)); } return null; };
+  const btn = (re) => deep((n) => n.tagName === 'BUTTON' && (re.test(T(n)) || re.test(n.getAttribute('aria-label') || '')) && !n.disabled)[0];
+  return (async () => {
+    const top = document.querySelector('main section');
+    let c = top && [...top.querySelectorAll('a,button')].find((e) => /^(Bağlantı kur|Connect)$/.test(T(e)));
+    if (!c) {
+      const more = top && [...top.querySelectorAll('button')].find((e) => /^(Daha fazla|More)$/.test(e.getAttribute('aria-label') || T(e)));
+      if (more) { more.click(); c = await wait(() => deep((n) => /^(Bağlantı kur|Connect)$/.test(T(n)) && n.offsetParent !== null)[0], 3000); }
+    }
+    if (!c) return { err: 'Bağlantı kur butonu bulunamadı' };
+    c.click();
+    const add = await wait(() => btn(/^(Not ekle|Add a note)$/), 8000);
+    const without = btn(/^(Not olmadan gönderin|Not olmadan gönder|Send without a note)$/);
+    if (!add && !without) return { err: 'Davet penceresi açılmadı' };
+    if (note) {
+      if (!add) return { err: 'Not ekleme seçeneği yok' };
+      add.click();
+      const ta = await wait(() => deep((n) => n.tagName === 'TEXTAREA' && (n.id === 'custom-message' || n.name === 'message'))[0], 5000);
+      if (!ta) return { err: 'Not alanı bulunamadı' };
+      const max = +(ta.getAttribute('maxlength') || 300);
+      if (note.length > max) return { err: 'Not ' + max + ' karakteri aşıyor (' + note.length + ')' };
+      ta.focus();
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(ta, note);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 600));
+      if (ta.value !== note) return { err: 'Not alana doğru yazılamadı' };
+      const send = await wait(() => btn(/^(Davetiye gönder|Send invitation|Gönder|Send)$/), 4000);
+      if (!send) return { err: 'Gönder butonu aktif olmadı' };
+      send.click();
+    } else {
+      if (!without) return { err: 'Notsuz gönder seçeneği yok' };
+      without.click();
+    }
+    await new Promise((r) => setTimeout(r, 2500));
+    return { clicked: true };
+  })();
+}
+
+// Mesaj (bağlantıya ya da InMail). Metni yazar, alandaki metni doğrular, sonra gönderir ve konuşmada görünmesini bekler.
+function pgMessage(text, subject) {
+  const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const wait = async (fn, ms) => { for (let i = 0; i < ms / 300; i++) { const v = fn(); if (v) return v; await new Promise((r) => setTimeout(r, 300)); } return null; };
+  return (async () => {
+    const ed = await wait(() => document.querySelector('.msg-form__contenteditable'), 15000);
+    if (!ed) {
+      const t = document.body.innerText || '';
+      if (/Henüz yanıt almadınız|haven.t received a response/i.test(t)) return { err: 'Önceki InMail cevaplanmadan yeni mesaj gönderilemiyor' };
+      return { err: 'Mesaj alanı bulunamadı' };
+    }
+    const form = ed.closest('form') || document;
+    const subj = form.querySelector('input[name="subject"], .msg-form__subject, input[placeholder*="Konu"], input[placeholder*="Subject"]');
+    if (subj) {
+      if (!subject) return { err: 'InMail için konu gerekli' };
+      subj.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(subj, subject);
+      subj.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    ed.focus();
+    document.execCommand('selectAll', false, null); document.execCommand('delete', false, null);
+    document.execCommand('insertText', false, text);
+    await new Promise((r) => setTimeout(r, 700));
+    if (norm(ed.innerText) !== norm(text)) {
+      // ikinci yol: yapıştırma
+      document.execCommand('selectAll', false, null); document.execCommand('delete', false, null);
+      const dt = new DataTransfer(); dt.setData('text/plain', text);
+      ed.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 700));
+      if (norm(ed.innerText) !== norm(text)) { document.execCommand('selectAll', false, null); document.execCommand('delete', false, null); return { err: 'Metin alana doğru yazılamadı, gönderilmedi' }; }
+    }
+    const send = await wait(() => { const b = form.querySelector('.msg-form__send-button, button[type="submit"]'); return b && !b.disabled ? b : null; }, 5000);
+    if (!send) return { err: 'Gönder butonu aktif olmadı' };
+    send.click();
+    const key = norm(text).slice(0, 60);
+    const ok = await wait(() => [...document.querySelectorAll('.msg-s-event-listitem')].some((e) => !e.classList.contains('msg-s-event-listitem--other') && norm(e.innerText).includes(key)), 12000);
+    return ok ? { sent: true, inmail: !!subj } : { err: 'Gönderildi mi doğrulanamadı, LinkedIn\'de kontrol et' };
+  })();
+}
+
+// Mesaj kutusu: izlenen kişilerden gelen yeni cevaplar
+function pgInbox(people) {
+  const norm = (s) => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const wait = async (fn, ms) => { for (let i = 0; i < ms / 300; i++) { const v = fn(); if (v) return v; await new Promise((r) => setTimeout(r, 300)); } return null; };
+  return (async () => {
+    await wait(() => document.querySelector('.msg-conversation-listitem'), 15000);
+    const items = [...document.querySelectorAll('.msg-conversation-listitem')].slice(0, 30);
+    const out = [];
+    for (const it of items) {
+      const nm = (it.querySelector('[class*=participant-names]') || {}).innerText || '';
+      const sn = ((it.querySelector('.msg-conversation-card__message-snippet') || {}).innerText || '').trim();
+      if (/^(Siz|You):/.test(sn)) continue;           // son mesaj bizden
+      const p = people.find((x) => norm(x.name) && norm(x.name) === norm(nm));
+      if (!p) continue;
+      (it.querySelector('a, [tabindex="0"], .msg-conversation-listitem__link') || it).click();
+      await new Promise((r) => setTimeout(r, 2500));
+      const evs = [...document.querySelectorAll('.msg-s-event-listitem')];
+      let lastMine = -1; evs.forEach((e, i) => { if (!e.classList.contains('msg-s-event-listitem--other')) lastMine = i; });
+      const theirs = evs.slice(lastMine + 1).filter((e) => e.classList.contains('msg-s-event-listitem--other')).map((e) => ((e.querySelector('.msg-s-event-listitem__body') || e).innerText || '').trim()).filter(Boolean);
+      if (theirs.length) out.push({ url: p.url, name: nm.trim(), text: theirs.join('\n').slice(0, 4000) });
+    }
+    return out;
+  })();
+}
+
+// ---------- işler ----------
+async function sendOne(item) {
+  let tab = null;
+  try {
+    tab = await openTab(item.url);
+    const p = await run(tab, pgProfile, [item.name]);
+    if (!p || p.err) return { ok: false, err: (p && p.err) || 'Profil okunamadı' };
+    if (!p.nameOk) return { ok: false, err: 'Profildeki isim uyuşmuyor: ' + p.name };
+    const text = String(item.body || '').trim();
+    if (p.degree1 || (item.inmail && !p.connect && p.msgHref) || (item.inmail && p.pending && p.msgHref)) {
+      if (!p.msgHref) return { ok: false, err: 'Mesaj butonu bulunamadı' };
+      if (!text) return { ok: false, err: 'Mesaj metni boş' };
+      await go(tab, p.msgHref);
+      const r = await run(tab, pgMessage, [text, item.subject || '']);
+      if (!r || r.err) return { ok: false, err: (r && r.err) || 'Mesaj gönderilemedi' };
+      return { ok: true, mode: r.inmail ? 'inmail' : 'mesaj' };
+    }
+    if (p.pending) return { ok: false, err: 'Davet zaten beklemede; bağlantı olmadan mesaj için InMail seç' };
+    if (text.length > 300) return { ok: false, err: 'Bağlantı değil; davet notu 300 karakteri aşıyor (' + text.length + ')' };
+    const r = await run(tab, pgInvite, [text]);
+    if (!r || r.err) return { ok: false, err: (r && r.err) || 'Davet gönderilemedi' };
+    await go(tab, item.url);
+    const q = await run(tab, pgProfile, [item.name]);
+    if (q && q.pending) return { ok: true, mode: 'davet' };
+    return { ok: false, err: 'Davet gönderildi mi doğrulanamadı, LinkedIn\'de kontrol et' };
+  } catch (e) {
+    return { ok: false, err: 'Eklenti hatası: ' + String(e.message || e).slice(0, 120) };
+  } finally { if (tab) await closeTab(tab); }
+}
+
+async function lock(fn) {
+  const l = await st('lock');
+  if (l && Date.now() - l < 10 * 60e3) return 'busy';
+  await put({ lock: Date.now() });
+  try { return await fn(); } finally { await put({ lock: 0 }); }
+}
+
+async function sendNext(force) {
+  const paused = await st('paused');
+  const h = new Date().getHours();
+  if (!force && (paused || h < HOURS[0] || h >= HOURS[1])) { await api({ action: 'status' }); return 'bekle'; }
+  const next = (await st('nextAt')) || 0;
+  if (!force && Date.now() < next) { await api({ action: 'status' }); return 'bekle'; }
+  const q = await api({ action: 'queue' });
+  if (!q.item) return q.reason === 'daily_limit' ? 'Günlük sınır doldu' : 'Sıra boş';
+  const it = q.item;
+  const r = await sendOne(it);
+  await api({ action: 'result', id: it.id, ok: r.ok, mode: r.mode, err: r.err });
+  await put({ nextAt: Date.now() + rnd(GAP[0], GAP[1]) * 1000 });
+  await log((r.ok ? 'Gönderildi (' + r.mode + '): ' : 'Hata: ') + it.name + (r.ok ? '' : ' · ' + r.err));
+  return r.ok ? 'Gönderildi: ' + it.name : 'Hata: ' + r.err;
+}
+
+async function check() {
+  const w = await api({ action: 'watch' });
+  const people = w.people || [];
+  const accepted = [];
+  let tab = null, replies = [];
+  try {
+    for (const p of people.filter((x) => x.pending).slice(0, 10)) {
+      if (!tab) tab = await openTab(p.url); else await go(tab, p.url);
+      const s = await run(tab, pgProfile, [p.name]);
+      if (s && s.nameOk && s.degree1) accepted.push(p.url);
+      await sleep(rnd(8, 20) * 1000);
+    }
+    if (people.length) {
+      if (tab) await go(tab, 'https://www.linkedin.com/messaging/'); else tab = await openTab('https://www.linkedin.com/messaging/');
+      replies = (await run(tab, pgInbox, [people])) || [];
+    }
+  } finally { if (tab) await closeTab(tab); }
+  const r = await api({ action: 'sync', accepted, replies });
+  await put({ checkedDay: new Date().toDateString() });
+  const m = 'Kontrol: ' + r.accepted + ' kabul, ' + r.replies + ' cevap';
+  await log(m);
+  return m;
+}
+
+async function tick() {
+  if (!(await st('sess'))) return;
+  try {
+    await lock(async () => {
+      const day = new Date().toDateString(), h = new Date().getHours();
+      if (!(await st('paused')) && (await st('checkedDay')) !== day && h >= HOURS[0] && h < HOURS[1]) await check();
+      await sendNext(false);
+    });
+  } catch (e) { await log('Hata: ' + String(e.message || e).slice(0, 120)); }
+}
+
+chrome.runtime.onInstalled.addListener(() => chrome.alarms.create('tick', { periodInMinutes: 3 }));
+chrome.runtime.onStartup.addListener(() => chrome.alarms.create('tick', { periodInMinutes: 3 }));
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'tick') tick(); });
+
+// açılır pencereden gelen istekler
+chrome.runtime.onMessage.addListener((m, _s, reply) => {
+  (async () => {
+    try {
+      if (m.t === 'otp') {
+        const r = await fetch(SB + '/auth/v1/otp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m.email, create_user: false }) });
+        return reply({ ok: r.ok });
+      }
+      if (m.t === 'verify') {
+        const r = await fetch(SB + '/auth/v1/verify', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', email: m.email, token: m.code }) });
+        const j = await r.json().catch(() => ({}));
+        if (!j.access_token) return reply({ ok: false });
+        await put({ sess: { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: m.email } });
+        chrome.alarms.create('tick', { periodInMinutes: 3 });
+        const s = await api({ action: 'status' }).catch((e) => ({ error: e.message }));
+        return reply({ ok: !s.error, error: s.error });
+      }
+      if (m.t === 'status') return reply(Object.assign({ ok: true, ver: VER, email: ((await st('sess')) || {}).email || null, paused: !!(await st('paused')), log: (await st('log')) || [] }, await api({ action: 'status' }).catch((e) => ({ error: e.message }))));
+      if (m.t === 'send') return reply({ ok: true, msg: await lock(() => sendNext(true)) });
+      if (m.t === 'check') return reply({ ok: true, msg: await lock(() => check()) });
+      if (m.t === 'pause') { await put({ paused: !!m.v }); return reply({ ok: true }); }
+      if (m.t === 'logout') { await put({ sess: null }); return reply({ ok: true }); }
+      reply({ ok: false });
+    } catch (e) { reply({ ok: false, error: String(e.message || e) }); }
+  })();
+  return true;
+});
