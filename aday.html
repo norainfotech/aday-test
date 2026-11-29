@@ -161,7 +161,7 @@ body:has(#p-app:not([hidden])) .head{display:none}
 .chip-file .fn svg{flex:none;color:#1B6E3A}.chip-file small{display:block;color:#5B6778;font-weight:400;font-size:13px}
 .ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:#5B6778;margin:0 0 6px}.ck input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#153A72}
 .note-ok{display:flex;gap:12px;align-items:flex-start;background:#EEF3FB;border:1px solid #CFDCF2;color:#153A72;border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.5;margin:6px 0 24px}
-.note-ok svg{flex:none;margin-top:2px}
+.note-ok svg{flex:none;margin-top:2px}.note-h{display:block;font-size:21px;line-height:1.3;margin-bottom:4px;color:#0F2B5B}.note-ok span#note-t{font-size:14px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.g2 .full{grid-column:1/-1}
 .pp label.f{display:block;margin:0 0 18px;font-size:14px;font-weight:500;color:#3D4859}
 .f .lb{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -275,7 +275,7 @@ details.acct .in{padding-top:18px}
 <label class="ck" id="ckrow"><input type="checkbox" id="consent"><span><span class="tr">Kişisel verilerimin ve CV'min aday havuzunda işlenmesine; CV'min Nora tarafından onaylanmış işverenlerle paylaşılmasına; adım, e-posta ve telefonumun ise yalnızca Nora'nın seçtiği onaylı işverenlere açılmasına; profil özetimin (ad ve iletişim bilgisi olmadan) yapay zekâ analizi için yurt dışındaki bir yapay zekâ hizmet sağlayıcısına aktarılmasına açık rıza veriyorum. Rızamı profil sayfamdan istediğim zaman kaldırabilirim. <a href="privacy.html#cv-havuzu">Aydınlatma metni</a></span><span class="en">I consent to my data and CV being processed in the candidate pool; to my CV being shared with employers approved by Nora, and to my name, email and phone being disclosed only to approved employers selected by Nora; and to my profile summary (without name or contact details) being sent to an AI service provider abroad for analysis. I can withdraw consent at any time from my profile page. <a href="privacy.html#cv-havuzu">Privacy notice</a></span></span></label>
 <p class="msg" id="m-up" role="status" aria-live="polite"></p>
 <div id="pf" hidden>
-<div class="note-ok" id="note" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span id="note-t"></span></div>
+<div class="note-ok" id="note" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><div><b class="note-h"><span class="tr">Bilgilerinizi kontrol edin</span><span class="en">Please check your information</span></b><span id="note-t"></span></div></div>
 <form id="f-prof" novalidate>
 <div class="g2">
 <label class="f" data-k="full_name"><span class="lb"><span><span class="tr">Ad soyad</span><span class="en">Full name</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="text" name="full_name" maxlength="120" autocomplete="name"></label>
@@ -523,8 +523,9 @@ details.acct .in{padding-top:18px}
    if(wasNew){markAuto('skills',true);n++}
    else if(!skills.length){skills=p.skills.slice();renderTags();markAuto('skills',true);n++}}
   var nt=$('note'),t=$('note-t');nt.hidden=false;
-  t.innerHTML=n?b('CV’nizden '+n+' alanı okuduk. Lütfen kontrol edin, gerekirse düzeltin ve kaydedin.','We read '+n+' fields from your CV. Please review, correct if needed, and save.')
-   :b('CV’nizi aldık ancak bilgileri otomatik okuyamadık. Lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically. Please fill in the fields and save.')}
+  var sub=b('Tüm iş bulma süreçleri bu bilgilerle ilerleyecektir. Bir hata varsa şimdi düzeltin.','All job-matching processes will proceed with this information. If anything is wrong, please correct it now.');
+  t.innerHTML=n?sub+'<br>'+b('CV’nizden '+n+' alanı okuduk.','We read '+n+' fields from your CV.')
+   :sub+'<br>'+b('CV’nizi aldık ancak bilgileri otomatik okuyamadık; lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically; please fill in the fields and save.')}
  $('dz-btn').addEventListener('click',function(){$('dz-file').click()});
  $('cv-change').addEventListener('click',function(){replacing=true;render();$('dz-file').click()});
  $('dz-file').addEventListener('change',function(){var fl=this.files[0];this.value='';handleFile(fl)});
