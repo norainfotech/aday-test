@@ -86,7 +86,7 @@ var DOCS=['ozet_pdf','anonim_cv','cv'],DOCL={ozet_pdf:'Özet',anonim_cv:'Anonim 
 var KL={soru:'Soru',cv:'CV',belge:'Belge',mesaj:'Mesaj',not:'Not',durum:'Durum'};
 var D=null,G=[],CUR=null,SEL={},CMP=null,NOTE=null;
 function fmt(t){return t?new Date(t).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'2-digit'}):''}
-function ago(t){if(!t)return '';var d=Math.floor((Date.now()-new Date(t))/864e5);return d<=0?'bugün':d===1?'dün':d+' gün önce'}
+function ago(t){if(!t)return '';var x=new Date(t),y=new Date();x.setHours(0,0,0,0);y.setHours(0,0,0,0);var d=Math.round((y-x)/864e5);return d<=0?'bugün':d===1?'dün':d+' gün önce'}
 function due(a){return a.status==='gonderildi'&&a.sent_at&&(Date.now()-new Date(a.sent_at))>48*3600e3}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 function greet(c){if(!c||!c.name||/@|team|recruit|genel|işe alım|ekip|info|hesab/i.test(c.name))return 'there';return first(c.name)}
