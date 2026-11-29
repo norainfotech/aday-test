@@ -89,6 +89,7 @@ function fmt(t){return t?new Date(t).toLocaleDateString('tr-TR',{day:'2-digit',m
 function ago(t){if(!t)return '';var d=Math.floor((Date.now()-new Date(t))/864e5);return d<=0?'bugün':d===1?'dün':d+' gün önce'}
 function due(a){return a.status==='gonderildi'&&a.sent_at&&(Date.now()-new Date(a.sent_at))>48*3600e3}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
+function greet(c){if(!c||!c.name||/@|team|recruit|genel|işe alım|ekip|info|hesab/i.test(c.name))return 'there';return first(c.name)}
 
 // ---- liste ----
 function loadList(){return call({action:'list'}).then(function(j){if(!j.ok){$('sum').textContent='Yüklenemedi: '+(j.error||j._s);return}D=j;build();fillFilters();render()})}
@@ -183,10 +184,10 @@ function refresh(){return Promise.all([openDetail(CUR.pno,false),loadList()])}
 var SIG='Kerem Uzlu\nNora Information Technologies';
 function roleName(){return CUR.job?CUR.job.title:CUR.procs[0].role}
 function candMail(cid,lines){return {subject:roleName()+' – birkaç soru',body:'Merhaba '+first(cname(cid))+',\n\nDeğerlendirdiğimiz "'+roleName()+'" pozisyonu için ilerlemeden önce şunları netleştirmemiz gerekiyor:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nKısa bir dönüş yeterli. Teşekkürler,\n'+SIG}}
-function clientMail(lines){var c=contacts()[0];return {subject:roleName()+' – quick questions',body:'Hi '+(c?first(c.name):'there')+',\n\nRegarding your "'+roleName()+'" opening:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nThanks,\n'+SIG}}
+function clientMail(lines){var c=contacts()[0];return {subject:roleName()+' – quick questions',body:'Hi '+greet(c)+',\n\nRegarding your "'+roleName()+'" opening:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nThanks,\n'+SIG}}
 function docMail(doc,cids){var c=contacts()[0],codes=cids.map(function(id){return cand(id).nora_code||''}).filter(Boolean).join(', ');
  var what=doc==='ozet_pdf'?'a short anonymous summary of '+(cids.length>1?cids.length+' consultants':'a consultant')+' ('+codes+')':doc==='anonim_cv'?'the anonymous CV of '+codes:'the full CV of '+cids.map(cname).join(', ');
- return {subject:roleName()+' – '+(doc==='cv'?'CV':'candidate profile'+(cids.length>1?'s':'')),body:'Hi '+(c?first(c.name):'there')+',\n\nFor the "'+roleName()+'" role, please find attached '+what+'. The consultant'+(cids.length>1?'s are':' is')+' available through Nora Information Technologies on B2B terms.\n\nHappy to share more detail or arrange a call.\n\nBest regards,\n'+SIG}}
+ return {subject:roleName()+' – '+(doc==='cv'?'CV':'candidate profile'+(cids.length>1?'s':'')),body:'Hi '+greet(c)+',\n\nFor the "'+roleName()+'" role, please find attached '+what+'. The consultant'+(cids.length>1?'s are':' is')+' available through Nora Information Technologies on B2B terms.\n\nHappy to share more detail or arrange a call.\n\nBest regards,\n'+SIG}}
 function toFor(side,cid){if(side==='aday'){var c=cand(cid);return c.email||c.linkedin_url||''}var k=contacts()[0];return k?(k.email||k.linkedin_url||k.name):''}
 function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)return;var s0=ss[0];
  if(ss.some(function(s){return s.kind==='belge'})){var docs=ss.filter(function(s){return s.kind==='belge'});var dk=docs[0].doc,cids=docs.filter(function(s){return s.doc===dk}).map(function(s){return s.candidate_id});
@@ -199,9 +200,9 @@ function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)retu
 // ---- oluştur / düzenle penceresi ----
 function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side||'musteri',kind:a?a.kind:o.kind||'mesaj',cids:a?(a.meta&&a.meta.candidate_ids)||(a.candidate_id?[a.candidate_id]:[]):o.cids||[],doc:a?(a.meta&&a.meta.doc)||null:o.doc||null,file:a&&a.file_id?{id:a.file_id,name:(a.meta&&a.meta.file_name)||'PDF'}:null,keys:o.keys||[],source:a?a.source:o.source||'kerem',manual:!!o.manual,title:a?a.title:o.title||''};
  if(o.follow){var f=o.follow;CMP.side=f.side;CMP.kind='mesaj';CMP.cids=f.candidate_id?[f.candidate_id]:[];CMP.title='Takip: '+f.title;CMP.source='kerem';
-  o.to=f.recipient;o.subject='Re: '+(f.subject||f.title);o.body=f.side==='aday'?'Merhaba '+first(cname(f.candidate_id))+',\n\n'+fmt(f.sent_at)+' tarihli mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG:'Hi '+(contacts()[0]?first(contacts()[0].name):'there')+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}
+  o.to=f.recipient;o.subject='Re: '+(f.subject||f.title);o.body=f.side==='aday'?'Merhaba '+first(cname(f.candidate_id))+',\n\n'+fmt(f.sent_at)+' tarihli mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG:'Hi '+(greet(contacts()[0]))+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}
  var body=a?a.body||'':o.body||'',to=a?a.recipient||'':o.to||'';
- if(a&&a.source==='ai'){body=body.replace(/\{AD\}/g,first(cname(a.candidate_id))).replace(/\{MUHATAP\}/g,contacts()[0]?first(contacts()[0].name):'there');if(!to)to=toFor(a.side,a.candidate_id);
+ if(a&&a.source==='ai'){body=body.replace(/\{AD\}/g,first(cname(a.candidate_id))).replace(/\{MUHATAP\}/g,greet(contacts()[0]));if(!to)to=toFor(a.side,a.candidate_id);
   if(a.kind==='belge'&&!CMP.cids.length){CMP.cids=CUR.procs.filter(function(p){return OPEN.indexOf(p.status)>-1}).map(function(p){return p.candidate_id})}}
  $('dc_h').textContent=CMP.manual?'Yeni aksiyon':(CMP.side==='aday'?'Adaya':'Müşteriye')+' · '+(KL[CMP.kind]||'')+(CMP.cids.length&&CMP.kind!=='belge'?' · '+CMP.cids.map(cname).join(', '):'');
  $('dc_new').classList.toggle('hide',!CMP.manual);
