@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.1';
+const VER = '1.0.2';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir

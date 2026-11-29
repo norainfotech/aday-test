@@ -17,7 +17,7 @@ async function load() {
 }
 function busy(b, on) { ['b_send', 'b_chk', 'b_pause', 'b_out'].forEach((i) => ($(i).disabled = on)); if (on) $('msg').textContent = b; }
 
-$('b_otp').onclick = async () => { const r = await send({ t: 'otp', email: $('em').value.trim().toLowerCase() }); if (r && r.ok) { $('s1').classList.add('hide'); $('s2').classList.remove('hide'); $('lm').textContent = 'Giriş linki e-postana gönderildi.'; } else $('lm').textContent = 'Kod gönderilemedi.'; };
+$('b_otp').onclick = async () => { const r = await send({ t: 'otp', email: $('em').value.trim().toLowerCase() }); if (r && r.ok) { $('lm').textContent = 'Giriş linki e-postana gönderildi. Bu pencere kapanabilir; linke tıkladıktan sonra eklentiyi yeniden açıp adresi 2. kutuya yapıştır.'; } else $('lm').textContent = 'Kod gönderilemedi.'; };
 $('b_lnk').onclick = async () => { const r = await send({ t: 'link', url: $('lnk').value.trim() }); $('lnk').value = ''; if (r && r.ok) load(); else $('lm').textContent = r && r.error ? r.error : 'Giriş yapılamadı. Linkin süresi dolmuş olabilir, yeniden kod gönder.'; };
 $('b_send').onclick = async () => { busy('Gönderiliyor…', true); const r = await send({ t: 'send' }); busy('', false); $('msg').textContent = r && r.ok ? (r.msg === 'busy' ? 'Başka bir işlem sürüyor.' : r.msg) : 'Hata: ' + (r && r.error); load(); };
 $('b_chk').onclick = async () => { busy('Kontrol ediliyor… (birkaç dakika sürebilir)', true); const r = await send({ t: 'check' }); busy('', false); $('msg').textContent = r && r.ok ? (r.msg === 'busy' ? 'Başka bir işlem sürüyor.' : r.msg) : 'Hata: ' + (r && r.error); load(); };
