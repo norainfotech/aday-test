@@ -198,7 +198,6 @@ function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
  var h='<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><h2 style="margin:0">'+esc(d.pno)+' · '+RL().map(function(r){return '<a href="#" class="lk" data-vrl="'+esc(r)+'">'+esc(r)+'</a>'}).join(' · ')+'</h2><div class="muted"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'')+'</a>'+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan bağlı değil')
   +'</div><div class="muted">İlan bilgisi: '+(pinfo()?esc(pinfo()):'<i>Yok</i>')+' <a href="#" id="b_inf">'+(pinfo()?'Düzenle':'Ekle')+'</a></div></div>'
   +'<button class="sec" id="b_mg" title="Bu süreci aynı müşterinin başka bir süreciyle birleştir">Birleştir</button><button id="b_ai">AI Analiz</button></div>';
- h+='<div class="sb">'+candStrip()+'</div>';
  h+='<h3 class="sech">Yapılan işler</h3><div>'+doneHtml()+'</div>';
  h+='<h3 class="sech">Yapılacak işler</h3>'+(aiSum?'<div class="aib"><span class="src ai" style="margin:0 4px 0 0">YZ</span>'+esc(cap(aiSum.body))+' <span class="muted">('+ago(aiSum.created_at)+')</span></div>':'')+todoHtml(ai);
  h+='<div class="row" style="margin-top:12px"><button class="sec" id="b_new">+ Aksiyon</button><button class="sec" id="b_note">+ Not</button></div>';
