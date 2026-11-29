@@ -54,6 +54,7 @@ dialog .rg label{display:inline-block;margin-right:12px;color:inherit}dialog .rg
  </div>
 
  <div class="card"><h2>Aday / İlan ara</h2>
+  <div class="row" style="margin-bottom:10px"><button id="mm" title="Adaylarla eşleşen ilanları göster">Eşleşmeleri bul</button><button class="sec" id="mu" title="Hiçbir adayla eşleşmeyen açık ilanları göster: aday havuzunda neye ihtiyaç var?">Eşleşmesiz ilanları bul</button></div>
   <div class="fb"><input id="q" placeholder="Aday adı, başlık, beceri veya ilan başlığı / şirket…" style="flex:1;min-width:220px">
    <select id="st" title="Üç kritere (Teknik, Konum, Dil) göre durum"><option value="hazir" selected>Hazır (3/3 uygun)</option><option value="dogrulanmali">Doğrulanmalı (bilinmeyen var)</option><option value="kismen">Kısmen</option><option value="elendi">Elendi (uygun değil)</option><option value="tumu">Tümü (elenmeyenler)</option></select>
    <select id="emp" title="Yalnız süzgeç; iş türü belli olmayanlar her iki seçimde de görünür"><option value="any">Tüm iş türleri</option><option value="contract">Sözleşmeli</option><option value="permanent">Kadrolu</option></select></div>
@@ -132,7 +133,8 @@ async function loadCache(run){
 async function liveElendi(list,run){var out={},q=list.slice(),done=0;
  async function w(){while(q.length&&run===RUN){var c=q.shift();try{var j=await call({action:'match',id:c.id,status:'elendi'});out[c.id]=j.jobs||[]}catch(e){out[c.id]=[]}done++;$('sm').textContent='Elenenler taranıyor '+done+'/'+(done+q.length)+'…'}}
  await Promise.all([w(),w(),w()]);return out}
-async function search(){var run=++RUN;if(!CVS.length){$('res').innerHTML='<span class="muted">Henüz aday yok.</span>';$('sm').textContent='';return}
+var MODE='m',UNM=null,UF='',UN=60;
+async function search(){if(MODE==='u')return searchUnm();var run=++RUN;if(!CVS.length){$('res').innerHTML='<span class="muted">Henüz aday yok.</span>';$('sm').textContent='';return}
  var st=$('st').value,emp=$('emp').value,q=$('q').value.trim().toLowerCase();
  var candOk=function(c){return !q||[c.full_name,c.headline,c.country,(c.skills||[]).join(' ')].join(' ').toLowerCase().indexOf(q)>-1};
  var jobsBy={};
@@ -150,6 +152,26 @@ async function search(){var run=++RUN;if(!CVS.length){$('res').innerHTML='<span 
   if(q&&cm)NCs.push({cv:c,n:cnt})});
  GRP=G;PAGE=1;NC=NCs;$('rt').textContent='— '+Object.keys(G).length+' ilan, '+n+' eşleşme ('+({tumu:'elenmeyenlerin hepsi'}[st]||ST[st])+')'+(CACHE&&st!=='elendi'?', taranan ilan: '+CACHE.total:'');
  renderRes()}
+
+// ---- Eşleşmesiz ilanlar: aday havuzunda neye ihtiyaç var? ----
+var FAM=[['SAP','\\bsap\\b|s/4|abap|hana|fiori'],['Salesforce','salesforce|apex|\\blwc\\b|agentforce'],['Oracle','oracle|\\bebs\\b|peoplesoft|netsuite'],['Microsoft / Dynamics','dynamics|\\bd365\\b|power platform|power apps|sharepoint|azure|\\.net|microsoft'],['ServiceNow / Workday','servicenow|workday'],['Veri / BI','\\bdata\\b|\\bbi\\b|analytics|snowflake|databricks|tableau|power bi'],['Yazılım geliştirme','java|python|react|node|developer|engineer|full.?stack|devops|cloud'],['Proje / PMO','project manager|programme|program manager|pmo|scrum|product owner|business analyst'],['Diğer','']];
+function fam(j){var t=(String(j.title||'')+' '+(j.skills||[]).join(' ')).toLowerCase();for(var i=0;i<FAM.length-1;i++){if(new RegExp(FAM[i][1],'i').test(t))return FAM[i][0]}return 'Diğer'}
+function unmEmp(j,e){if(e==='any')return true;var t=String(j.employment_type||'').toLowerCase();if(!t)return true;var ct=/contract|freelance|temp|interim|sözleşme/.test(t),pm=/full|perm|kadro|permanent/.test(t);return e==='contract'?(ct||!pm):(pm||!ct)}
+async function searchUnm(){
+ if(!UNM){$('sm').textContent='Eşleşmesiz ilanlar okunuyor…';var j;try{j=await call({action:'unmatched'},'admin-jobs')}catch(e){$('sm').textContent='Okunamadı, tekrar dene.';return}
+  if(!j.ok){$('sm').textContent='Okunamadı: '+(j.error||j._s);return}UNM=j}
+ var q=$('q').value.trim().toLowerCase(),emp=$('emp').value,all=UNM.jobs;
+ var base=all.filter(function(j){if(!unmEmp(j,emp))return false;if(!q)return true;return [j.title,j.company,j.location,CN[String(j.country||'').toUpperCase()]||j.country,(j.skills||[]).join(' ')].join(' ').toLowerCase().indexOf(q)>-1});
+ var cnt={};base.forEach(function(j){var f=fam(j);cnt[f]=(cnt[f]||0)+1});
+ var list=UF?base.filter(function(j){return fam(j)===UF}):base;
+ var warn=UNM.cache_states<UNM.candidates?'<div class="ai err" style="margin-bottom:10px">Eşleşme hesabı '+UNM.cache_states+'/'+UNM.candidates+' aday için tamam; eksik adaylar yüzünden bazı ilanlar eşleşmesiz görünebilir. Önce "Eşleşmeleri bul" ile hesabı tamamla.</div>':'';
+ var chipsH=FAM.map(function(f){var n=cnt[f[0]]||0;return n?'<button class="'+(UF===f[0]?'':'sec')+'" style="margin:0 6px 6px 0;padding:5px 12px" data-uf="'+esc(f[0])+'">'+esc(f[0])+' · '+n+'</button>':''}).join('');
+ $('sm').textContent='';$('rt').textContent='— '+list.length+' eşleşmesiz ilan'+(UF?' ('+UF+')':'')+', toplam açık ilan: '+(UNM.jobs.length)+' eşleşmesiz';
+ var rows=list.slice(0,UN).map(function(j){return '<tr><td><b>'+(j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">'+esc(j.title)+'</a>':esc(j.title))+'</b><div class="muted">'+esc([j.company,j.location].filter(Boolean).join(' · '))+'</div></td><td>'+esc(CN[String(j.country||'').toUpperCase()]||j.country||'')+'</td><td><span class="chip">'+esc(fam(j))+'</span></td><td class="muted">'+esc(j.source||'')+'</td><td class="muted">'+esc(j.employment_type||'')+'</td></tr>'}).join('');
+ $('res').innerHTML=warn+'<div class="muted" style="margin-bottom:8px">Açık ilanlardan hiçbir adayla (Hazır, Doğrulanmalı, Kısmen) eşleşmeyenler. Hangi alanda aday eksik, buradan görürsün.</div><div style="margin-bottom:10px">'+chipsH+'</div>'+(list.length?'<div class="lst"><table class="sticky"><thead><tr><th>İlan</th><th>Ülke</th><th>Alan</th><th>Kaynak</th><th>Tür</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(list.length>UN?'<div class="row" style="margin-top:10px"><button class="sec" id="umore">Daha fazla göster ('+(list.length-UN)+' kaldı)</button></div>':''):'<span class="muted">Bu süzgeçte eşleşmesiz ilan yok.</span>')}
+function setMode(m){MODE=m;UF='';UN=60;$('mm').className=m==='m'?'':'sec';$('mu').className=m==='u'?'':'sec';$('st').classList.toggle('hide',m==='u');search()}
+$('mm').onclick=function(){if(MODE!=='m')setMode('m')};$('mu').onclick=function(){if(MODE!=='u')setMode('u')};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-uf]');if(b){UF=UF===b.getAttribute('data-uf')?'':b.getAttribute('data-uf');UN=60;searchUnm();return}if(e.target.id==='umore'){UN+=120;searchUnm()}});
 var qt=null;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(search,300)};$('st').onchange=$('emp').onchange=search;
 function renderRes(){var gs=Object.keys(GRP||{}).map(function(k){return GRP[k]});gs.forEach(function(g){g.items.sort(function(a,b){return (b.m.ts||0)-(a.m.ts||0)});g.top=g.items[0].m.ts||0});gs.sort(function(a,b){return b.top-a.top||b.items.length-a.items.length});
  var pages=[],cur=[],cnt=0;gs.forEach(function(g){cur.push(g);cnt+=g.items.length;if(cnt>=PS){pages.push(cur);cur=[];cnt=0}});if(cur.length)pages.push(cur);
