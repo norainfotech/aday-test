@@ -39,6 +39,7 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94%}dialog
 .who{font-size:11px;border-radius:5px;padding:1px 6px;font-weight:600;margin-right:2px;white-space:nowrap}.wa{background:#efe7fd;color:#6b3fc4}.wm{background:#e3ecfd;color:#1c4fd6}
 .nx1{background:#f7f9fc;border:1px solid #c9d8f5!important;border-radius:10px;padding:10px 12px!important;margin-bottom:6px}.nx1 .tg{font-size:12px;font-weight:700;color:#1c4fd6;margin-bottom:2px}.nx1.hot{border-color:#f3c4bf!important;background:#fff8f7}.nx1.hot .tg{color:#b3261e}
 .cands{font-size:14px}.cands div{margin:2px 0}
+.it.sub{border-top:0;border-left:2px solid #e3e6ec;padding:6px 0 6px 10px;opacity:.85}.it.hot{background:#fff8f7;border:1px solid #f3c4bf;border-radius:10px;padding:9px 12px;margin:2px 0}.cond{font-size:11px;font-weight:600;color:#8a5a00;background:#fff3d6;border-radius:5px;padding:1px 6px;margin-right:4px;white-space:nowrap}
 .lk{color:inherit;text-decoration:none;border-bottom:1px dotted #98a2b3;cursor:pointer}.lk:hover{color:#1c4fd6;border-bottom-color:#1c4fd6}
 #dv .box{border:0;padding:0}
 </style></head><body><div class="w">
@@ -74,7 +75,7 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94%}dialog
 <dialog id="dn"><h2 id="dn_h">Cevap</h2><div class="muted" id="dn_sub"></div><label id="dn_l">Cevap / not</label><textarea id="dn_t" rows="6"></textarea>
  <div class="row" style="margin-top:14px"><button id="dn_ok">Kaydet</button><button class="sec" id="dn_noans">Cevapsız kapat</button><div class="sp"></div><button class="sec" id="dn_x">Kapat</button></div></dialog>
 
-<dialog id="da"><h2>Cevabı gir</h2><div class="muted" id="da_sub"></div><div id="da_f"></div><label>Not (isteğe bağlı)</label><textarea id="da_t" rows="3"></textarea>
+<dialog id="da"><h2>Bilgiyi güncelle</h2><div class="muted" id="da_sub"></div><div id="da_f"></div><label>Not (isteğe bağlı)</label><textarea id="da_t" rows="3"></textarea>
  <div class="muted" id="da_info" style="margin-top:6px"></div>
  <div class="row" style="margin-top:14px"><button id="da_ok">Kaydet</button><div class="sp"></div><button class="sec" id="da_x">Kapat</button></div></dialog>
 
@@ -112,7 +113,8 @@ function ago(t){return cap(agol(t))}
 function cap(x){x=String(x==null?'':x);return x?x.charAt(0).toLocaleUpperCase('tr-TR')+x.slice(1):x}
 var LGN={en:'İngilizce',de:'Almanca',tr:'Türkçe',fr:'Fransızca',nl:'Felemenkçe',es:'İspanyolca',it:'İtalyanca'},LVN={basic:'Temel',working:'İyi',fluent:'Akıcı',native:'Ana dil'};
 function langTxt(x){return (LGN[x.l]||String(x.l).toUpperCase())+(x.lvl?' ('+(LVN[x.lvl]||x.lvl)+')':'')}
-function due(a){return a.status==='gonderildi'&&a.sent_at&&(Date.now()-new Date(a.sent_at))>48*3600e3}
+function lastTouch(a){var f=(a.meta||{}).fu_at;return f&&f>a.sent_at?f:a.sent_at}
+function due(a){return a.status==='gonderildi'&&a.sent_at&&(Date.now()-new Date(lastTouch(a)))>48*3600e3}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 function greet(c){if(!c||!c.name||/@|team|recruit|genel|işe alım|ekip|info|hesab/i.test(c.name))return 'there';return first(c.name)}
 
@@ -137,7 +139,7 @@ function render(){var q=$('q').value.trim().toLocaleLowerCase('tr'),cl=$('fcl').
  $('sum').innerHTML=L.length+(dueAll?' · <b class="err">'+dueAll+' takip</b>':'');
  $('tb').innerHTML=L.length?L.map(function(g){var stc={};g.rows.forEach(function(r){stc[r.status]=(stc[r.status]||0)+1});
   return '<div class="pi'+(CUR&&CUR.pno===g.pno?' on':'')+'" data-p="'+esc(g.pno)+'"><div class="row" style="gap:6px;flex-wrap:nowrap"><b>'+esc(g.pno)+'</b><span class="el muted" style="font-size:13px">'+esc(g.client||'')+'</span><div class="sp"></div><span class="muted" style="white-space:nowrap">'+ago(g.last)+'</span></div>'
-   +'<div class="el">'+esc(g.roles.join(' · ')||'-')+'</div><div class="el muted">'+g.names.map(esc).join(', ')+'</div><div style="margin-top:3px">'
+   +'<div class="el">'+esc(g.roles.join(', ')||'-')+'</div><div class="el muted">'+g.names.map(esc).join(', ')+'</div><div style="margin-top:3px">'
    +Object.keys(stc).map(function(s){return '<span class="st st-'+s+'">'+STL[s]+(g.rows.length>1?' '+stc[s]:'')+'</span>'}).join('')
    +(g.due?' <span class="bd bd-due" title="Takip zamanı geçti">'+g.due+'</span>':'')+(g.draft?' <span class="bd bd-open" title="Taslak">'+g.draft+'</span>':'')+(g.wait?' <span class="bd bd-wait" title="Cevap bekleniyor">'+g.wait+'</span>':'')+'</div></div>'}).join('')
   :'<p class="muted">Bu filtrede süreç yok.</p>'}
@@ -169,33 +171,42 @@ function doneLine(a){var m=a.meta||{},s='';
  else if(a.kind==='not')s='Not: '+esc(cap(a.body||a.title));
  else if(a.kind==='durum')s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+(a.body?' <span class="muted">('+esc(a.body)+')</span>':'');
  else s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+(a.body?' · <a href="#" class="lk" data-amail="'+a.id+'">'+(a.channel==='mail'?'Maili gör':'Mesajı gör')+'</a>':'');
- var st='';if(a.status==='gonderildi'){var dd=due(a);st=' <span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':'Cevap bekleniyor')+'</span><div class="bt2"><a href="#" data-an="'+a.id+'">Cevap geldi</a> · <a href="#" data-fu="'+a.id+'">Takip mesajı yaz</a></div>'}
+ var st='';if(a.status==='gonderildi'){var dd=due(a);st=(m.fu_at?' <span class="muted">(Takip '+dm(m.fu_at)+')</span>':'')+' <span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':'Cevap bekleniyor')+'</span><div class="bt2"><a href="#" data-an="'+a.id+'">Cevap geldi</a> · <a href="#" data-fu="'+a.id+'">Takip mesajı yaz</a></div>'}
  var ans=a.answer&&a.kind!=='not'?'<div class="muted">↳ '+esc(cap(a.answer))+(m.bilgi?' (Senin bilgin)':'')+'</div>':'';
  return '<div class="dl"><span class="d">'+dm(whenOf(a))+'</span><div>'+s+st+ans+'</div></div>'}
 function doneHtml(){var L=CUR.actions.filter(function(a){return a.status==='gonderildi'||a.status==='tamam'}).sort(function(a,b){return String(whenOf(b)).localeCompare(String(whenOf(a)))});
  if(!L.length)return '<p class="muted">Henüz bir iş yapılmadı.</p>';
  return '<div id="donebox" class="donebox">'+L.map(doneLine).join('')+'</div>'+(L.length>4?'<div class="muted" style="font-size:12px;margin-top:2px">'+(L.length-4)+' eski kayıt daha var, kutu içinde aşağı kaydır.</div>':'')}
 function fitDone(){var b=$('donebox');if(!b)return;var it=b.children;b.style.maxHeight='';if(it.length>4)b.style.maxHeight=(it[4].offsetTop)+'px'}
-function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side==='musteri'?0:1};
- A.filter(due).forEach(function(a){it.push({side:a.side,cid:a.candidate_id,hot:1,html:'Takip mesajı at: '+esc(cap(a.title))+' <span class="muted">('+dm(a.sent_at)+' gönderildi, cevap yok)</span>',btn:'<button data-fu="'+a.id+'">Takip mesajı yaz</button><button class="sec" data-an="'+a.id+'">Cevap geldi</button>'})});
- A.filter(function(a){return a.status==='acik'}).forEach(function(a){it.push({side:a.side,cid:a.candidate_id,html:'Taslak: '+esc(cap(a.title)),btn:'<button data-op="'+a.id+'">Aç</button><button class="sec" data-akn="'+a.id+'">Cevabı biliyorum</button>'})});
- ai.filter(function(a){return a.kind!=='not'}).sort(function(a,b){return sr(a)-sr(b)}).forEach(function(a){var m=a.meta||{};it.push({side:a.side,cid:a.candidate_id,html:esc(cap(a.title))+' <span class="src ai">YZ</span>'+(m.why?'<div class="muted">'+esc(cap(m.why))+'</div>':''),btn:'<button data-ao="'+a.id+'">Onayla</button>'+(a.kind!=='belge'?'<button class="sec" data-akn="'+a.id+'">Cevabı biliyorum</button>':'')+'<button class="sec" data-ax="'+a.id+'">Geç</button>'})});
- (d.suggestions||[]).slice().sort(function(a,b){return sr(a)-sr(b)}).forEach(function(s){var mg=s.kind!=='belge'||s.doc==='ozet_pdf';it.push({side:s.side,cid:s.kind!=='belge'?s.candidate_id:null,chk:mg?s.key:null,html:esc(s.title)+' <span class="src">Kural</span>'+(s.reason?'<div class="muted">'+esc(cap(s.reason))+'</div>':''),btn:'<button data-hz="'+esc(s.key)+'">Hazırla</button>'+(s.kind!=='belge'?'<button class="sec" data-kn="'+esc(s.key)+'">Cevabı biliyorum</button>':'')+'<button class="sec" data-gc="'+esc(s.key)+'">Geç</button>'})});
+function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side==='musteri'?0:1},fuIds={};
+ ai.forEach(function(a){var m=a.meta||{};if(m.fu)fuIds[m.fu]=1});
+ var KB=function(kind){return kind==='soru'||kind==='cv'};
+ A.filter(due).forEach(function(a){if(fuIds[a.id])return;it.push({side:a.side,cid:a.candidate_id,hot:1,html:'Takip mesajı at: '+esc(cap(a.title))+' <span class="muted">('+dm(lastTouch(a))+' gönderildi, cevap yok)</span>',btn:'<button data-fu="'+a.id+'">Takip mesajı yaz</button><button class="sec" data-an="'+a.id+'">Cevap geldi</button>'})});
+ A.filter(function(a){return a.status==='acik'}).forEach(function(a){it.push({side:a.side,cid:a.candidate_id,html:'Taslak: '+esc(cap(a.title)),btn:'<button data-op="'+a.id+'">Aç</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')})});
+ ai.filter(function(a){return a.kind!=='not'}).sort(function(a,b){var x=(a.meta||{}).n,y=(b.meta||{}).n;return x&&y?x-y:sr(a)-sr(b)}).forEach(function(a){var m=a.meta||{},o=m.fu?act(m.fu):null,why=m.why&&m.why.trim()!==String(a.title).trim()?m.why:'';
+  it.push({k:m.n?'ai'+m.n:null,after:m.after?'ai'+m.after:null,when:m.when||'',hot:!!(o&&due(o)),side:a.side,cid:a.candidate_id,
+   html:esc(cap(a.title))+(o?' <span class="muted">('+dm(lastTouch(o))+' gönderildi, cevap yok)</span>':'')+' <span class="src ai">YZ</span>'+(why?'<div class="muted">'+esc(cap(why))+'</div>':''),
+   btn:'<button data-ao="'+a.id+'">Onayla</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')+(o?'<button class="sec" data-an="'+o.id+'">Cevap geldi</button>':'')+'<button class="sec" data-ax="'+a.id+'">Geç</button>'})});
+ (d.suggestions||[]).slice().sort(function(a,b){return sr(a)-sr(b)}).forEach(function(s){var mg=s.kind!=='belge'||s.doc==='ozet_pdf';it.push({side:s.side,cid:s.kind!=='belge'?s.candidate_id:null,chk:mg?s.key:null,html:esc(cap(s.title))+' <span class="src">Kural</span>'+(s.reason?'<div class="muted">'+esc(cap(s.reason))+'</div>':''),btn:'<button data-hz="'+esc(s.key)+'">Hazırla</button>'+(s.kind!=='belge'?'<button class="sec" data-kn="'+esc(s.key)+'">Güncelle</button>':'')+'<button class="sec" data-gc="'+esc(s.key)+'">Geç</button>'})});
  return it}
+// Şimdi yapılabilecekler üstte; bir adıma bağlı olanlar onun altında içeride ve koşuluyla durur
 function todoHtml(ai){var it=todoItems(ai),h='';
- if(!it.length){var w=CUR.actions.filter(function(a){return a.status==='gonderildi'&&a.sent_at}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))})[0];
-  if(w){var tz=new Date(new Date(w.sent_at).getTime()+48*3600e3);return '<div class="it nx1"><div class="tg">Sıradaki adım</div><div class="tt">Müşteriden cevap bekleniyor. Gelmezse '+dm(tz)+' saat '+hm(tz)+'\'den sonra takip mesajı at.</div></div>'}
+ if(!it.length){var w=CUR.actions.filter(function(a){return a.status==='gonderildi'&&a.sent_at}).sort(function(a,b){return String(lastTouch(a)).localeCompare(String(lastTouch(b)))})[0];
+  if(w){var tz=new Date(new Date(lastTouch(w)).getTime()+48*3600e3);return '<p class="muted">Cevap bekleniyor. Gelmezse '+dm(tz)+' saat '+hm(tz)+'\'den sonra takip mesajı at.</p>'}
   return '<p class="muted">Bekleyen iş ya da öneri yok.</p>'}
- h=it.map(function(x,i){var who=x.side==='aday'?'Aday'+(x.cid?' · '+esc(cname(x.cid)):''):'Müşteri';
-  return '<div class="it'+(i===0?' nx1'+(x.hot?' hot':''):'')+'">'+(i===0?'<div class="tg">Sıradaki adım</div>':'')+'<div class="tt">'+(x.chk?'<input type="checkbox" data-sk="'+esc(x.chk)+'"'+(SEL[x.chk]?' checked':'')+' style="width:auto;margin-right:6px">':'')+'<span class="who '+(x.side==='aday'?'wa':'wm')+'">'+who+'</span> '+x.html+'</div><div class="bt">'+x.btn+'</div></div>'}).join('');
+ var K={},kids={},top=[],seen={};it.forEach(function(x){if(x.k)K[x.k]=x});
+ it.forEach(function(x){if(x.after&&K[x.after]&&x.after!==x.k)(kids[x.after]=kids[x.after]||[]).push(x);else top.push(x)});
+ function row(x,lv){if(x.k){if(seen[x.k])return '';seen[x.k]=1}
+  var who=x.side==='aday'?'Aday'+(x.cid?' · '+esc(cname(x.cid)):''):'Müşteri';
+  var cond=x.when?'<span class="cond">'+(lv?'↳ ':'')+esc(cap(x.when))+'</span>':(lv?'<span class="cond">↳ Sonra</span>':'');
+  return '<div class="it'+(lv?' sub':'')+(x.hot&&!lv?' hot':'')+'"'+(lv>1?' style="margin-left:'+((lv-1)*18)+'px"':'')+'><div class="tt">'+cond+(x.chk?'<input type="checkbox" data-sk="'+esc(x.chk)+'"'+(SEL[x.chk]?' checked':'')+' style="width:auto;margin-right:6px">':'')+'<span class="who '+(x.side==='aday'?'wa':'wm')+'">'+who+'</span> '+x.html+'</div><div class="bt">'+x.btn+'</div></div>'
+   +(x.k&&kids[x.k]?kids[x.k].map(function(y){return row(y,lv+1)}).join(''):'')}
+ h=top.map(function(x){return row(x,0)}).join('');
  if(it.filter(function(x){return x.chk}).length>1)h+='<div class="bt" style="margin-top:8px"><button class="sec" data-ms="all">Seçilenleri birlikte hazırla</button></div>';
  return h}
-function candStrip(){return '<div class="cands">'+RL().map(function(r){var ps=CUR.procs.filter(function(p){return roleOfRow(p)===r});
-  return '<div><a href="#" class="lk" data-vrl="'+esc(r)+'"><b>'+esc(r)+'</b></a>: '+ps.map(function(p){var c=cand(p.candidate_id),off=['lost','cancelled'].indexOf(p.status)>-1;
-   return '<span style="white-space:nowrap"><a href="#" class="lk" data-vcd="'+esc(p.candidate_id)+'"'+(off?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(c.full_name||'?')+'</a>'+(p.status==='won'?' <span class="st st-won">Kazanıldı</span>':'')+' <a href="#" data-cv="'+esc(p.candidate_id)+'" title="CV\'yi aç" style="text-decoration:none">📄</a></span>'}).join(', ')+'</div>'}).join('')+'</div>'}
 function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0];
- var h='<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><h2 style="margin:0">'+esc(d.pno)+' · '+RL().map(function(r){return '<a href="#" class="lk" data-vrl="'+esc(r)+'">'+esc(r)+'</a>'}).join(' · ')+'<a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2><div class="muted"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'')+'</a>'+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan bağlı değil')
+ var h='<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><h2 style="margin:0"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2><div class="muted">'+esc(d.pno)+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan bağlı değil')
   +'</div><div class="muted">İlan bilgisi: '+(pinfo()?esc(pinfo()):'<i>Yok</i>')+' <a href="#" id="b_inf">'+(pinfo()?'Düzenle':'Ekle')+'</a></div></div>'
   +'<button id="b_ai">AI Analiz</button></div>';
  h+='<h3 class="sech">Yapılan işler</h3><div>'+doneHtml()+'</div>';
@@ -274,14 +285,15 @@ function candHtml(p){var d=CUR;var c=cand(p.candidate_id),pf=c.prefs||{},wr=pf.w
    +(pf.brief?'<div class="kv" style="margin-top:6px;white-space:pre-wrap">'+esc(pf.brief)+'</div>':'')
    +(oth.length?'<div class="kv" style="margin-top:6px"><b>Diğer süreçleri:</b> '+oth.map(function(r){return '<a href="#" data-go="'+esc(r.process_no)+'">'+esc(r.process_no)+'</a> '+esc(r.client||'')+' · '+esc(r.role||'')+' ('+(STL[r.status]||r.status)+')'}).join('; ')+'</div>':'')
    +(p.note?'<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Eşleşme notu</summary><div class="kv" style="white-space:pre-wrap">'+esc(p.note)+'</div></details>':'')+'</div>'}
-function roleHtml(role){var d=CUR,rows=d.procs.filter(function(p){return roleOfRow(p)===role}),jobs=JB().filter(function(j){return rows.some(function(r){return r.job_id===j.id})}),h='';
- if(pinfo())h+='<div class="kv"><b>İlan bilgisi:</b> '+esc(pinfo())+'</div>';
- h+=jobs.length?jobs.map(function(j){return '<div class="box" style="margin-top:10px"><div class="row"><b>'+esc(j.title)+'</b><div class="sp"></div>'+(j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a>':'')+'</div>'
+function procHtml(){var d=CUR,p0=d.procs[0],h='';
+ h+='<div class="kv">'+esc(d.pno)+' · '+esc(p0.client||'')+' · Başlangıç '+dm(p0.created_at)+'</div>';
+ if(pinfo())h+='<div class="kv" style="margin-top:6px"><b>İlan bilgisi:</b> '+esc(pinfo())+'</div>';
+ h+=JB().length?JB().map(function(j){return '<div class="box" style="margin-top:10px"><div class="row"><b>'+esc(j.title)+'</b><div class="sp"></div>'+(j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a>':'')+'</div>'
    +'<div class="kv">'+[j.company,j.location,j.country,j.employment_type?cap(j.employment_type):'',j.remote?'Uzaktan':''].filter(Boolean).map(esc).join(' · ')+'</div>'
    +(j.description?'<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">İlan metni</summary><div class="kv" style="white-space:pre-wrap;max-height:320px;overflow:auto">'+esc(String(j.description).slice(0,4000))+'</div></details>':'')+'</div>'}).join('')
-  :'<p class="muted" style="margin-top:8px">Bu rol sistemdeki bir ilana bağlı değil.</p>';
- var cl1=function(r){return '<a href="#" class="lk" data-vcd="'+esc(r.candidate_id)+'">'+esc(cname(r.candidate_id))+'</a> <span class="muted">('+(STL[r.status]||r.status)+')</span>'},oth=d.procs.filter(function(p){return roleOfRow(p)!==role});
- h+='<div class="kv" style="margin-top:10px"><b>Bu role önerilen adaylar ('+rows.length+'):</b> '+rows.map(cl1).join(', ')+'</div>'+(oth.length?'<div class="kv" style="margin-top:4px"><b>Süreçteki diğer adaylar ('+oth.length+'):</b> '+oth.map(function(r){return cl1(r)+' <span class="muted">· '+esc(roleOfRow(r))+'</span>'}).join(', ')+'</div>':'');
+  :'<p class="muted" style="margin-top:8px">Sistemdeki bir ilana bağlı değil.</p>';
+ var cl1=function(r){var off=['lost','cancelled'].indexOf(r.status)>-1;return '<span style="white-space:nowrap"><a href="#" class="lk" data-vcd="'+esc(r.candidate_id)+'"'+(off?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(cname(r.candidate_id))+'</a> <span class="muted">('+(STL[r.status]||r.status)+')</span> <a href="#" data-cv="'+esc(r.candidate_id)+'" title="CV\'yi aç" style="text-decoration:none">📄</a></span>'};
+ h+='<div class="kv" style="margin-top:12px"><b>Roller ve adaylar</b></div>'+RL().map(function(r){var rows=d.procs.filter(function(p){return roleOfRow(p)===r});return '<div class="kv" style="margin-top:4px">'+esc(r)+' ('+rows.length+'): '+rows.map(cl1).join(', ')+'</div>'}).join('');
  return h}
 function showView(t,h){DVC=null;$('dv_h').textContent=t;$('dv_b').innerHTML=h;if(!$('dv').open)$('dv').showModal()}
 $('det').addEventListener('change',function(e){var t=e.target;
@@ -295,7 +307,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
  if(g('data-acand')){e.preventDefault();viewCands(act(g('data-acand')));return}
  if(g('data-adoc')){e.preventDefault();viewActDoc(act(g('data-adoc')));return}
  if(g('data-amail')){e.preventDefault();viewMail(act(g('data-amail')));return}
- if(g('data-vrl')){e.preventDefault();showView(g('data-vrl'),roleHtml(g('data-vrl')));return}
+ if(g('data-vrl')||g('data-vpr')){e.preventDefault();showView(RL().join(', ')||'Süreç',procHtml());return}
  if(g('data-cv')){e.preventDefault();openCV(g('data-cv'));return}
  if(g('data-doc')){e.preventDefault();var dd=g('data-doc').split('|');openDoc(dd[0],dd[1]);return}
  if(g('data-tab')){e.preventDefault();TAB=g('data-tab');renderDetail();return}
@@ -343,6 +355,7 @@ function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)retu
 
 // ---- oluştur / düzenle penceresi ----
 function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side||'musteri',kind:a?a.kind:o.kind||'mesaj',cids:a?(a.meta&&a.meta.candidate_ids)||(a.candidate_id?[a.candidate_id]:[]):o.cids||[],doc:a?(a.meta&&a.meta.doc)||null:o.doc||null,file:a&&a.file_id?{id:a.file_id,name:(a.meta&&a.meta.file_name)||'PDF'}:null,keys:o.keys||[],source:a?a.source:o.source||'kerem',manual:!!o.manual,title:a?a.title:o.title||''};
+ CMP.fu=o.follow?o.follow.id:(a&&a.meta&&a.meta.fu)||null;
  if(o.follow){var f=o.follow;CMP.side=f.side;CMP.kind='mesaj';CMP.cids=f.candidate_id?[f.candidate_id]:[];CMP.title='Takip: '+f.title;CMP.source='kerem';
   o.to=f.recipient;o.subject='Re: '+(f.subject||f.title);o.body=f.side==='aday'?'Merhaba '+first(cname(f.candidate_id))+',\n\n'+fmt(f.sent_at)+' tarihli mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG:'Hi '+(greet(contacts()[0]))+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}
  var body=a?a.body||'':o.body||'',to=a?a.recipient||'':o.to||'';
@@ -387,7 +400,8 @@ function persist(st){var x=payload(st);
 $('dc_save').onclick=function(){persist('acik').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();refresh()})};
 $('dc_send').onclick=function(){if(CMP.kind==='belge'){if(!CMP.file){alert('Önce belgeyi üret.');return}if(!CMP.seen&&!confirm('PDF\'i açıp kontrol etmedin. Yine de onaylıyor musun?'))return}
  if(!$('dc_to').value.trim()&&!confirm('Alıcı boş. Yine de gönderildi say?'))return;
- persist('gonderildi').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();refresh()})};
+ persist('gonderildi').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();
+  (CMP.fu?call({action:'update',id:CMP.fu,patch:{meta:{fu_at:new Date().toISOString()}}}):Promise.resolve()).then(refresh,refresh)})};
 $('dc_gm').onclick=function(){var to=$('dc_to').value.trim();if($('dc_ch').value!=='mail'||!/@/.test(to)){
   if(/linkedin\.com/i.test(to)){copy($('dc_body').value);window.open(to,'_blank','noopener');$('dc_msg').textContent='Metin kopyalandı, LinkedIn profili açıldı. Gönderince "Gönderildi" de.';return}
   alert('Gmail için alıcı e-posta adresi gerekli.');return}
@@ -410,35 +424,56 @@ var ANS=null;
 function qOf(k){var m=String(k||'').split(':');return m[0]==='c'?(m[2]||''):m[0]==='job'?(m[m.length-1]||''):''}
 function sel(id,opts){return '<select id="'+id+'"><option value="">Seç</option>'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select>'}
 function jobCC(){var j=(ANS&&ANS.job_id&&JB().filter(function(x){return x.id===ANS.job_id})[0])||(ANS&&ANS.cid&&JB().filter(function(x){return CUR.procs.some(function(p){return p.candidate_id===ANS.cid&&p.job_id===x.id})})[0])||JB()[0]||{};return (j.facts&&j.facts.cc)||j.country||''}
+var FQ=['open','b2b','mode_job','kind_job','lang_job','skills_job','permit','reloc','lang_cand','kind_cand','years','clear','avail'],CQ=['permit','reloc','lang_cand','kind_cand','years','clear','avail'],JQ=['mode_job','kind_job','lang_job','skills_job'];
+function sel2(id,opts,cur){return '<select id="'+id+'"><option value="">Seç</option>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(cur!=null&&String(cur)===String(o[0])?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'}
+// bir aksiyonun cevabıyla güncellenebilecek alanlar
+function fieldsOf(a,key,cid){var m=(a&&a.meta)||{},L=[],add=function(k){var p=String(k||'').split(':');if(p[0]==='c'&&p[1]!==cid)return;L.push(qOf(k))};
+ (Array.isArray(m.fields)?m.fields:[]).forEach(function(q){L.push(q)});(m.rule_keys||[]).forEach(add);if(key)add(key);if(m.q)L.push(m.q);
+ var o=[];L.forEach(function(q){if(q==='country_job')q='mode_job';(q==='b2b'?['open','b2b']:[q]).forEach(function(x){if(FQ.indexOf(x)>-1&&o.indexOf(x)<0&&(CQ.indexOf(x)<0||cid))o.push(x)})});
+ return o.sort(function(x,y){return FQ.indexOf(x)-FQ.indexOf(y)})}
+function fieldHtml(q,c,pf){var A='da_a_'+q,B='da_b_'+q,rl=pf.reloc||{},cl=CUR.client||{};
+ if(q==='open')return '<label>İlan hâlâ açık mı?</label>'+sel2(A,[['yes','Açık'],['no','Kapandı']]);
+ if(q==='b2b')return '<label>Şirket Türkiye\'den aracı B2B kabul ediyor mu? (Şirket düzeyinde)</label>'+sel2(A,[['evet','Evet'],['hayir','Hayır']],cl.b2b);
+ if(q==='clear')return '<label>Güvenlik yetkisi (UK SC/DV vb.)</label>'+sel2(A,[['SC','Var: SC'],['DV','Var: DV'],['other','Var: Diğer'],['no','Yok']],pf.clearance?(pf.clearance.has?(pf.clearance.level||'other'):'no'):null);
+ if(q==='permit')return '<div class="row"><div style="flex:1"><label>Çalışma izni / vatandaşlık</label>'+sel2(A,[['yes','Var'],['no','Yok']])+'</div><div style="flex:1"><label>Ülke kodu</label><input id="'+B+'" value="'+esc(jobCC())+'"></div></div>';
+ if(q==='reloc')return '<label>Taşınmaya / düzenli seyahate açık mı?</label>'+sel2(A,[['yes','Evet'],['no','Hayır']],rl.open===true?'yes':rl.open===false?'no':null);
+ if(q==='lang_cand')return '<label>Diller (örn: en:fluent, de:basic; seviye: basic, working, fluent, native)</label><input id="'+A+'" value="'+esc((Array.isArray(pf.langs)?pf.langs:[]).map(function(x){return x.l+(x.lvl?':'+x.lvl:'')}).join(', '))+'">';
+ if(q==='kind_cand')return '<label>Sözleşmeli / kadrolu tercihi</label>'+sel2(A,[['contract','Yalnız sözleşmeli'],['permanent','Yalnız kadrolu'],['both','İkisi de olur']],pf.emp_pref);
+ if(q==='years')return '<label>Toplam deneyim (yıl)</label><input id="'+A+'" type="number" min="0" max="60" value="'+esc(c.years_experience==null?'':c.years_experience)+'">';
+ if(q==='avail')return '<label>Müsaitlik (örn: Hemen, 1 ay ihbar süresi, Ocak 2027)</label><input id="'+A+'" value="'+esc(pf.availability||'')+'">';
+ if(q==='kind_job')return '<label>İlan türü</label>'+sel2(A,[['contract','Sözleşmeli (B2B)'],['permanent','Kadrolu']]);
+ if(q==='mode_job')return '<div class="row"><div style="flex:1"><label>Çalışma şekli</label>'+sel2(A,[['remote','Uzaktan'],['hybrid','Hibrit'],['onsite','Ofiste']])+'</div><div style="flex:1"><label>Ülke kodu</label><input id="'+B+'" value="'+esc(jobCC())+'"></div></div>';
+ if(q==='lang_job')return '<label>Zorunlu diller (kodlar: en, de, fr…; şart yoksa "yok")</label><input id="'+A+'">';
+ if(q==='skills_job')return '<label>İlan metni / beceriler</label><textarea id="'+A+'" rows="5"></textarea>';
+ return ''}
+function readField(q){var A=$('da_a_'+q),B=$('da_b_'+q),a=A?A.value.trim():'',b=B?B.value.trim():'',v={};
+ if(q==='open'&&a)v.v=a==='yes';
+ if(q==='b2b'&&a)v.v=a;
+ if(q==='clear'&&a){v.has=a!=='no';if(v.has&&a!=='other')v.level=a}
+ if(q==='permit'&&a){v.has=a==='yes';v.countries=b.split(/[,\s]+/).filter(Boolean)}
+ if(q==='reloc'&&a)v.open=a==='yes';
+ if(q==='lang_cand'&&a)v.langs=a.split(',').map(function(x){var p=x.trim().split(':');return p[0]?{l:p[0].trim(),lvl:(p[1]||'').trim()||undefined}:null}).filter(Boolean);
+ if((q==='kind_cand'||q==='kind_job')&&a)v.emp=a;
+ if(q==='years'&&a!==''){var n=parseInt(a,10);if(!isNaN(n))v.years=n}
+ if(q==='avail'&&a)v.text=a;
+ if(q==='mode_job'){if(a)v.mode=a;if(a&&b)v.cc=b}
+ if(q==='lang_job'&&a)v.langs=/^yok$/i.test(a)?[]:a.split(/[,\s]+/).filter(Boolean);
+ if(q==='skills_job'&&a)v.desc=a;
+ return Object.keys(v).length?v:null}
 function openAns(o){var a=o.action;ANS={key:o.key||(a&&a.rule_key)||'',action:a||null,title:o.title||(a&&a.title)||'',side:o.side||(a&&a.side)||'musteri',cid:o.cid||(a&&a.candidate_id)||null,job_id:o.job_id||null};
- var q=ANS.q=(a&&a.meta&&a.meta.rule_keys&&a.meta.rule_keys.length>1)?'':qOf(ANS.key),c=ANS.cid?cand(ANS.cid):{},pf=c.prefs||{},h='';
- if(q==='clear')h='<label>Güvenlik yetkisi (UK SC/DV vb.)</label>'+sel('da_a',[['SC','Var: SC'],['DV','Var: DV'],['other','Var: diğer'],['no','Yok']]);
- else if(q==='permit')h='<div class="row"><div style="flex:1"><label>Çalışma izni / vatandaşlık</label>'+sel('da_a',[['yes','Var'],['no','Yok']])+'</div><div style="flex:1"><label>Ülke kodu</label><input id="da_b" value="'+esc(jobCC())+'"></div></div>';
- else if(q==='reloc')h='<label>Taşınmaya / düzenli seyahate açık mı?</label>'+sel('da_a',[['yes','Evet'],['no','Hayır']]);
- else if(q==='lang_cand')h='<label>Diller (örn: en:fluent, de:basic; seviye: basic, working, fluent, native)</label><input id="da_a" value="'+esc((Array.isArray(pf.langs)?pf.langs:[]).map(function(x){return x.l+(x.lvl?':'+x.lvl:'')}).join(', '))+'">';
- else if(q==='kind_cand')h='<label>Çalışma türü tercihi</label>'+sel('da_a',[['contract','Yalnız sözleşmeli'],['permanent','Yalnız kadrolu'],['both','İkisi de olur']]);
- else if(q==='years')h='<label>Toplam deneyim (yıl)</label><input id="da_a" type="number" min="0" max="60" value="'+esc(c.years_experience==null?'':c.years_experience)+'">';
- else if(q==='kind_job')h='<label>İlan türü</label>'+sel('da_a',[['contract','Sözleşmeli (B2B)'],['permanent','Kadrolu']]);
- else if(q==='mode_job'||q==='country_job')h='<div class="row"><div style="flex:1"><label>Çalışma şekli</label>'+sel('da_a',[['remote','Uzaktan'],['hybrid','Hibrit'],['onsite','Ofiste']])+'</div><div style="flex:1"><label>Ülke kodu</label><input id="da_b" value="'+esc(jobCC())+'"></div></div>';
- else if(q==='lang_job')h='<label>Zorunlu diller (kodlar: en, de, fr…; şart yoksa "yok")</label><input id="da_a">';
- else if(q==='skills_job')h='<label>İlan metni / beceriler</label><textarea id="da_a" rows="6"></textarea>';
- $('da_f').innerHTML=h;$('da_t').value='';
- $('da_sub').textContent=(ANS.cid?cname(ANS.cid)+': ':'')+ANS.title;
- $('da_info').textContent=['clear','permit','reloc','lang_cand','kind_cand','years'].indexOf(q)>-1?'Adayın profili güncellenir. Eşleşmeler bu bilgiyle yeniden hesaplanır.':['kind_job','mode_job','country_job','lang_job','skills_job'].indexOf(q)>-1?'İlan bilgisi güncellenir. Eşleşmeler bu bilgiyle yeniden hesaplanır.':'Cevap sürecin zaman çizelgesine yazılır.';
+ var F=ANS.fields=fieldsOf(a,o.key,ANS.cid),c=ANS.cid?cand(ANS.cid):{},pf=c.prefs||{};
+ $('da_f').innerHTML=F.map(function(q){return fieldHtml(q,c,pf)}).join('');$('da_t').value='';
+ ANS.init={};F.forEach(function(q){ANS.init[q]=JSON.stringify(readField(q))});
+ $('da_sub').textContent=(ANS.cid?cname(ANS.cid)+': ':'')+cap(ANS.title);
+ var inf=[];if(F.some(function(q){return CQ.indexOf(q)>-1}))inf.push('Adayın profili güncellenir, eşleşmeler yeniden hesaplanır.');
+ if(F.some(function(q){return JQ.indexOf(q)>-1}))inf.push(JB().length?'İlan bilgisi güncellenir.':'Süreç bir ilana bağlı değil; ilan bilgisi yalnız kayda yazılır.');
+ if(F.indexOf('b2b')>-1)inf.push('B2B şirket bilgisine yazılır.');
+ $('da_info').textContent=inf.length?inf.join(' '):'Cevap süreç kaydına yazılır.';
  $('da').showModal()}
-$('da_ok').onclick=function(){var q=ANS.q,v={},A=function(){return $('da_a')?$('da_a').value.trim():''},B=function(){return $('da_b')?$('da_b').value.trim():''};
- if(q==='clear'&&A()){v.has=A()!=='no';if(v.has&&A()!=='other')v.level=A()}
- if(q==='permit'&&A()){v.has=A()==='yes';v.countries=B().split(/[,\s]+/).filter(Boolean)}
- if(q==='reloc'&&A())v.open=A()==='yes';
- if(q==='lang_cand'&&A())v.langs=A().split(',').map(function(x){var p=x.trim().split(':');return p[0]?{l:p[0].trim(),lvl:(p[1]||'').trim()||undefined}:null}).filter(Boolean);
- if((q==='kind_cand'||q==='kind_job')&&A())v.emp=A();
- if(q==='years'&&A()!==''){var n=parseInt(A(),10);if(!isNaN(n))v.years=n}
- if((q==='mode_job'||q==='country_job')){if(A())v.mode=A();if(B())v.cc=B()}
- if(q==='lang_job'&&A())v.langs=/^yok$/i.test(A())?[]:A().split(/[,\s]+/).filter(Boolean);
- if(q==='skills_job'&&A())v.desc=A();
- var t=$('da_t').value.trim();if(!Object.keys(v).length&&!t){alert('Bir cevap gir.');return}
+$('da_ok').onclick=function(){var vals={};(ANS.fields||[]).forEach(function(q){var v=readField(q);if(v&&JSON.stringify(v)!==ANS.init[q])vals[q]=v});
+ var t=$('da_t').value.trim();if(!Object.keys(vals).length&&!t){alert('Bir bilgi gir ya da değiştir.');return}
  $('da_ok').disabled=true;
- call({action:'answer',process_no:CUR.pno,key:ANS.action?null:ANS.key,action_id:ANS.action?ANS.action.id:null,meta:ANS.action?ANS.action.meta:null,q:q,candidate_id:ANS.cid,job_id:ANS.job_id,side:ANS.side,title:ANS.title,value:v,text:t}).then(function(j){$('da_ok').disabled=false;if(!j.ok){alert('Kaydedilemedi: '+(j.error||j._s));return}$('da').close();refresh()}).catch(function(){$('da_ok').disabled=false})};
+ call({action:'answer',process_no:CUR.pno,key:ANS.action?null:ANS.key,action_id:ANS.action?ANS.action.id:null,meta:ANS.action?ANS.action.meta:null,q:qOf(ANS.key),candidate_id:ANS.cid,job_id:ANS.job_id,side:ANS.side,title:ANS.title,vals:vals,text:t}).then(function(j){$('da_ok').disabled=false;if(!j.ok){alert('Kaydedilemedi: '+(j.error||j._s));return}$('da').close();refresh()}).catch(function(){$('da_ok').disabled=false})};
 $('da_x').onclick=function(){$('da').close()};
 
 // ---- süreç birleştirme ----
