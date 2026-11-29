@@ -73,7 +73,7 @@ button.icb{background:#fff;color:#475467;border:1px solid #e3e6ec;border-radius:
  <div class="row" style="margin:10px 0 3px"><span class="muted">Metin</span><div class="sp"></div><button class="icb" id="dc_at" title="Belge ekle">📎</button><button class="icb" id="dc_cp" title="Metni kopyala">⧉</button></div><textarea id="dc_body" rows="5"></textarea>
  <div id="dc_doc" class="docbox hide"></div>
  <div id="dc_warn" class="warn hide"></div>
- <div class="row" style="margin-top:14px"><button id="dc_send">Gönderildi olarak işaretle</button><button class="sec" id="dc_gm">Gmail'de aç</button><button class="sec" id="dc_save">Taslak kaydet</button><div class="sp"></div><button class="red hide" id="dc_del">Vazgeç (sil)</button></div>
+ <div class="row" style="margin-top:14px"><button id="dc_mail" class="hide">Gönder</button><button id="dc_send">Gönderildi olarak işaretle</button><button class="sec" id="dc_gm">Gmail'de aç</button><button class="sec" id="dc_save">Taslak kaydet</button><div class="sp"></div><button class="red hide" id="dc_del">Vazgeç (sil)</button></div>
  <div class="muted" id="dc_msg" style="margin-top:6px"></div>
 </dialog>
 
@@ -186,16 +186,19 @@ function whenOf(a){return a.sent_at||a.done_at||a.created_at}
 function chName(c){return c==='mail'?'mail':c==='linkedin'?'LinkedIn':c==='telefon'?'telefon':'mesaj'}
 function aCids(a){var m=a.meta||{};return (m.candidate_ids&&m.candidate_ids.length)?m.candidate_ids:(a.candidate_id?[a.candidate_id]:[])}
 function doneLine(a){var m=a.meta||{},s='';
+ if(m.bilgi&&!a.sent_at)return '<div class="dl"><span class="d">'+dm(whenOf(a))+'</span><div>Bilgi: '+esc(cap(a.answer||a.title))+'</div></div>';
  if(a.kind==='belge'){var ids=aCids(a);
   s='<a href="#" class="lk" data-acand="'+a.id+'">'+(ids.length===1?esc(cname(ids[0])):ids.length+' aday')+'</a> için <a href="#" class="lk" data-adoc="'+a.id+'">'+esc((DOCL[m.doc]||'Belge').toLocaleLowerCase('tr'))+' dokümanı</a> '
    +(a.body?'<a href="#" class="lk" data-amail="'+a.id+'">'+chName(a.channel)+'</a>':chName(a.channel))+' ile gönderildi'+(a.recipient?' <span class="muted">('+esc(a.recipient)+')</span>':'')}
  else if(a.kind==='not')s='Not: '+esc(cap(a.body||a.title));
  else if(a.kind==='durum')s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+(a.body?' <span class="muted">('+esc(a.body)+')</span>':'');
- else s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+(a.body||a.subject?' · <a href="#" class="lk" data-amail="'+a.id+'">'+(a.channel==='mail'?'Maili gör':'Mesajı gör')+'</a>':'');
+ else s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+esc(cap(a.title))+(a.sent_at&&(a.body||a.subject)?' · <a href="#" class="lk" data-amail="'+a.id+'">'+(a.channel==='mail'?'Maili gör':'Mesajı gör')+'</a>':'');
  var st='';if(a.status==='gonderildi'){var dd=due(a);st=(m.fu_at?' <span class="muted">(Takip '+dm(m.fu_at)+')</span>':'')+' <span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':'Cevap bekleniyor')+'</span><div class="bt2"><a href="#" data-an="'+a.id+'">Cevap geldi</a> · <a href="#" data-fu="'+a.id+'">Takip mesajı yaz</a></div>'}
  var ans=a.answer&&a.kind!=='not'?'<div class="muted">↳ '+esc(cap(a.answer))+(m.bilgi?' (Senin bilgin)':'')+'</div>':'';
  return '<div class="dl"><span class="d">'+dm(whenOf(a))+'</span><div>'+s+st+ans+'</div></div>'}
-function doneHtml(){var L=CUR.actions.filter(function(a){return a.status==='gonderildi'||a.status==='tamam'}).sort(function(a,b){return String(whenOf(b)).localeCompare(String(whenOf(a)))});
+// adayın genel bilgisi (müsaitlik, deneyim…) güncellenince yapılan işlere yazılmaz; süreçle ilgili gelişmeler yazılır
+function isProfileOnly(a){var m=a.meta||{};return m.bilgi&&!a.sent_at&&a.side==='aday'}
+function doneHtml(){var L=CUR.actions.filter(function(a){return (a.status==='gonderildi'||a.status==='tamam')&&!isProfileOnly(a)}).sort(function(a,b){return String(whenOf(b)).localeCompare(String(whenOf(a)))});
  if(!L.length)return '<p class="muted">Henüz bir iş yapılmadı.</p>';
  return '<div id="donebox" class="donebox">'+L.map(doneLine).join('')+'</div>'+(L.length>4?'<div class="muted" style="font-size:12px;margin-top:2px">'+(L.length-4)+' eski kayıt daha var, kutu içinde aşağı kaydır.</div>':'')}
 function fitDone(){var b=$('donebox');if(!b)return;var it=b.children;b.style.maxHeight='';if(it.length>4)b.style.maxHeight=(it[4].offsetTop)+'px'}
@@ -399,7 +402,7 @@ function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side|
  $('dc_tos').innerHTML=contacts().map(function(c){return c.email?'<option value="'+esc(c.email)+'">'+esc(c.name)+'</option>':''}).join('')+CUR.candidates.map(function(c){return c.email?'<option value="'+esc(c.email)+'">'+esc(c.full_name)+'</option>':''}).join('');
  var ro=!!(a&&a.status==='gonderildi');['dc_to','dc_ch','dc_sub','dc_body'].forEach(function(i){$(i).disabled=ro});['dc_send','dc_save','dc_gm','dc_at'].forEach(function(i){$(i).classList.toggle('hide',ro)});
  $('dc_del').classList.toggle('hide',!a||ro);$('dc_msg').textContent=ro?'Gönderildi: '+fmt(a.sent_at):'';
- drawDoc();$('dc').showModal()}
+ $('dc_mail').dataset.ro=ro?'1':'';drawDoc();mailBtns();$('dc').showModal()}
 // muhatap: müşteri seçilince müşterinin muhatapları, aday seçilince süreçteki adaylar
 function whoOpts(){var sd=$('dc_side').value;$('dc_who').innerHTML='<option value="">Seç</option>'+(sd==='aday'?CUR.procs.map(function(p){return '<option value="'+p.candidate_id+'">'+esc(cname(p.candidate_id))+'</option>'}):contacts().map(function(k){return '<option value="'+k.id+'">'+esc(k.name)+(k.title?' · '+esc(k.title):'')+'</option>'})).join('')}
 function whoPick(){var sd=$('dc_side').value,v=$('dc_who').value,to='';CMP.side=sd;
@@ -407,8 +410,12 @@ function whoPick(){var sd=$('dc_side').value,v=$('dc_who').value,to='';CMP.side=
  else{var k=contacts().filter(function(x){return x.id===v})[0]||{};to=k.email||k.linkedin_url||k.name||'';if(CMP.kind!=='belge')CMP.cids=[]}
  $('dc_to').value=to;if(/@/.test(to))$('dc_ch').value='mail';else if(/linkedin\.com/i.test(to))$('dc_ch').value='linkedin';drawDoc()}
 function autoTitle(){var sb=$('dc_sub').value.trim(),b1=$('dc_body').value.trim().split('\n')[0];if(CMP.kind==='belge')return (DOCL[CMP.doc]||'Belge')+' gönderimi';return sb||b1.slice(0,80)||cap(chName($('dc_ch').value))}
+function latestCv(cid){var L=(CUR.cvs||[]).filter(function(x){return x.profile_id===cid});return L[L.length-1]}
+function gfile(cid,doc){var c=cand(cid),cv=latestCv(cid);return (CUR.gfiles||[]).filter(function(f){return f.candidate_id===cid&&f.kind===doc&&cv&&f.cv_id===cv.id&&String(f.uploaded_at)>=String(c.updated_at||'')})[0]||null}
+function stale(file){var f=(CUR.gfiles||[]).filter(function(x){return x.id===file.id})[0];if(!f)return false;var c=cand(f.candidate_id),cv=latestCv(f.candidate_id);return !(cv&&f.cv_id===cv.id&&String(f.uploaded_at)>=String(c.updated_at||''))}
+function reuse(){if(CMP.kind!=='belge'||CMP.doc==='ozet_pdf'||CMP.cids.length!==1)return;var f=gfile(CMP.cids[0],CMP.doc);if(f&&(!CMP.file||CMP.file.id!==f.id))CMP.file={id:f.id,name:f.original_name}}
 function nextDoc(cid){var sk=sentKinds(cid);return DOCS.filter(function(d){return sk.indexOf(d)<0})[0]||null}
-function drawDoc(){var isDoc=CMP.kind==='belge';
+function drawDoc(){var isDoc=CMP.kind==='belge';if(isDoc)reuse();
  $('dc_doc').classList.toggle('hide',!isDoc);$('dc_send').textContent=isDoc?'Onayla ve gönderildi say':'Gönderildi olarak işaretle';
  var w=[];if(isDoc){var doc=CMP.doc||'ozet_pdf';CMP.doc=doc;
   var rows=CUR.procs.filter(function(p){return OPEN.indexOf(p.status)>-1||CMP.cids.indexOf(p.candidate_id)>-1});
@@ -416,6 +423,7 @@ function drawDoc(){var isDoc=CMP.kind==='belge';
    +'<div class="chk" id="dc_dcc" style="margin-top:8px">'+rows.map(function(p){var cid=p.candidate_id,sk=sentKinds(cid),got=sk.indexOf(doc)>-1;
      return '<label><input type="checkbox" value="'+esc(cid)+'"'+(CMP.cids.indexOf(cid)>-1?' checked':'')+'> '+esc(cname(cid))+(got?' <span class="muted">('+DOCL[doc]+' gönderildi)</span>':'')+'</label>'}).join('')+'</div>'
    +'<div style="margin-top:8px">'+(CMP.file?'📄 <a href="#" id="dc_pv">'+esc(CMP.file.name)+'</a> <span class="muted">hazır, göndermeden önce aç ve kontrol et</span> <button class="icb" id="dc_gen" title="Yeniden üret">↻</button>':'<button class="sec" id="dc_gen" style="padding:5px 11px;font-size:13px">PDF üret</button> <span class="muted">İşaretli adaylar için üretilir.</span>')+'</div>';
+  if(CMP.file&&stale(CMP.file))w.push('Adayın CV\'si ya da bilgileri bu belgeden sonra güncellendi; belgeyi yeniden üret.');
   CMP.cids.forEach(function(cid){var sk=sentKinds(cid),i=DOCS.indexOf(doc);if(sk.indexOf(doc)>-1){w.push(cname(cid)+': '+DOCL[doc]+' zaten gönderildi.');return}for(var k=0;k<i;k++)if(sk.indexOf(DOCS[k])<0){w.push(cname(cid)+': önce '+DOCL[DOCS[k]]+' gönderilmeli.');break}})}
  $('dc_warn').classList.toggle('hide',!w.length);$('dc_warn').innerHTML=w.map(esc).join('<br>')}
 $('dc').addEventListener('change',function(e){if(e.target.id==='dc_dk'){CMP.doc=e.target.value;CMP.file=null;drawDoc()}
@@ -427,13 +435,15 @@ $('dc').addEventListener('click',function(e){var t=e.target.closest('button,a')|
   CMP.doc=CMP.doc||nx;if(!CMP.cids.length)CMP.cids=op.filter(function(c){return nextDoc(c)===CMP.doc});if(CMP.doc!=='ozet_pdf')CMP.cids=CMP.cids.slice(0,1);CMP.file=null;drawDoc();return}
  if(t.id==='dc_ax'){e.preventDefault();CMP.kind='mesaj';CMP.file=null;CMP.cids=[];drawDoc();return}
  if(t.id==='dc_gen'){gen(t);return}
- if(t.id==='dc_pv'){e.preventDefault();var w=window.open('','_blank');call({action:'url',file_id:CMP.file.id},'gen-docs').then(function(j){if(j.url&&w)w.location=j.url;else{if(w)w.close();alert('Açılamadı.')}});CMP.seen=1}});
-function gen(btn){if(!CMP.cids.length){alert('Önce aday seç.');return}var doc=CMP.doc||'ozet_pdf',cvs=CMP.cids.map(function(cid){var c=(CUR.cvs||[]).filter(function(x){return x.profile_id===cid})[0];return c&&c.id});
+ if(t.id==='dc_pv'){e.preventDefault();CMP.seen=1;var fn=CMP.file.name;call({action:'url',file_id:CMP.file.id},'gen-docs').then(function(j){if(j.url)viewUrl(fn,j.url,j.name||fn);else alert('Açılamadı.')})}});
+function gen(btn){if(!CMP.cids.length){alert('Önce aday seç.');return}var doc=CMP.doc||'ozet_pdf',cvs=CMP.cids.map(function(cid){var c=latestCv(cid);return c&&c.id});
  if(cvs.some(function(x){return !x})){alert('Bazı adaylar için CV kaydı yok; belge üretilemez.');return}
  btn.disabled=true;btn.textContent='Üretiliyor…';
  var req=doc==='ozet_pdf'?{action:'ozet',client:CUR.procs[0].client||'Client',roles:rolesFor(CMP.cids).join(' / '),items:cvs.map(function(id,i){return {cv_id:id,relevant_for:roleOfC(CMP.cids[i])}})}:(cvs.length>1?null:{action:'cv',cv_id:cvs[0],kind:doc==='cv'?'full':'anon'});
  if(!req){alert('Anonim/tam CV tek aday için üretilir. Adayları ayrı ayrı hazırla.');btn.disabled=false;btn.textContent='Belge üret';return}
- call(req,'gen-docs').then(function(j){btn.disabled=false;if(!j.ok){alert('Üretilemedi: '+(j.error||j._s)+(j.leaks?' ('+j.leaks.join(', ')+')':''));drawDoc();return}CMP.file={id:j.file_id,name:j.name};CMP.seen=0;drawDoc()}).catch(function(){btn.disabled=false;drawDoc()})}
+ call(req,'gen-docs').then(function(j){btn.disabled=false;if(!j.ok){alert('Üretilemedi: '+(j.error||j._s)+(j.leaks?' ('+j.leaks.join(', ')+')':''));drawDoc();return}CMP.file={id:j.file_id,name:j.name};CMP.seen=0;
+  if(doc!=='ozet_pdf'){var cid=CMP.cids[0];CUR.gfiles=(CUR.gfiles||[]).filter(function(f){return !(f.candidate_id===cid&&f.kind===doc)}).concat([{id:j.file_id,kind:doc,cv_id:cvs[0],candidate_id:cid,original_name:j.name,uploaded_at:new Date().toISOString()}])}
+  drawDoc()}).catch(function(){btn.disabled=false;drawDoc()})}
 function payload(st){var p={title:CMP.manual?autoTitle():CMP.title,subject:$('dc_sub').value,body:$('dc_body').value,recipient:$('dc_to').value.trim(),channel:$('dc_ch').value,status:st};
  if(CMP.manual)CMP.side=$('dc_side').value;
  var meta={};if(CMP.keys.length>1)meta.rule_keys=CMP.keys;if(CMP.kind==='belge'){meta.doc=CMP.doc;meta.candidate_ids=CMP.cids;if(CMP.file)meta.file_name=CMP.file.name}
@@ -442,10 +452,20 @@ function persist(st){var x=payload(st);
  if(CMP.id)return call({action:'update',id:CMP.id,patch:Object.assign({},x.p,{meta:x.meta},CMP.file?{file_id:CMP.file.id}:{})});
  return call(Object.assign({action:'add',process_no:CUR.pno,side:CMP.side,kind:CMP.kind,candidate_id:CMP.cids.length===1?CMP.cids[0]:null,source:CMP.source,rule_key:CMP.keys[0]||null,meta:x.meta,file_id:CMP.file?CMP.file.id:null},x.p))}
 $('dc_save').onclick=function(){persist('acik').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();refresh()})};
-$('dc_send').onclick=function(){if(CMP.kind==='belge'){if(!CMP.file){alert('Önce belgeyi üret.');return}if(!CMP.seen&&!confirm('PDF\'i açıp kontrol etmedin. Yine de onaylıyor musun?'))return}
- if(!$('dc_to').value.trim()&&!confirm('Alıcı boş. Yine de gönderildi say?'))return;
- persist('gonderildi').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();
-  (CMP.fu?call({action:'update',id:CMP.fu,patch:{meta:{fu_at:new Date().toISOString()}}}):Promise.resolve()).then(refresh,refresh)})};
+function docOk(){if(CMP.kind!=='belge')return true;if(!CMP.file){alert('Önce belgeyi üret.');return false}if(stale(CMP.file)){alert('Belge eski: aday bilgileri sonradan güncellendi. Önce yeniden üret.');return false}if(!CMP.seen&&!confirm('PDF\'i açıp kontrol etmedin. Yine de devam edilsin mi?'))return false;return true}
+function markSent(){return persist('gonderildi').then(function(j){if(j&&j.ok===false){alert('Kaydedilemedi: '+(j.error||j._s));return}$('dc').close();
+  return (CMP.fu?call({action:'update',id:CMP.fu,patch:{meta:{fu_at:new Date().toISOString()}}}):Promise.resolve()).then(refresh,refresh)})}
+$('dc_send').onclick=function(){if(!docOk())return;if(!$('dc_to').value.trim()&&!confirm('Alıcı boş. Yine de gönderildi say?'))return;markSent()};
+// doğrudan mail: kerem@norainfotech.com adresinden, belge ekiyle
+var MAILOK=false;
+function mailBtns(){var m=MAILOK&&$('dc_ch').value==='mail'&&!$('dc_send').classList.contains('hide')&&!$('dc_mail').dataset.ro;$('dc_mail').classList.toggle('hide',!m);$('dc_send').style.display=m?'none':'';$('dc_gm').style.display=m?'none':''}
+$('dc_ch').addEventListener('change',mailBtns);
+$('dc_mail').onclick=function(){var to=$('dc_to').value.trim(),b=this;if(!/@/.test(to)){alert('Alıcı e-posta adresi gerekli.');return}if(!$('dc_sub').value.trim()||!$('dc_body').value.trim()){alert('Konu ve metin gerekli.');return}if(!docOk())return;
+ if(!confirm(to+' adresine kerem@norainfotech.com adresinden'+(CMP.kind==='belge'?' ekiyle birlikte':'')+' gönderilsin mi?'))return;
+ b.disabled=true;b.textContent='Gönderiliyor…';
+ call({action:'send',to:to,subject:$('dc_sub').value,body:$('dc_body').value,file_id:CMP.kind==='belge'&&CMP.file?CMP.file.id:null},'mail-send').then(function(j){b.disabled=false;b.textContent='Gönder';
+  if(!j.ok){alert(j.error==='mail_not_configured'?'Mail ayarı henüz tamamlanmadı.':'Gönderilemedi: '+(j.error||j._s)+(j.detail?' ('+j.detail+')':''));return}
+  markSent()}).catch(function(){b.disabled=false;b.textContent='Gönder'})};
 $('dc_gm').onclick=function(){var to=$('dc_to').value.trim();if($('dc_ch').value!=='mail'||!/@/.test(to)){
   if(/linkedin\.com/i.test(to)){copy($('dc_body').value);window.open(to,'_blank','noopener');$('dc_msg').textContent='Metin kopyalandı, LinkedIn profili açıldı. Gönderince "Gönderildi" de.';return}
   alert('Gmail için alıcı e-posta adresi gerekli.');return}
@@ -517,7 +537,7 @@ function openAns(o){var a=o.action;ANS={key:o.key||(a&&a.rule_key)||'',action:a|
  if(F.some(function(q){return JQ.indexOf(q)>-1})||(!ANS.cid&&T.length))inf.push(JB().length?'İlan bilgisi güncellenir.':'Sürecin ilan bilgisine eklenir.');
  if(F.indexOf('b2b')>-1)inf.push('B2B şirket bilgisine yazılır.');
  inf.push(a&&a.status==='gonderildi'?'Kaydedince bu iş cevaplandı sayılır.':free?'Kaydedince iş kapanır.':'Tüm alanlar dolunca iş kendiliğinden kapanır; eksik kalırsa açık kalır, girdiklerin kaybolmaz.');
- $('da_info').textContent=inf.join(' ');
+ $('da_info').textContent='';
  $('da').showModal()}
 function topicVals(){var o={};[].forEach.call($('da_f').querySelectorAll('[data-tp]'),function(i){var v=i.value.trim(),l=ANS.topics[+i.getAttribute('data-tp')];if(v&&v!==topicKnown(l))o[l]=v});return o}
 function allDone(){var ok=(ANS.fields||[]).every(function(q){return !!readField(q)});[].forEach.call($('da_f').querySelectorAll('[data-tp]'),function(i){if(!i.value.trim())ok=false});return ok}
@@ -563,6 +583,7 @@ $('dw_x').onclick=function(){$('dw').close();$('dw_b').innerHTML=''};
 // ---- başlat ----
 (function(){if(!sess){$('nologin').classList.remove('hide');return}
  call({action:'ping'},'admin-api').then(function(j){if(!j.ok){$('nologin').classList.remove('hide');return}$('who').textContent=j.email;$('app').classList.remove('hide');
+  call({action:'status'},'mail-send').then(function(m){MAILOK=!!(m&&m.configured)}).catch(function(){});
   loadList().then(function(){var m=location.hash.match(/^#(SR-\d+)/);if(m)openDetail(m[1],false);else if(LASTL.length)openDetail(LASTL[0].pno,false)})}).catch(function(){$('nologin').classList.remove('hide')})})();
 </script>
 </body></html>
