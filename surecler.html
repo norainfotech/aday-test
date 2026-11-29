@@ -403,7 +403,7 @@ function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side|
  if(o.follow){var f=o.follow;CMP.side=f.side;CMP.kind='mesaj';CMP.cids=f.candidate_id?[f.candidate_id]:[];CMP.title='Takip: '+f.title;CMP.source='kerem';
   o.to=f.recipient;o.subject='Re: '+(f.subject||f.title);o.body=f.side==='aday'?'Merhaba '+first(cname(f.candidate_id))+',\n\n'+fmt(f.sent_at)+' tarihli mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG:'Hi '+(greet(contacts()[0]))+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}
  var body=a?a.body||'':o.body||'',to=a?a.recipient||'':o.to||'';
- if(a&&a.source==='ai'){body=body.replace(/\{AD\}/g,first(cname(a.candidate_id))).replace(/\{MUHATAP\}/g,greet(contacts()[0]));if(!to)to=toFor(a.side,a.candidate_id);
+ if(a&&a.source==='ai'){var tl=String(a.title||'').toLocaleLowerCase('tr'),nk=a.side==='musteri'?contacts().filter(function(k){return k.name&&tl.indexOf(String(k.name).toLocaleLowerCase('tr'))>-1})[0]:null;body=body.replace(/\{AD\}/g,first(cname(a.candidate_id))).replace(/\{MUHATAP\}/g,greet(nk||contacts()[0]));if(!to)to=nk?(nk.email||nk.linkedin_url||nk.name):toFor(a.side,a.candidate_id);
   if(a.kind==='belge'&&!CMP.cids.length){CMP.cids=CUR.procs.filter(function(p){return OPEN.indexOf(p.status)>-1}).map(function(p){return p.candidate_id})}}
  $('dc_h').textContent=CMP.manual?'Yeni aksiyon':(CMP.side==='aday'?'Adaya':'Müşteriye')+' · '+(KL[CMP.kind]||'')+(CMP.cids.length&&CMP.kind!=='belge'?' · '+CMP.cids.map(cname).join(', '):'');
  $('dc_new').classList.toggle('hide',!CMP.manual);
