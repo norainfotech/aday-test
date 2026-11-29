@@ -16,6 +16,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;
 .dz{border:2px dashed #cfd5df;border-radius:10px;padding:18px;text-align:center;color:#667085}.dz.on{border-color:#1c2f5a;background:#f0f4fb}
 .bar{height:6px;background:#e3e6ec;border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#1c2f5a;width:0}
 @media(min-width:760px){.g2{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}}.g2 .bx{border:1px solid #eef0f4;border-radius:10px;padding:12px;min-width:0}.g2 .dz{margin-top:8px;padding:12px;font-size:13px}@media(max-width:759px){.g2 .bx{margin-bottom:12px}}
+dialog{position:relative}dialog>h2:first-of-type{padding-right:92px}button.xb{position:absolute;top:14px;right:14px;background:#fff;color:#475467;border:1px solid #cfd5df;border-radius:8px;padding:3px 10px;font-size:13px;line-height:1.5}button.xb:hover{background:#f2f4f7;color:#1c2330}
 dialog{border:0;border-radius:12px;padding:20px;max-width:520px;width:92%}dialog::backdrop{background:rgba(0,0,0,.35)}dialog label{display:block;margin:10px 0 3px;font-size:13px;color:#667085}dialog input,dialog textarea{width:100%}
 .sticky th{position:sticky;top:0;background:#fff;z-index:1}.lst{max-height:400px;overflow:auto;border:1px solid #eef0f4;border-radius:10px}
 .fb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fb input,.fb select{padding:6px 8px;font-size:13px}.fb button{padding:7px 12px;font-size:13px}.fchip{display:inline-block;background:#e8ecf3;border-radius:20px;padding:2px 6px 2px 10px;margin:2px 4px 2px 0;font-size:12px}.fchip b{cursor:pointer;margin-left:4px;color:#667085}
@@ -67,9 +68,9 @@ dialog .rg label{display:inline-block;margin-right:12px;color:inherit}dialog .rg
 
 </div>
 
-<dialog id="chd" style="max-width:520px"><h2 style="margin:0 0 6px">Hangi sürece eklensin?</h2><p class="muted" id="chd_t" style="margin:0 0 12px"></p><div id="chd_l"></div><div class="row" style="margin-top:14px"><button class="sec" data-ch="__new">Yeni süreç aç</button><div class="sp"></div><button class="sec" data-ch="">Vazgeç</button></div></dialog>
-<dialog id="pdlg" style="max-width:720px"><h2>Onay bekleyen değişiklikler</h2><div id="pbody"></div><div class="row" style="margin-top:14px"><div class="sp"></div><button class="sec" id="pclose">Kapat</button></div></dialog>
-<dialog id="dlg" style="max-width:760px"><h2 style="font-size:24px;margin:0 0 4px">Bilgilerinizi kontrol edin</h2><p class="muted" style="margin:0 0 6px">Tüm iş bulma süreçleri bu bilgilerle ilerleyecektir. Bir hata varsa şimdi düzeltin.</p>
+<dialog id="chd" style="max-width:520px"><button class="xb" data-ch="">Kapat ✕</button><h2 style="margin:0 0 6px">Hangi sürece eklensin?</h2><p class="muted" id="chd_t" style="margin:0 0 12px"></p><div id="chd_l"></div><div class="row" style="margin-top:14px"><button class="sec" data-ch="__new">Yeni süreç aç</button></div></dialog>
+<dialog id="pdlg" style="max-width:720px"><button class="xb" id="pclose">Kapat ✕</button><h2>Onay bekleyen değişiklikler</h2><div id="pbody"></div></dialog>
+<dialog id="dlg" style="max-width:760px"><button class="xb" id="e_no">Kapat ✕</button><h2 style="font-size:24px;margin:0 0 4px">Bilgilerinizi kontrol edin</h2><p class="muted" style="margin:0 0 6px">Tüm iş bulma süreçleri bu bilgilerle ilerleyecektir. Bir hata varsa şimdi düzeltin.</p>
  <label>Ad soyad</label><input id="e_n"><label>Başlık</label><input id="e_h"><label>Deneyim (yıl)</label><input id="e_y" type="number" min="0" max="60">
  <label>Ülke</label><input id="e_c"><label>Diller (örn: tr:native, en:fluent, de:basic — seviye: basic, working, fluent, native)</label><input id="e_l">
  <label>Çalışma hakkı (başka ülkede vatandaşlık/izin)</label><div class="rg"><select id="e_w"><option value="">Bilinmiyor</option><option value="yes">Var</option><option value="no">Yok</option></select> <input id="e_wc" placeholder="Ülke kodları: DE, NL, GB" style="width:60%"></div>
@@ -79,7 +80,7 @@ dialog .rg label{display:inline-block;margin-right:12px;color:inherit}dialog .rg
  <label>Güvenlik yetkisi (UK SC/DV vb.)</label><select id="e_cl"><option value="">Bilinmiyor</option><option value="SC">Var: SC</option><option value="DV">Var: DV</option><option value="other">Var: diğer</option><option value="no">Yok</option></select>
  <label>Çalışma türü tercihi</label><select id="e_k"><option value="">Bilinmiyor</option><option value="contract">Yalnız sözleşmeli</option><option value="permanent">Yalnız kadrolu</option><option value="both">İkisi de olur</option></select>
  <label>Yerleşmek üzere taşınmaya açık mı?</label><div class="rg"><select id="e_r"><option value="">Bilinmiyor</option><option value="yes">Evet</option><option value="no">Hayır</option></select> <span id="e_rr"><label><input type="checkbox" value="eu"> Avrupa</label><label><input type="checkbox" value="na"> Kuzey Amerika</label><label><input type="checkbox" value="gulf"> Körfez/Orta Doğu</label><label><input type="checkbox" value="other"> Diğer</label></span></div><label>Beceriler (virgülle)</label><textarea id="e_s" rows="3"></textarea><label>Öncelik (1 en yüksek, boş = yok)</label><input id="e_o" type="number" min="1">
- <div class="row" style="margin-top:14px"><button id="e_ok">Kaydet</button><button class="sec" id="e_no">Vazgeç</button><div class="sp"></div><button class="sec" id="e_rx" title="CV dosyasını yapay zekayla yeniden okur; beceriler yenilenir">CV'yi yeniden oku</button><button class="red" id="e_del">Sil</button></div></dialog>
+ <div class="row" style="margin-top:14px"><button id="e_ok">Kaydet</button><div class="sp"></div><button class="sec" id="e_rx" title="CV dosyasını yapay zekayla yeniden okur; beceriler yenilenir">CV'yi yeniden oku</button><button class="red" id="e_del">Sil</button></div></dialog>
 </div>
 <script>
 var SB='https://fulwkbmmsobyecelmqdj.supabase.co',KEY='sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m',SK='nora-admin',sess=null,CVS=[];
