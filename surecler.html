@@ -271,6 +271,8 @@ function todoHtml(ai){var it=todoItems(ai),h='';
  h=top.map(function(x){return row(x,0)}).join('');
  if(it.filter(function(x){return x.chk}).length>1)h+='<div class="bt" style="margin-top:8px"><button class="sec" data-ms="all">Seçilenleri birlikte hazırla</button></div>';
  return h}
+// YZ metnindeki aday kodları (NO-0247) aday adıyla gösterilir
+function codeNames(t){(CUR.candidates||[]).forEach(function(c){if(c.nora_code)t=t.split(c.nora_code).join(c.full_name||c.nora_code)});return t}
 function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0],miss=aiSum&&aiSum.meta&&Array.isArray(aiSum.meta.missing)?aiSum.meta.missing:[];
  var h='<div class="dtop"><h2 style="margin:0;min-width:0;flex:1"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>'
@@ -278,7 +280,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
   +'<div class="muted">'+esc(d.pno)+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan bağlı değil')+'</div>'
   +'<div class="dl2"><b>İlan bilgisi:</b> '+(pinfo()?esc(pinfo()):'<i class="muted">Yok</i>')+' <a href="#" id="b_inf">'+(pinfo()?'Düzenle':'Ekle')+'</a></div>'
   +(miss.length?'<div class="dl2"><b>Eksik bilgiler:</b> '+miss.map(function(x){return esc(cap(x))}).join(', ')+'</div>':'')
-  +(aiSum?'<div class="aib"><b>Özet</b> <span class="muted" style="font-size:12px">('+ago(aiSum.created_at)+')</span><div style="margin-top:3px">'+esc(cap(aiSum.body))+'</div></div>':'');
+  +(aiSum?'<div class="aib"><b>Özet</b> <span class="muted" style="font-size:12px">('+ago(aiSum.created_at)+')</span><div style="margin-top:3px">'+esc(codeNames(cap(aiSum.body)))+'</div></div>':'');
  h+='<div class="cols"><div><h3 class="sech">Yapılan işler</h3>'+doneHtml()+'</div><div><h3 class="sech">Yapılacak işler</h3>'+todoHtml(ai)+'</div></div>';
  $('det').innerHTML=h;fitDone()}
 // ---- belge / CV görüntüleyici (sayfa içinde) ----
