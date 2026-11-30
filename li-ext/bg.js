@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.3';
+const VER = '1.0.4';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
@@ -238,7 +238,7 @@ async function sendNext(force) {
   return r.ok ? 'Gönderildi: ' + it.name : 'Hata: ' + r.err;
 }
 
-async function check(full) {
+async function check(full, quick) {
   const w = await api({ action: 'watch' });
   const people = w.people || [];
   const accepted = [];
@@ -248,7 +248,7 @@ async function check(full) {
       if (!tab) tab = await openTab(p.url); else await go(tab, p.url);
       const s = await run(tab, pgProfile, [p.name]);
       if (s && s.nameOk && s.degree1) accepted.push(p.url);
-      await sleep(rnd(8, 20) * 1000);
+      await sleep((quick ? rnd(2, 4) : rnd(8, 20)) * 1000);
     }
     if (people.length) {
       if (tab) await go(tab, 'https://www.linkedin.com/messaging/'); else tab = await openTab('https://www.linkedin.com/messaging/');
@@ -311,6 +311,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
       }
       if (m.t === 'status') return reply(Object.assign({ ok: true, ver: VER, email: ((await st('sess')) || {}).email || null, paused: !!(await st('paused')), log: (await st('log')) || [] }, await api({ action: 'status' }).catch((e) => ({ error: e.message }))));
       if (m.t === 'send') return reply({ ok: true, msg: await lock(() => sendNext(true)) });
+      if (m.t === 'quick') { const r = await lock(() => check(true, true)); return reply({ ok: true, msg: r === 'busy' ? 'Eklenti şu an mesaj gönderiyor, biraz sonra tekrar dene' : r }); }
       if (m.t === 'check') return reply({ ok: true, msg: await lock(() => check(true)) });
       if (m.t === 'pause') { await put({ paused: !!m.v }); return reply({ ok: true }); }
       if (m.t === 'logout') { await put({ sess: null }); return reply({ ok: true }); }
