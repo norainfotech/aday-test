@@ -281,6 +281,7 @@ details.acct .in{padding-top:18px}
 <label class="f" data-k="full_name"><span class="lb"><span><span class="tr">Ad soyad</span><span class="en">Full name</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="text" name="full_name" maxlength="120" autocomplete="name"></label>
 <label class="f"><span class="lb"><span><span class="tr">E-posta</span><span class="en">Email</span></span></span><input type="email" name="email" readonly></label>
 <label class="f" data-k="phone"><span class="lb"><span><span class="tr">Telefon</span><span class="en">Phone</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="text" name="phone" maxlength="40" autocomplete="tel"></label>
+<label class="f full" data-k="linkedin_url"><span class="lb"><span><span class="tr">LinkedIn profiliniz</span><span class="en">Your LinkedIn profile</span></span></span><input type="url" name="linkedin_url" maxlength="200" required placeholder="https://www.linkedin.com/in/..."></label>
 <label class="f" data-k="country"><span class="lb"><span><span class="tr">Ülke</span><span class="en">Country</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="text" name="country" maxlength="80" autocomplete="country-name"></label>
 <label class="f" data-k="headline"><span class="lb"><span><span class="tr">Güncel unvan</span><span class="en">Current title</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="text" name="headline" maxlength="120" placeholder="SAP FI/CO Consultant"></label>
 <label class="f" data-k="years_experience"><span class="lb"><span><span class="tr">Deneyim (yıl)</span><span class="en">Experience (years)</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="number" name="years_experience" min="0" max="60" inputmode="numeric"><p class="hint"><span class="tr">İş tarihlerinizden hesaplanır; staj ve eğitim sayılmaz. Gerekirse düzeltin.</span><span class="en">Calculated from your job dates; internships and education are not counted. Correct it if needed.</span></p></label>
@@ -386,6 +387,7 @@ details.acct .in{padding-top:18px}
  function b(tr,en){return '<span class="tr">'+esc(tr)+'</span><span class="en">'+esc(en)+'</span>'}
  var T={
   invalid_fields:['Lütfen ad soyad alanını doldurun.','Please fill in your full name.'],
+  invalid_linkedin:['LinkedIn adresinizi linkedin.com/in/... biçiminde girin.','Please enter your LinkedIn address as linkedin.com/in/...'],
   rate_limited:['Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.','Too many attempts. Please try again later.'],
   network:['Bağlantı hatası. Lütfen tekrar deneyin.','Connection error. Please try again.'],
   generic:['Bir hata oluştu. Lütfen tekrar deneyin.','Something went wrong. Please try again.'],
@@ -474,7 +476,7 @@ details.acct .in{padding-top:18px}
  function markAuto(k,on){auto[k]=on;var w=document.querySelector('[data-k="'+k+'"]');if(!w)return;w.classList.toggle('auto',!!on);var a=w.querySelector('.ab');if(a)a.hidden=!on}
  function fillProfile(){
   var f=$('f-prof'),c=cand;
-  f.full_name.value=c.full_name||'';f.email.value=c.email||'';f.phone.value=c.phone||'';f.country.value=c.country||'';
+  f.full_name.value=c.full_name||'';f.email.value=c.email||'';f.linkedin_url.value=c.linkedin_url||'';f.phone.value=c.phone||'';f.country.value=c.country||'';
   f.headline.value=c.headline||'';f.years_experience.value=c.years_experience==null?'':c.years_experience;
   skills=(c.skills||[]).slice();renderTags()}
  FIELDS.forEach(function(k){$('f-prof')[k].addEventListener('input',function(){markAuto(k,false)})});
@@ -488,10 +490,11 @@ details.acct .in{padding-top:18px}
  $('tag-in').addEventListener('blur',addTag);
  $('f-prof').addEventListener('submit',function(e){e.preventDefault();addTag();var f=e.target,btn=f.querySelector('button[type=submit]');
   if(!f.full_name.value.trim()){say('m-prof','invalid_fields');return}
+  if(!/linkedin\.com\/in\/[^\/?#\s]+/i.test(f.linkedin_url.value)){say('m-prof','invalid_linkedin');f.linkedin_url.focus();return}
   var yrs=f.years_experience.value===''?null:Math.max(0,Math.min(60,parseInt(f.years_experience.value,10)||0));
   btn.disabled=true;
-  rpc('update_my_profile',{p_name:f.full_name.value,p_phone:f.phone.value,p_country:f.country.value,p_headline:f.headline.value,p_years:yrs,p_skills:skills}).then(function(x){
-   btn.disabled=false;if(!x.ok){say('m-prof','generic');return}
+  rpc('update_my_profile',{p_name:f.full_name.value,p_phone:f.phone.value,p_country:f.country.value,p_headline:f.headline.value,p_years:yrs,p_skills:skills,p_linkedin:f.linkedin_url.value}).then(function(x){
+   btn.disabled=false;if(!x.ok){say('m-prof',x.j&&x.j.message==='invalid_linkedin'?'invalid_linkedin':'generic');return}
    say('m-prof','');FIELDS.concat(['skills']).forEach(function(k){markAuto(k,false)});$('note').hidden=true;
    return load(true).then(function(){go(2)})}).catch(function(){btn.disabled=false;say('m-prof','network')})});
 
