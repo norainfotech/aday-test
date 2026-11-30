@@ -461,7 +461,8 @@ function gen(btn){if(!CMP.cids.length){alert('Önce aday seç.');return}var doc=
   if(doc==='ozet_pdf')CUR.ofiles=(CUR.ofiles||[]).concat([{id:j.file_id,original_name:j.name,uploaded_at:new Date().toISOString(),meta:{profile_ids:CMP.cids.slice(),roles:req.roles,client:req.client}}]);
   if(doc!=='ozet_pdf'){var cid=CMP.cids[0];CUR.gfiles=(CUR.gfiles||[]).filter(function(f){return !(f.candidate_id===cid&&f.kind===doc)}).concat([{id:j.file_id,kind:doc,cv_id:cvs[0],candidate_id:cid,original_name:j.name,uploaded_at:new Date().toISOString()}])}
   drawDoc()}).catch(function(){btn.disabled=false;drawDoc()})}
-function payload(st){var p={title:CMP.manual?autoTitle():CMP.title,subject:$('dc_sub').value,body:$('dc_body').value,recipient:$('dc_to').value.trim(),channel:$('dc_ch').value,status:st};
+function cleanT(t){var w=CMP.a&&CMP.a.meta&&CMP.a.meta.when;t=String(t||'');if(w&&t.toLocaleLowerCase('tr').indexOf(String(w).toLocaleLowerCase('tr'))===0)t=cap(t.slice(w.length).replace(/^[\s,:;-]+/,''));return t}
+function payload(st){var p={title:CMP.manual?autoTitle():cleanT(CMP.title),subject:$('dc_sub').value,body:$('dc_body').value,recipient:$('dc_to').value.trim(),channel:$('dc_ch').value,status:st};
  if(CMP.manual)CMP.side=$('dc_side').value;
  var meta={};if(CMP.li)meta.li=CMP.li;if(CMP.keys.length>1)meta.rule_keys=CMP.keys;if(CMP.kind==='belge'){meta.doc=CMP.doc;meta.candidate_ids=CMP.cids;if(CMP.file)meta.file_name=CMP.file.name}if(CMP.msgid)meta.msgid=CMP.msgid
  return {p:p,meta:meta}}
