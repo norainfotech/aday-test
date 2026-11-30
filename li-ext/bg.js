@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.2';
+const VER = '1.0.3';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
@@ -238,13 +238,13 @@ async function sendNext(force) {
   return r.ok ? 'Gönderildi: ' + it.name : 'Hata: ' + r.err;
 }
 
-async function check() {
+async function check(full) {
   const w = await api({ action: 'watch' });
   const people = w.people || [];
   const accepted = [];
   let tab = null, replies = [];
   try {
-    for (const p of people.filter((x) => x.pending).slice(0, 10)) {
+    for (const p of (full ? people.filter((x) => x.pending) : []).slice(0, 10)) {
       if (!tab) tab = await openTab(p.url); else await go(tab, p.url);
       const s = await run(tab, pgProfile, [p.name]);
       if (s && s.nameOk && s.degree1) accepted.push(p.url);
@@ -256,8 +256,8 @@ async function check() {
     }
   } finally { if (tab) await closeTab(tab); }
   const r = await api({ action: 'sync', accepted, replies });
-  await put({ checkedDay: new Date().toDateString() });
-  const m = 'Kontrol: ' + r.accepted + ' kabul, ' + r.replies + ' cevap';
+  await put(full ? { checkedDay: new Date().toDateString(), inboxAt: Date.now() } : { inboxAt: Date.now() });
+  const m = (full ? 'Kontrol: ' + r.accepted + ' kabul, ' : 'Mesaj kutusu: ') + r.replies + ' cevap';
   await log(m);
   return m;
 }
@@ -267,7 +267,10 @@ async function tick() {
   try {
     await lock(async () => {
       const day = new Date().toDateString(), h = new Date().getHours();
-      if (!(await st('paused')) && (await st('checkedDay')) !== day && h >= HOURS[0] && h < HOURS[1]) await check();
+      const on = !(await st('paused')) && h >= HOURS[0] && h < HOURS[1];
+      // davet kabulleri günde bir, mesaj kutusu iki saatte bir
+      if (on && (await st('checkedDay')) !== day) await check(true);
+      else if (on && Date.now() - ((await st('inboxAt')) || 0) > 2 * 3600e3) await check(false);
       await sendNext(false);
     });
   } catch (e) { await log('Hata: ' + String(e.message || e).slice(0, 120)); }
@@ -308,7 +311,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
       }
       if (m.t === 'status') return reply(Object.assign({ ok: true, ver: VER, email: ((await st('sess')) || {}).email || null, paused: !!(await st('paused')), log: (await st('log')) || [] }, await api({ action: 'status' }).catch((e) => ({ error: e.message }))));
       if (m.t === 'send') return reply({ ok: true, msg: await lock(() => sendNext(true)) });
-      if (m.t === 'check') return reply({ ok: true, msg: await lock(() => check()) });
+      if (m.t === 'check') return reply({ ok: true, msg: await lock(() => check(true)) });
       if (m.t === 'pause') { await put({ paused: !!m.v }); return reply({ ok: true }); }
       if (m.t === 'logout') { await put({ sess: null }); return reply({ ok: true }); }
       reply({ ok: false });
