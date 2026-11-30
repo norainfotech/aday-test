@@ -461,6 +461,8 @@ function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side|
  $('dc_new').classList.toggle('hide',!CMP.manual);
  if(CMP.manual){$('dc_side').value='musteri';whoOpts()}
  $('dc_why').textContent=a&&a.meta&&a.meta.why?'YZ: '+a.meta.why:'';
+ // kontak üzerinden ulaşılan adayın taslağı adaya hitaben yazılmışsa (kontak sonradan girildiyse) uyar
+ if(a&&a.source==='ai'&&a.side==='aday'&&a.status!=='gonderildi'&&ctOf(a.candidate_id)){var cc=cand(a.candidate_id)||{},bd=String(a.body||'');if(!(cc.nora_code&&bd.indexOf(cc.nora_code)>-1)&&nrm(bd).indexOf(nrm(first(cc.full_name)))<0)$('dc_why').textContent='Dikkat: bu taslak adaya hitaben yazılmış, ama mail kontak kişisine gidecek. AI Analiz\'i yeniden çalıştırın ya da metni düzenleyin.'}
  $('dc_to').value=to;$('dc_ch').value=a&&a.status==='gonderildi'?a.channel||'mail':/linkedin\.com/i.test(to)?'linkedin':/@/.test(to)?'mail':(a&&a.channel)||'mail';$('dc_sub').value=a?a.subject||'':o.subject||'';$('dc_body').value=body;liSig();
  $('dc_tos').innerHTML=contacts().map(function(c){return c.email?'<option value="'+esc(c.email)+'">'+esc(c.name)+'</option>':''}).join('')+CUR.candidates.map(function(c){return c.email?'<option value="'+esc(c.email)+'">'+esc(c.full_name)+'</option>':''}).join('');
  var ro=!!(a&&a.status==='gonderildi');['dc_to','dc_ch','dc_sub','dc_body'].forEach(function(i){$(i).disabled=ro});['dc_send','dc_save','dc_gm','dc_at'].forEach(function(i){$(i).classList.toggle('hide',ro)});
