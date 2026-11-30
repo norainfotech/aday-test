@@ -153,7 +153,8 @@ function newer(a){var k=pkey(a);return (a._L||(CUR&&CUR.actions)||[]).filter(fun
 function lastTouch(a){var t=a.sent_at,f=(a.meta||{}).fu_at;if(f&&f>t)t=f;newer(a).forEach(function(b){if(b.sent_at>t)t=b.sent_at});return t}
 // müşteri tarafında şirketteki herhangi bir muhataba son mesajdan 2 gün geçmeden takip zamanı gelmez (tek muhatap kuralı)
 function mgrp(a){return a&&a.id&&CUR?CUR.actions.filter(function(b){return (b.meta||{}).merged_into===a.id}):[]}
-function due(a){if((a.meta||{}).merged_into)return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});return (Date.now()-new Date(t))>48*3600e3}
+function isInv(a){return ((a.meta||{}).li||{}).mode==='davet'}
+function due(a){if((a.meta||{}).merged_into||isInv(a))return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});return (Date.now()-new Date(t))>48*3600e3}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 // adaya hitap: önceki mesajlarda kullanılan "Ad Bey/Hanım" korunur; yoksa Kerem seçsin diye "Ad Bey/Hanım" yazılır
 function nrm(x){return String(x||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')}
@@ -248,7 +249,7 @@ function doneLine(a){var m=a.meta||{},s='';
   var N=G.map(function(b){return b.candidate_id===me.id?'kendisi':cname(b.candidate_id)}).sort(function(x,y){return x==='kendisi'?-1:y==='kendisi'?1:0});
   s=esc(rn)+': '+esc(cap(LB.length?andList(LB):'sorular'))+' için tek <a href="#" class="lk" data-amail="'+a.id+'">'+(a.channel==='linkedin'?'mesaj':'mail')+'</a> gönderildi <span class="muted">('+esc(andList(N))+')</span>'}
  else s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+sentTitle(a);
- var st='';if(a.status==='gonderildi'){var dd=due(a),lt=lastTouch(a),nw=newer(a).length;st=(lt>a.sent_at?' <span class="muted">(Takip '+dm(lt)+')</span>':'')+' <span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':'Cevap bekleniyor')+'</span><div class="bt2"><a href="#" data-an="'+a.id+'">Cevap geldi</a>'+(nw?'':' · <a href="#" data-fu="'+a.id+'">Takip mesajı yaz</a>')+'</div>'}
+ var st='';if(a.status==='gonderildi'){var dd=due(a),lt=lastTouch(a),nw=newer(a).length;st=(lt>a.sent_at?' <span class="muted">(Takip '+dm(lt)+')</span>':'')+' <span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':isInv(a)?'Kabul bekleniyor':'Cevap bekleniyor')+'</span>'+(isInv(a)?'':'<div class="bt2"><a href="#" data-an="'+a.id+'">Cevap geldi</a>'+(nw?'':' · <a href="#" data-fu="'+a.id+'">Takip mesajı yaz</a>')+'</div>')}
  var ans=a.answer&&a.kind!=='not'?'<div class="muted">↳ '+esc(cap(a.answer))+(m.bilgi?' (Senin bilgin)':'')+'</div>':'';
  return '<div class="dl"><span class="d">'+dm(whenOf(a))+'</span><div>'+s+st+ans+'</div></div>'}
 // adayın genel bilgisi (müsaitlik, deneyim…) güncellenince yapılan işlere yazılmaz; süreçle ilgili gelişmeler yazılır
