@@ -68,12 +68,11 @@ button.icb{background:#fff;color:#475467;border:1px solid #e3e6ec;border-radius:
  </div>
 </div>
 
-<dialog id="dc"><button class="xb" id="dc_x">Kapat ✕</button><h2 id="dc_h">Mesaj</h2>
+<dialog id="dc" style="max-width:960px"><button class="xb" id="dc_x">Kapat ✕</button><h2 id="dc_h">Mesaj</h2>
  <div id="dc_why" class="muted" style="margin-top:4px"></div>
- <div class="row"><div id="dc_new" class="row hide" style="flex:2;gap:10px"><div style="flex:1"><label>Taraf</label><select id="dc_side"><option value="musteri">Müşteri</option><option value="aday">Aday</option></select></div><div style="flex:1"><label>Muhatap</label><select id="dc_who"></select></div></div><div style="flex:1"><label>Kanal</label><select id="dc_ch"><option value="mail">E-posta</option><option value="linkedin">LinkedIn</option><option value="telefon">Telefon</option><option value="diger">Diğer</option></select></div></div>
- <label>Kime</label><input id="dc_to" list="dc_tos" placeholder="E-posta, LinkedIn linki veya isim"><datalist id="dc_tos"></datalist>
- <label>Konu</label><input id="dc_sub" maxlength="200">
- <div class="row" style="margin:10px 0 3px"><span class="muted">Metin</span><div class="sp"></div><button class="icb" id="dc_at" title="Belge ekle">📎</button><button class="icb" id="dc_cp" title="Metni kopyala">⧉</button></div><textarea id="dc_body" rows="5"></textarea>
+ <div id="dc_new" class="row hide" style="gap:10px"><div style="flex:1"><label>Taraf</label><select id="dc_side"><option value="musteri">Müşteri</option><option value="aday">Aday</option></select></div><div style="flex:1"><label>Muhatap</label><select id="dc_who"></select></div></div>
+ <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><div style="flex:0 0 130px"><label>Kanal</label><select id="dc_ch"><option value="mail">E-posta</option><option value="linkedin">LinkedIn</option><option value="telefon">Telefon</option><option value="diger">Diğer</option></select></div><div style="flex:2 1 220px;min-width:0"><label>Kime</label><input id="dc_to" list="dc_tos" placeholder="E-posta, LinkedIn linki veya isim"><datalist id="dc_tos"></datalist></div><div style="flex:3 1 260px;min-width:0"><label>Konu</label><input id="dc_sub" maxlength="200"></div></div>
+ <div class="row" style="margin:10px 0 3px"><span class="muted">Metin</span><div class="sp"></div><button class="icb" id="dc_at" title="Belge ekle">📎</button><button class="icb" id="dc_cp" title="Metni kopyala">⧉</button></div><textarea id="dc_body" rows="16" style="min-height:42vh"></textarea>
  <div id="dc_doc" class="docbox hide"></div>
  <div id="dc_warn" class="warn hide"></div>
  <div class="row" style="margin-top:14px"><button id="dc_mail" class="hide">Gönder</button><button id="dc_li" class="hide">Onayla, LinkedIn'den gönder</button><button class="sec hide" id="dc_liq">Sıradan çıkar</button><label class="hide" id="dc_iml" style="display:flex;gap:5px;align-items:center;margin:0;font-size:13px"><input type="checkbox" id="dc_im" style="width:auto"> Bağlantı değilse InMail</label><button id="dc_send">Gönderildi olarak işaretle</button><button class="sec" id="dc_gm">Gmail'de aç</button><button class="sec" id="dc_save">Taslak kaydet</button><div class="sp"></div><button class="red hide" id="dc_del">Vazgeç (sil)</button></div>
