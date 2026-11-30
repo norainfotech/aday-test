@@ -1,9 +1,10 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.4';
+const VER = '1.0.5';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
 const GAP = [90, 240];          // iki gönderim arası rastgele bekleme (sn)
+const CHECK = [11, 2];          // kontrol saatleri: 11:00'dan 02:00'ye kadar saat başı
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const st = (k) => chrome.storage.local.get(k).then((o) => (typeof k === 'string' ? o[k] : o));
@@ -266,11 +267,10 @@ async function tick() {
   if (!(await st('sess'))) return;
   try {
     await lock(async () => {
-      const day = new Date().toDateString(), h = new Date().getHours();
-      const on = !(await st('paused')) && h >= HOURS[0] && h < HOURS[1];
-      // davet kabulleri günde bir, mesaj kutusu iki saatte bir
-      if (on && (await st('checkedDay')) !== day) await check(true);
-      else if (on && Date.now() - ((await st('inboxAt')) || 0) > 2 * 3600e3) await check(false);
+      // kontrol: 11:00–02:00 arası her saat başı (davet kabulleri ve mesaj kutusu)
+      const d = new Date(), h = d.getHours(), key = d.toDateString() + ' ' + h;
+      const inWin = h >= CHECK[0] || h <= CHECK[1];
+      if (!(await st('paused')) && inWin && d.getMinutes() < 15 && (await st('checkedHour')) !== key) { await put({ checkedHour: key }); await check(true); }
       await sendNext(false);
     });
   } catch (e) { await log('Hata: ' + String(e.message || e).slice(0, 120)); }
