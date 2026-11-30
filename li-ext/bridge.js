@@ -1,10 +1,12 @@
-// Panel ile eklenti arasında köprü: paneldeki Güncelle butonu LinkedIn kontrolünü buradan başlatır.
-window.postMessage({ src: 'nora-ext', t: 'hello', ver: chrome.runtime.getManifest().version }, location.origin);
+// Panel ile eklenti arasında köprü: Güncelle butonu LinkedIn kontrolünü buradan başlatır; panel eklentiye oturumu da buradan açtırır.
+const post = (o) => window.postMessage(Object.assign({ src: 'nora-ext' }, o), location.origin);
+chrome.runtime.sendMessage({ t: 'authed' }, (r) => post({ t: 'hello', ver: chrome.runtime.getManifest().version, authed: !!(r && r.authed) }));
 window.addEventListener('message', (e) => {
   const d = e.data || {};
-  if (e.source !== window || d.src !== 'nora-panel' || d.t !== 'check') return;
-  chrome.runtime.sendMessage({ t: 'quick' }, (r) => {
+  if (e.source !== window || d.src !== 'nora-panel') return;
+  if (d.t === 'check') chrome.runtime.sendMessage({ t: 'quick' }, (r) => {
     const err = chrome.runtime.lastError ? 'Eklentiye ulaşılamadı' : (r && !r.ok ? (r.error || 'Hata') : null);
-    window.postMessage({ src: 'nora-ext', t: 'done', msg: r && r.msg, err }, location.origin);
+    post({ t: 'done', msg: r && r.msg, err });
   });
+  if (d.t === 'pair' && d.token_hash) chrome.runtime.sendMessage({ t: 'pair', token_hash: d.token_hash }, (r) => post({ t: 'paired', ok: !!(r && r.ok), err: r && r.error }));
 });

@@ -509,13 +509,18 @@ function liStatus(){return call({action:'status'},'li-ext').then(function(j){if(
  $('b_lis').onclick=function(e){e.preventDefault();$('dli_st').innerHTML=on?'Eklenti açık. Bugün gönderilen: <b>'+j.today+'/'+j.max+'</b> · Son kontrol: '+(j.checked?dm(j.checked)+' '+hm(j.checked):'Henüz yok'):s?'Eklenti son '+dm(s)+' '+hm(s)+' saatinde görüldü. Chrome kapalı ya da eklenti duraklatılmış olabilir.':'Eklenti henüz kurulmadı.';$('dli').showModal()}}).catch(function(){$('lis').textContent=''})}
 $('dli_x').onclick=function(){$('dli').close()};
 // ---- Güncelle: gelen mail ve LinkedIn (eklenti bu tarayıcıdaysa) şimdi kontrol edilir ----
-var EXT=null;window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window||d.src!=='nora-ext')return;if(d.t==='hello')EXT=d.ver||'?';if(d.t==='done'&&EXTCB){EXTCB(d);EXTCB=null}});
+var EXT=null,EXTAUTH=true,PAIRCB=null;window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window||d.src!=='nora-ext')return;
+ if(d.t==='hello'){EXT=d.ver||'?';EXTAUTH=d.authed!==false;if(!EXTAUTH&&sess)liPair()}
+ if(d.t==='paired'){EXTAUTH=!!d.ok;if(PAIRCB){PAIRCB(d);PAIRCB=null}}
+ if(d.t==='done'&&EXTCB){EXTCB(d);EXTCB=null}});
+// eklentide giriş yoksa panel tek kullanımlık kodla eklentiye ayrı oturum açtırır (e-posta adımı yok)
+function liPair(){return call({action:'pair'},'li-ext').then(function(j){if(!j.ok||!j.token_hash)return {ok:false};return new Promise(function(res){var t=setTimeout(function(){PAIRCB=null;res({ok:false})},15000);PAIRCB=function(d){clearTimeout(t);res(d)};window.postMessage({src:'nora-panel',t:'pair',token_hash:j.token_hash},location.origin)})}).catch(function(){return {ok:false}})}
 var EXTCB=null;
-function liQuick(){if(!EXT)return Promise.resolve({skip:1});return new Promise(function(res){var t=setTimeout(function(){EXTCB=null;res({err:'Zaman aşımı'})},150000);EXTCB=function(d){clearTimeout(t);res(d)};window.postMessage({src:'nora-panel',t:'check'},location.origin)})}
+function liQuick(){if(!EXT)return Promise.resolve({skip:1});return (EXTAUTH?Promise.resolve():liPair()).then(function(){return new Promise(function(res){var t=setTimeout(function(){EXTCB=null;res({err:'Zaman aşımı'})},150000);EXTCB=function(d){clearTimeout(t);res(d)};window.postMessage({src:'nora-panel',t:'check'},location.origin)})})}
 $('b_upd').onclick=function(){var b=this,t0=Date.now();b.disabled=true;b.textContent='Güncelleniyor…';$('upd_m').textContent=EXT?'Mail ve LinkedIn kontrol ediliyor (yaklaşık 1 dakika)':'Mail kontrol ediliyor';
  Promise.all([call({action:'poll'},'mail-in').catch(function(){return {error:'bağlantı'}}),liQuick()]).then(function(r){var m=r[0],l=r[1],parts=[];
   parts.push(m&&m.ok?'Mail: '+(m.replies?m.replies+' cevap':'yeni cevap yok'):'Mail: kontrol edilemedi');
-  parts.push(l.skip?'LinkedIn: eklentiye ulaşılamadı (sürüm 1.0.4 gerekli)':l.err?'LinkedIn: '+l.err:'LinkedIn: '+(l.msg||'tamam'));
+  parts.push(l.skip?'LinkedIn: eklentiye ulaşılamadı (sürüm 1.0.6 gerekli)':l.err?'LinkedIn: '+l.err:'LinkedIn: '+(l.msg||'tamam'));
   $('upd_m').textContent=parts.join(' · ')+' · '+hm(new Date())+' ('+Math.round((Date.now()-t0)/1000)+' sn)';
   return (CUR?refresh():loadList()).then(liStatus)}).then(function(){b.disabled=false;b.textContent='Güncelle'},function(){b.disabled=false;b.textContent='Güncelle'})};
 $('dc_mail').onclick=function(){var to=$('dc_to').value.trim(),b=this;if(!/@/.test(to)){alert('Alıcı e-posta adresi gerekli.');return}if(!$('dc_sub').value.trim()||!$('dc_body').value.trim()){alert('Konu ve metin gerekli.');return}if(!docOk())return;

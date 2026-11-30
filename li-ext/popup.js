@@ -6,7 +6,7 @@ let paused = false;
 
 async function load() {
   const s = await send({ t: 'status' });
-  if (!s || !s.email || s.error === 'Oturum yok' || s.error === 'not_authenticated') { $('login').classList.remove('hide'); $('main').classList.add('hide'); return; }
+  if (!s || !s.email || s.error === 'Eklentide giriş yok' || s.error === 'not_authenticated') { $('login').classList.remove('hide'); $('main').classList.add('hide'); return; }
   $('login').classList.add('hide'); $('main').classList.remove('hide');
   paused = !!s.paused;
   $('who').innerHTML = 'Bağlı: <b>' + esc(s.email) + '</b> <span class="muted">· Sürüm ' + esc(s.ver) + '</span>';

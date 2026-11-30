@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.5';
+const VER = '1.0.6';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
@@ -26,7 +26,7 @@ async function session() {
 }
 async function api(body) {
   const s = await session();
-  if (!s) throw new Error('Oturum yok');
+  if (!s) throw new Error('Eklentide giriş yok');
   const r = await fetch(SB + '/functions/v1/li-ext', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(Object.assign({ ver: VER }, body)) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
@@ -296,6 +296,17 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
         chrome.alarms.create('tick', { periodInMinutes: 3 });
         const s = await api({ action: 'status' }).catch((e) => ({ error: e.message }));
         return reply({ ok: !s.error, error: s.error });
+      }
+      if (m.t === 'authed') return reply({ authed: !!(await session()) });
+      if (m.t === 'pair') {
+        // panelden gelen tek kullanımlık giriş koduyla eklentiye ayrı oturum açılır
+        const r = await fetch(SB + '/auth/v1/verify', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', token_hash: m.token_hash }) });
+        const j = await r.json().catch(() => ({}));
+        if (!j.access_token) return reply({ ok: false, error: 'Bağlanamadı' });
+        await put({ sess: { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || null } });
+        chrome.alarms.create('tick', { periodInMinutes: 3 });
+        await log('Panelden bağlandı');
+        return reply({ ok: true });
       }
       if (m.t === 'link') {
         // e-postadaki giriş linkinin açtığı adresten oturumu alır (kod yerine link gelen hesaplar için)
