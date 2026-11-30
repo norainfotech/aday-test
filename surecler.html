@@ -144,7 +144,7 @@ function hm(t){var x=new Date(t);return ('0'+x.getHours()).slice(-2)+':'+('0'+x.
 function agol(t){if(!t)return '';var x=new Date(t),y=new Date();x.setHours(0,0,0,0);y.setHours(0,0,0,0);var d=Math.round((y-x)/864e5);return d<=0?'bugün':d===1?'dün':d+' gün önce'}
 function ago(t){return cap(agol(t))}
 // Etiket ve cümle başları büyük harf (Türkçe i→İ)
-function cap(x){x=String(x==null?'':x);return x?x.charAt(0).toLocaleUpperCase('tr-TR')+x.slice(1):x}
+function cap(x){x=String(x==null?'':x);if(CUR&&/NO-\d/.test(x))x=codeNames(x);return x?x.charAt(0).toLocaleUpperCase('tr-TR')+x.slice(1):x}
 var LGN={en:'İngilizce',de:'Almanca',tr:'Türkçe',fr:'Fransızca',nl:'Felemenkçe',es:'İspanyolca',it:'İtalyanca'},LVN={basic:'Temel',working:'İyi',fluent:'Akıcı',native:'Ana dil'};
 function langTxt(x){return (LGN[x.l]||String(x.l).toUpperCase())+(x.lvl?' ('+(LVN[x.lvl]||x.lvl)+')':'')}
 // aynı kişiye sonradan gönderilen mesaj, önceki gönderimin takibi sayılır
@@ -274,7 +274,7 @@ function todoHtml(ai){var it=todoItems(ai),h='';
  if(it.filter(function(x){return x.chk}).length>1)h+='<div class="bt" style="margin-top:8px"><button class="sec" data-ms="all">Seçilenleri birlikte hazırla</button></div>';
  return h}
 // YZ metnindeki aday kodları (NO-0247) aday adıyla gösterilir
-function codeNames(t){(CUR.candidates||[]).forEach(function(c){if(c.nora_code)t=t.split(c.nora_code).join(c.full_name||c.nora_code)});return t}
+function codeNames(t){((CUR&&CUR.candidates)||[]).forEach(function(c){if(c.nora_code)t=t.split(c.nora_code).join(c.full_name||c.nora_code)});return t}
 function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0],miss=aiSum&&aiSum.meta&&Array.isArray(aiSum.meta.missing)?aiSum.meta.missing:[];
  var h='<div class="dtop"><h2 style="margin:0;min-width:0;flex:1"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>'
