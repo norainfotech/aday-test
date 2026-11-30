@@ -149,7 +149,8 @@ function langTxt(x){return (LGN[x.l]||String(x.l).toUpperCase())+(x.lvl?' ('+(LV
 function pkey(a){if(a.side==='aday')return 'a:'+(a.candidate_id||'');var r=String(a.recipient||'').toLowerCase().trim(),u=liNorm(r)||liNorm(((a.meta||{}).li||{}).url||'');var k=contacts().filter(function(c){return (c.email&&c.email.toLowerCase()===r)||(u&&liNorm(c.linkedin_url)===u)||(c.name&&c.name.toLowerCase()===r)})[0];return 'm:'+(k?k.id:r)}
 function newer(a){var k=pkey(a);return (a._L||(CUR&&CUR.actions)||[]).filter(function(b){return b!==a&&b.sent_at&&b.sent_at>a.sent_at&&b.side===a.side&&(b.status==='gonderildi'||b.status==='tamam')&&b.kind!=='durum'&&pkey(b)===k})}
 function lastTouch(a){var t=a.sent_at,f=(a.meta||{}).fu_at;if(f&&f>t)t=f;newer(a).forEach(function(b){if(b.sent_at>t)t=b.sent_at});return t}
-function due(a){return a.status==='gonderildi'&&a.sent_at&&!newer(a).length&&(Date.now()-new Date(lastTouch(a)))>48*3600e3}
+// müşteri tarafında şirketteki herhangi bir muhataba son mesajdan 2 gün geçmeden takip zamanı gelmez (tek muhatap kuralı)
+function due(a){if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});return (Date.now()-new Date(t))>48*3600e3}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 function greet(c){if(!c||!c.name||/@|team|recruit|genel|işe alım|ekip|info|hesab/i.test(c.name))return 'there';return first(c.name)}
 
