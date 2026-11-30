@@ -514,7 +514,7 @@ function liQuick(){if(!EXT)return Promise.resolve({skip:1});return new Promise(f
 $('b_upd').onclick=function(){var b=this,t0=Date.now();b.disabled=true;b.textContent='Güncelleniyor…';$('upd_m').textContent=EXT?'Mail ve LinkedIn kontrol ediliyor (yaklaşık 1 dakika)':'Mail kontrol ediliyor';
  Promise.all([call({action:'poll'},'mail-in').catch(function(){return {error:'bağlantı'}}),liQuick()]).then(function(r){var m=r[0],l=r[1],parts=[];
   parts.push(m&&m.ok?'Mail: '+(m.replies?m.replies+' cevap':'yeni cevap yok'):'Mail: kontrol edilemedi');
-  parts.push(l.skip?'LinkedIn: eklenti bu tarayıcıda yok':l.err?'LinkedIn: '+l.err:'LinkedIn: '+(l.msg||'tamam'));
+  parts.push(l.skip?'LinkedIn: eklentiye ulaşılamadı (sürüm 1.0.4 gerekli)':l.err?'LinkedIn: '+l.err:'LinkedIn: '+(l.msg||'tamam'));
   $('upd_m').textContent=parts.join(' · ')+' · '+hm(new Date())+' ('+Math.round((Date.now()-t0)/1000)+' sn)';
   return (CUR?refresh():loadList()).then(liStatus)}).then(function(){b.disabled=false;b.textContent='Güncelle'},function(){b.disabled=false;b.textContent='Güncelle'})};
 $('dc_mail').onclick=function(){var to=$('dc_to').value.trim(),b=this;if(!/@/.test(to)){alert('Alıcı e-posta adresi gerekli.');return}if(!$('dc_sub').value.trim()||!$('dc_body').value.trim()){alert('Konu ve metin gerekli.');return}if(!docOk())return;
