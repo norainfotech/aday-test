@@ -21,7 +21,7 @@ tr.pr{cursor:pointer}tr.pr:hover td{background:#f7f9fc}tr.pr.on td{background:#e
 .it{border-top:1px solid #eef0f4;padding:9px 0}.it:first-of-type{border-top:0}
 .it .tt{font-weight:600;font-size:14px}.it .bt{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.it .bt button{padding:5px 11px;font-size:13px}
 .src{font-size:10px;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;background:#eef0f4;color:#667085;font-weight:600}.src.ai{background:#efe7fd;color:#6b3fc4}
-.aib{background:#f6f2fe;border:1px solid #e3d8fa;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:14px}
+.aib{background:#f6f2fe;border:1px solid #e3d8fa;border-radius:10px;padding:10px 12px;margin:10px 0 2px;font-size:14px}
 .tl{font-size:13px}.tl .r{display:flex;gap:10px;padding:6px 0;border-top:1px solid #f0f2f5}.tl .d{color:#667085;white-space:nowrap;min-width:84px}
 .doc{font-size:12px;margin-right:6px;white-space:nowrap}.doc.y{color:#17613a;font-weight:600}.doc.n{color:#a0a7b4}
 dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94%}dialog::backdrop{background:rgba(0,0,0,.35)}dialog label{display:block;margin:10px 0 3px;font-size:13px;color:#667085}dialog input,dialog textarea,dialog select{width:100%}
@@ -35,6 +35,8 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94%}dialog
 .tabs{display:flex;gap:4px;border-bottom:1px solid #e3e6ec;margin:16px 0 12px}.tabs a{padding:8px 14px;text-decoration:none;color:#667085;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px;cursor:pointer}.tabs a.on{color:#1c2330;border-color:#1c2f5a;font-weight:600}
 .sb{background:#f7f9fc;border:1px solid #e3e6ec;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px}.sb .nx{font-weight:600;margin-top:4px}
 .kv{font-size:13px;color:#3b4560}.box{border:1px solid #eef0f4;border-radius:10px;padding:12px;margin-bottom:12px}
+.dtop{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.dbtn{display:flex;gap:6px;flex-wrap:wrap}.dl2{margin-top:4px;font-size:14px}.dtop+.muted{margin-top:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.cols>div{min-width:0}@media(max-width:900px){.cols{grid-template-columns:1fr}}
 .sech{margin:18px 0 4px}.donebox{position:relative;overflow:auto}.ico{display:inline-block;margin-left:8px;font-size:15px;color:#667085;text-decoration:none;border:1px solid #e3e6ec;border-radius:6px;padding:0 6px;vertical-align:2px}.ico:hover{color:#1c4fd6;border-color:#c9d8f5}.dl{display:flex;gap:12px;padding:8px 0;border-top:1px solid #f0f2f5;font-size:14px}.dl .d{color:#667085;min-width:40px}.bt2{font-size:13px;margin-top:2px}
 .who{font-size:11px;border-radius:5px;padding:1px 6px;font-weight:600;margin-right:2px;white-space:nowrap}.wa{background:#efe7fd;color:#6b3fc4}.wm{background:#e3ecfd;color:#1c4fd6}
 .nx1{background:#f7f9fc;border:1px solid #c9d8f5!important;border-radius:10px;padding:10px 12px!important;margin-bottom:6px}.nx1 .tg{font-size:12px;font-weight:700;color:#1c4fd6;margin-bottom:2px}.nx1.hot{border-color:#f3c4bf!important;background:#fff8f7}.nx1.hot .tg{color:#b3261e}
@@ -270,13 +272,14 @@ function todoHtml(ai){var it=todoItems(ai),h='';
  if(it.filter(function(x){return x.chk}).length>1)h+='<div class="bt" style="margin-top:8px"><button class="sec" data-ms="all">Seçilenleri birlikte hazırla</button></div>';
  return h}
 function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
- var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0];
- var h='<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><h2 style="margin:0"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2><div class="muted">'+esc(d.pno)+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan bağlı değil')
-  +'</div><div class="muted">İlan bilgisi: '+(pinfo()?esc(pinfo()):'<i>Yok</i>')+' <a href="#" id="b_inf">'+(pinfo()?'Düzenle':'Ekle')+'</a></div></div>'
-  +'<button id="b_ai">AI Analiz</button></div>';
- h+='<h3 class="sech">Yapılan işler</h3><div>'+doneHtml()+'</div>';
- h+='<h3 class="sech">Yapılacak işler</h3>'+(aiSum?'<div class="aib"><span class="src ai" style="margin:0 4px 0 0">YZ</span>'+esc(cap(aiSum.body))+' <span class="muted">('+ago(aiSum.created_at)+')</span></div>':'')+todoHtml(ai);
- h+='<div class="row" style="margin-top:12px"><button class="sec" id="b_new">+ Aksiyon</button><button class="sec" id="b_note">+ Not</button></div>';
+ var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0],miss=aiSum&&aiSum.meta&&Array.isArray(aiSum.meta.missing)?aiSum.meta.missing:[];
+ var h='<div class="dtop"><h2 style="margin:0;min-width:0;flex:1"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>'
+  +'<div class="dbtn"><button id="b_ai">AI Analiz</button><button class="sec" id="b_new">+ Aksiyon</button><button class="sec" id="b_note">+ Not</button></div></div>'
+  +'<div class="muted">'+esc(d.pno)+(job&&job.location?' · '+esc(job.location):'')+(JB().length?JB().map(function(x){return ' · <a href="'+esc(x.apply_url||'#')+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan bağlı değil')+'</div>'
+  +'<div class="dl2"><b>İlan bilgisi:</b> '+(pinfo()?esc(pinfo()):'<i class="muted">Yok</i>')+' <a href="#" id="b_inf">'+(pinfo()?'Düzenle':'Ekle')+'</a></div>'
+  +(miss.length?'<div class="dl2"><b>Eksik bilgiler:</b> '+miss.map(function(x){return esc(cap(x))}).join(', ')+'</div>':'')
+  +(aiSum?'<div class="aib"><b>Özet</b> <span class="muted" style="font-size:12px">('+ago(aiSum.created_at)+')</span><div style="margin-top:3px">'+esc(cap(aiSum.body))+'</div></div>':'');
+ h+='<div class="cols"><div><h3 class="sech">Yapılan işler</h3>'+doneHtml()+'</div><div><h3 class="sech">Yapılacak işler</h3>'+todoHtml(ai)+'</div></div>';
  $('det').innerHTML=h;fitDone()}
 // ---- belge / CV görüntüleyici (sayfa içinde) ----
 function showDoc(t){$('dw_h').textContent=t;$('dw_b').innerHTML='<p class="muted">Yükleniyor…</p>';$('dw_o').classList.add('hide');if(!$('dw').open)$('dw').showModal()}
@@ -413,8 +416,8 @@ function roleOfC(cid){var p=CUR.procs.filter(function(x){return x.candidate_id==
 function rolesFor(cids){return dist((cids&&cids.length?cids.map(roleOfC):RL()))}
 function qr(list,one,many){return list.length>1?list.slice(0,-1).map(function(r){return '"'+r+'"'}).join(', ')+' and "'+list[list.length-1]+'" '+many:'"'+(list[0]||'')+'" '+one}
 function roleName(){return RL().join(' / ')}
-function candMail(cid,lines){return {subject:roleOfC(cid)+' – birkaç soru',body:'Merhaba '+hitap(cid)+',\n\nDeğerlendirdiğimiz "'+roleOfC(cid)+'" pozisyonu için ilerlemeden önce şunları netleştirmemiz gerekiyor:\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nKısa bir dönüş yeterli. Teşekkürler,\n'+SIG}}
-function clientMail(lines){var c=contacts()[0];return {subject:roleName()+' – quick questions',body:'Hi '+greet(c)+',\n\nRegarding your '+qr(RL(),'opening','openings')+':\n\n'+lines.map(function(l){return '- '+l}).join('\n')+'\n\nThanks,\n'+SIG}}
+function candMail(cid,lines){return {subject:roleOfC(cid)+' – birkaç soru',body:'Merhaba '+hitap(cid)+',\n\nDeğerlendirdiğimiz "'+roleOfC(cid)+'" pozisyonu için ilerlemeden önce '+(lines.length>1?'aşağıdaki '+lines.length+' soruyu yanıtlamanızı rica ediyorum:\n\n'+lines.map(function(l,i){return (i+1)+'. '+l}).join('\n'):'şunu netleştirmemiz gerekiyor:\n\n'+lines[0])+'\n\nTeşekkürler,\n'+SIG}}
+function clientMail(lines){var c=contacts()[0];return {subject:roleName()+' – quick questions',body:'Hi '+greet(c)+',\n\nRegarding your '+qr(RL(),'opening','openings')+':\n\n'+(lines.length>1?'Could you please answer the '+lines.length+' questions below:\n\n'+lines.map(function(l,i){return (i+1)+'. '+l}).join('\n'):lines[0])+'\n\nThanks,\n'+SIG}}
 function docMail(doc,cids){var c=contacts()[0],codes=cids.map(function(id){return cand(id).nora_code||''}).filter(Boolean).join(', ');
  var what=doc==='ozet_pdf'?'a short anonymous summary of '+(cids.length>1?cids.length+' consultants':'a consultant')+' ('+codes+')':doc==='anonim_cv'?'the anonymous CV of '+codes:'the full CV of '+cids.map(cname).join(', ');
  return {subject:rolesFor(cids).join(' / ')+' – '+(doc==='cv'?'CV':'candidate profile'+(cids.length>1?'s':'')),body:'Hi '+greet(c)+',\n\nFor the '+qr(rolesFor(cids),'role','roles')+', please find attached '+what+'. The consultant'+(cids.length>1?'s are':' is')+' available through Nora Information Technologies on B2B terms.\n\nHappy to share more detail or arrange a call.\n\nBest regards,\n'+SIG}}
@@ -439,7 +442,7 @@ function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side|
  $('dc_new').classList.toggle('hide',!CMP.manual);
  if(CMP.manual){$('dc_side').value='musteri';whoOpts()}
  $('dc_why').textContent=a&&a.meta&&a.meta.why?'YZ: '+a.meta.why:'';
- $('dc_to').value=to;$('dc_ch').value=a&&a.status==='gonderildi'?a.channel||'mail':/linkedin\.com/i.test(to)?'linkedin':/@/.test(to)?'mail':(a&&a.channel)||'mail';$('dc_sub').value=a?a.subject||'':o.subject||'';$('dc_body').value=body;
+ $('dc_to').value=to;$('dc_ch').value=a&&a.status==='gonderildi'?a.channel||'mail':/linkedin\.com/i.test(to)?'linkedin':/@/.test(to)?'mail':(a&&a.channel)||'mail';$('dc_sub').value=a?a.subject||'':o.subject||'';$('dc_body').value=body;liSig();
  $('dc_tos').innerHTML=contacts().map(function(c){return c.email?'<option value="'+esc(c.email)+'">'+esc(c.name)+'</option>':''}).join('')+CUR.candidates.map(function(c){return c.email?'<option value="'+esc(c.email)+'">'+esc(c.full_name)+'</option>':''}).join('');
  var ro=!!(a&&a.status==='gonderildi');['dc_to','dc_ch','dc_sub','dc_body'].forEach(function(i){$(i).disabled=ro});['dc_send','dc_save','dc_gm','dc_at'].forEach(function(i){$(i).classList.toggle('hide',ro)});
  $('dc_del').classList.toggle('hide',!a||ro);$('dc_msg').textContent=ro?'Gönderildi: '+fmt(a.sent_at):'';
@@ -509,6 +512,13 @@ function thrNow(){var cid=CMP.cids.length===1?CMP.cids[0]:null;return $('dc_ch')
 function thrSubj(){var T=thrNow();if(!T.length)return;var root=String(T[0].subject||'').replace(/^(re:\s*)+/i,'');if(root&&!/^re:/i.test($('dc_sub').value))$('dc_sub').value='Re: '+root;$('dc_msg').textContent='Önceki '+T.length+' mailin devamı olarak aynı zincirde gider.'}
 function mailBtns(){var m=MAILOK&&$('dc_ch').value==='mail'&&!$('dc_send').classList.contains('hide')&&!$('dc_mail').dataset.ro;$('dc_mail').classList.toggle('hide',!m);$('dc_send').style.display=m?'none':'';$('dc_gm').style.display=m?'none':'';liBtns()}
 $('dc_ch').addEventListener('change',mailBtns);
+// LinkedIn: aynı kişiye ilk mesajda imza kalır; sonraki mesajlar cümle bitince biter (selamlama/imza satırları silinir)
+var SIGL=/^(kerem( uzlu)?|nora information technologies|saygılarımla|saygılar|sevgiler|teşekkürler|teşekkür ederim|iyi çalışmalar|best|best regards|kind regards|regards|many thanks|thanks|thank you|thanks and best regards|cheers)[,.!]*$/i;
+function stripSig(b){var L=String(b||'').replace(/\s+$/,'').split('\n');while(L.length&&(SIGL.test(L[L.length-1].trim())||!L[L.length-1].trim()))L.pop();return L.join('\n')}
+function liBefore(){if(!CMP||!CUR)return false;var cid=CMP.cids&&CMP.cids.length===1?CMP.cids[0]:null,u=liNorm($('dc_to').value.trim());
+ return CUR.actions.some(function(a){if(!a.sent_at||a.channel!=='linkedin'||(CMP.a&&a.id===CMP.a.id))return false;var li=(a.meta||{}).li||{};if(li.mode==='davet')return false;return CMP.side==='aday'?(cid&&a.candidate_id===cid):(u&&(liNorm(a.recipient||'')===u||liNorm(li.url||'')===u))})}
+function liSig(){if($('dc_ch').value!=='linkedin'||(CMP.a&&CMP.a.status==='gonderildi')||!liBefore())return;var b=$('dc_body').value,n=stripSig(b);if(n!==b)$('dc_body').value=n}
+$('dc_ch').addEventListener('change',function(){liTo();liSig()});
 // ---- LinkedIn: panelde onaylanan mesajı Chrome eklentisi gönderir ----
 var LIS=null;
 function liNorm(u){var m=String(u||'').match(/linkedin\.com\/in\/([^/?#\s]+)/i);if(!m)return '';var v=m[1];try{v=decodeURIComponent(v)}catch(e){}return 'https://www.linkedin.com/in/'+v.toLowerCase()+'/'}
@@ -523,7 +533,7 @@ function liBtns(){if(!CMP)return;var a=CMP.a,li=(a&&a.meta&&a.meta.li)||{},ro=!!
  else if(!ro&&/karakter/.test($('dc_msg').textContent))$('dc_msg').textContent=''}
 $('dc_ch').addEventListener('change',function(){liTo();liBtns()});
 $('dc_body').addEventListener('input',liBtns);
-$('dc_li').onclick=function(){liTo();if(CMP.kind==='belge'){alert('LinkedIn\'den belge gönderilemiyor; belgeyi e-postayla gönder.');return}var u=liNorm($('dc_to').value.trim()),p=u?liFind(u):null;
+$('dc_li').onclick=function(){liTo();liSig();if(CMP.kind==='belge'){alert('LinkedIn\'den belge gönderilemiyor; belgeyi e-postayla gönder.');return}var u=liNorm($('dc_to').value.trim()),p=u?liFind(u):null;
  if(!u){alert('Kime alanına kişinin LinkedIn profil linkini yaz (linkedin.com/in/...).');return}
  if(!p){alert('Bu LinkedIn linki kayıtlı bir muhatap ya da adayla eşleşmedi. Önce muhatabın kartına linki ekle; eklenti göndermeden önce profildeki ismi bununla karşılaştırır.');return}
  if(!$('dc_body').value.trim()&&!confirm('Metin boş. Kişi bağlantın değilse notsuz davet gider. Devam edilsin mi?'))return;
