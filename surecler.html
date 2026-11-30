@@ -37,6 +37,7 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94%}dialog
 .kv{font-size:13px;color:#3b4560}.box{border:1px solid #eef0f4;border-radius:10px;padding:12px;margin-bottom:12px}
 .dtop{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.dbtn{display:flex;gap:6px;flex-wrap:wrap}.dl2{margin-top:4px;font-size:14px}.dtop+.muted{margin-top:2px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.cols>div{min-width:0}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+a.dt{color:inherit;text-decoration:none;border-bottom:1px dotted #98a2b3}a.dt:hover{border-bottom-color:#1c4fd6}
 .sech{margin:18px 0 4px}.donebox{position:relative;overflow:auto}.ico{display:inline-block;margin-left:8px;font-size:15px;color:#667085;text-decoration:none;border:1px solid #e3e6ec;border-radius:6px;padding:0 6px;vertical-align:2px}.ico:hover{color:#1c4fd6;border-color:#c9d8f5}.dl{display:flex;gap:12px;padding:8px 0;border-top:1px solid #f0f2f5;font-size:14px}.dl .d{color:#667085;min-width:40px}.bt2{font-size:13px;margin-top:2px}
 .who{font-size:11px;border-radius:5px;padding:1px 6px;font-weight:600;margin-right:2px;white-space:nowrap}.wa{background:#efe7fd;color:#6b3fc4}.wm{background:#e3ecfd;color:#1c4fd6}
 .nx1{background:#f7f9fc;border:1px solid #c9d8f5!important;border-radius:10px;padding:10px 12px!important;margin-bottom:6px}.nx1 .tg{font-size:12px;font-weight:700;color:#1c4fd6;margin-bottom:2px}.nx1.hot{border-color:#f3c4bf!important;background:#fff8f7}.nx1.hot .tg{color:#b3261e}
@@ -213,7 +214,17 @@ function chName(c){return c==='mail'?'mail':c==='linkedin'?'LinkedIn':c==='telef
 function aCids(a){var m=a.meta||{};return (m.candidate_ids&&m.candidate_ids.length)?m.candidate_ids:(a.candidate_id?[a.candidate_id]:[])}
 // gönderilmiş işin başlığı geçmiş zamanla yazılır; "mesaj/mail" kelimesi mesajın kendisine link olur
 var PV=[['teşekkür et','teşekkür edildi'],['cevap ver','cevap verildi'],['geri dön','geri dönüldü'],['at','atıldı'],['gönder','gönderildi'],['yaz','yazıldı'],['ilet','iletildi'],['yolla','yollandı'],['sor','soruldu'],['iste','istendi'],['paylaş','paylaşıldı'],['ara','arandı'],['hatırlat','hatırlatıldı'],['bildir','bildirildi'],['yanıtla','yanıtlandı'],['davet et','davet edildi']];
+// "-meli/-malı" (netleştirilmeli, sorulmalı) → geçmiş zaman (netleştirildi, soruldu)
+function pastMeli(t){return String(t).replace(/(\S+?)(meli|malı)(?=$|[\s,.;:!])/g,function(m,st){var v=((st.match(/[aeıioöuü](?=[^aeıioöuü]*$)/i)||['e'])[0]).toLocaleLowerCase('tr'),suf={a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[v]||'i';return st+(/[çfhkpsşt]$/i.test(st)?'t':'d')+suf})}
+// soru konularının kısa adları: proje/deneyim/CV konuları "CV güncellemesi" olarak toplanır
+function qLabels(a,sent){var m=a.meta||{},ql=qLeft(a),L=[],add=function(x){if(x&&L.indexOf(x)<0)L.push(x)};
+ var src=ql&&!sent?ql.left:(Array.isArray(m.fields)?m.fields.map(function(f){return FLBL[f]||f}):[]).concat(m.topics||[],m.ptopics||[]);
+ src.forEach(function(x){add(/tarih tutarl/i.test(x)?'CV revizesi':/proje|deneyim|sertifika|\bcv\b/i.test(x)?(sent?x:'CV güncellemesi'):x)});return L}
+function andList(L){return L.length>1?L.slice(0,-1).join(', ')+' ve '+L[L.length-1]:L[0]||''}
 function sentTitle(a){var t=cap(a.title||''),lk=a.sent_at&&(a.body||a.subject),past=false;
+ if(/(meli|malı)(?=$|[\s,.;:!])/.test(t)){var LB=(a.kind==='soru'||a.kind==='cv')?qLabels(a,true):[];
+  if(a.sent_at&&LB.length){t=cap(andList(LB).toLocaleLowerCase('tr').replace(/\bcv\b/g,'CV').replace(/agentforce/g,'Agentforce').replace(/\bai\b/g,'AI'))+' için '+(a.channel==='linkedin'?'LinkedIn mesajı atıldı':a.channel==='mail'?'mail gönderildi':'mesaj gönderildi');past=true}
+  else{t=pastMeli(t);past=true}}
  if(a.sent_at)for(var i=0;i<PV.length;i++){var v=PV[i][0];if(t===v||t.slice(-v.length-1)===' '+v){t=t.slice(0,t.length-v.length)+PV[i][1];past=true;break}}
  if(!lk)return esc(t);
  var L='<a href="#" class="lk" data-amail="'+a.id+'">',re=/(^|\s)((?:InMail|mesaj|mail|e-posta)[a-zçğıöşü]*)/gi,mm,last=null;while((mm=re.exec(t)))last={i:mm.index+mm[1].length,w:mm[2]};
@@ -254,7 +265,8 @@ function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side=
  A.filter(function(a){return a.status==='acik'}).forEach(function(a){var li=(a.meta||{}).li||{};it.push({side:a.side,cid:a.candidate_id,hot:li.q==='hata',html:(li.q==='sirada'?'<span class="bd bd-wait">LinkedIn sırada</span> ':li.q==='hata'?'<span class="bd bd-due">LinkedIn hatası</span> ':'Taslak: ')+esc(cap(a.title))+(li.q==='hata'&&li.err?'<div class="muted">'+esc(li.err)+'</div>':''),btn:'<button data-op="'+a.id+'">Aç</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')})});
  ai.filter(function(a){return a.kind!=='not'&&!answered(a)}).sort(function(a,b){var x=(a.meta||{}).n,y=(b.meta||{}).n;return x&&y?x-y:sr(a)-sr(b)}).forEach(function(a){var m=a.meta||{},o=m.fu?act(m.fu):null,why=m.why&&m.why.trim()!==String(a.title).trim()?m.why:'',tt=String(a.title||''),ql=qLeft(a);if(ql&&ql.left.length<ql.all)tt='Netleştirilmeli: '+ql.left.join(', ');if(m.when&&tt.toLocaleLowerCase('tr').indexOf(String(m.when).toLocaleLowerCase('tr'))===0)tt=tt.slice(m.when.length).replace(/^[\s,:;-]+/,'');
   it.push({k:m.n?'ai'+m.n:null,after:m.after?'ai'+m.after:null,when:m.when||'',hot:!!(o&&due(o)),side:a.side,cid:a.candidate_id,
-   html:esc(cap(tt))+(o?' <span class="muted">('+dm(lastTouch(o))+' gönderildi, cevap yok)</span>':'')+' <span class="src ai">YZ</span>'+(why?'<div class="muted">'+esc(cap(why))+'</div>':''),
+   html:(function(){var sl=(a.kind==='soru'||a.kind==='cv')&&a.side==='aday'?andList(qLabels(a)):'',det=[sl?cap(tt):'',why?cap(why):''].filter(Boolean);
+     return (det.length?'<a href="#" class="dt" data-dt="1" title="'+esc(det.join(' — '))+'">'+esc(cap(sl||tt))+'</a>':esc(cap(tt)))+(o?' <span class="muted">('+dm(lastTouch(o))+' gönderildi, cevap yok)</span>':'')+' <span class="src ai">YZ</span>'+(det.length?'<div class="muted dd hide">'+det.map(esc).join('<br>')+'</div>':'')})(),
    btn:'<button data-ao="'+a.id+'">Onayla</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')+(o?'<button class="sec" data-an="'+o.id+'">Cevap geldi</button>':'')+'<button class="sec" data-ax="'+a.id+'">Geç</button>'})});
  (d.suggestions||[]).slice().sort(function(a,b){return sr(a)-sr(b)}).forEach(function(s){var mg=s.kind!=='belge'||s.doc==='ozet_pdf';it.push({side:s.side,cid:s.kind!=='belge'?s.candidate_id:null,chk:mg?s.key:null,html:esc(cap(s.title))+' <span class="src">Kural</span>'+(s.reason?'<div class="muted">'+esc(cap(s.reason))+'</div>':''),btn:'<button data-hz="'+esc(s.key)+'">Hazırla</button>'+(s.kind!=='belge'?'<button class="sec" data-kn="'+esc(s.key)+'">Güncelle</button>':'')+'<button class="sec" data-gc="'+esc(s.key)+'">Geç</button>'})});
  return it}
@@ -519,6 +531,7 @@ function thrNow(){var cid=CMP.cids.length===1?CMP.cids[0]:null;return $('dc_ch')
 function thrSubj(){var T=thrNow();if(!T.length)return;var root=String(T[0].subject||'').replace(/^(re:\s*)+/i,'');if(root&&!/^re:/i.test($('dc_sub').value))$('dc_sub').value='Re: '+root;$('dc_msg').textContent='Önceki '+T.length+' mailin devamı olarak aynı zincirde gider.'}
 function mailBtns(){var m=MAILOK&&$('dc_ch').value==='mail'&&!$('dc_send').classList.contains('hide')&&!$('dc_mail').dataset.ro;$('dc_mail').classList.toggle('hide',!m);$('dc_send').style.display=m?'none':'';$('dc_gm').style.display=m?'none':'';liBtns()}
 $('dc_ch').addEventListener('change',mailBtns);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a[data-dt]');if(!t)return;e.preventDefault();var d=t.parentNode.querySelector('.dd');if(d)d.classList.toggle('hide')});
 // LinkedIn: aynı kişiye ilk mesajda imza kalır; sonraki mesajlar cümle bitince biter (selamlama/imza satırları silinir)
 var SIGL=/^(kerem( uzlu)?|nora information technologies|saygılarımla|saygılar|sevgiler|teşekkürler|teşekkür ederim|iyi çalışmalar|best|best regards|kind regards|regards|many thanks|thanks|thank you|thanks and best regards|cheers)[,.!]*$/i;
 function stripSig(b){var L=String(b||'').replace(/\s+$/,'').split('\n');while(L.length&&(SIGL.test(L[L.length-1].trim())||!L[L.length-1].trim()))L.pop();return L.join('\n')}
