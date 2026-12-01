@@ -214,7 +214,8 @@ function critChips(c){if(!c)return '';var L=[['tech','Teknik'],['loc','Konum'],[
 function pinfo(){var r=CUR.procs.filter(function(p){return p.info})[0];return r?r.info:''}
 // ilan bilgisindeki "Kaynak: …" ilan linkinin yanında kısa gösterilir (LinkedIn, Mail …)
 var SRCRE=/\s*(?:·\s*)?Kaynak:\s*([^·]*)/i;
-function psrc(){var m=pinfo().match(SRCRE);if(!m)return '';var t=m[1].trim();return /linkedin/i.test(t)?'LinkedIn':/whatsapp/i.test(t)?'WhatsApp':/mail|e-?posta/i.test(t)?'Mail':/freelancermap/i.test(t)?'Freelancermap':t.replace(/^\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\s*/,'').slice(0,40)}
+var SRCL={linkedin:'LinkedIn-Apify',linkedin_manual:'LinkedIn-Manuel',freelancermap:'Freelancermap-Apify',manual:'Manuel',adzuna:'Adzuna',jooble:'Jooble',jsearch:'JSearch',arbeitnow:'Arbeitnow',kariyer:'Kariyer.net',remotive:'Remotive',careerjet:'Careerjet'};
+function psrc(){var js=dist(JB().map(function(j){return SRCL[j.source]||j.source}).filter(function(x){return x&&x!=='Manuel'}));if(js.length)return js.join(', ');var m=pinfo().match(SRCRE);if(!m)return '';var t=m[1].trim();return /linkedin/i.test(t)?'LinkedIn':/whatsapp/i.test(t)?'WhatsApp':/mail|e-?posta/i.test(t)?'Mail':/freelancermap/i.test(t)?'Freelancermap':t.replace(/^\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\s*/,'').slice(0,40)}
 function pinfoNoSrc(){return pinfo().replace(SRCRE,'').replace(/\s*·\s*$/,'').trim()}
 var KINDL={araci:'Aracı firma',son_musteri:'Son müşteri'},B2BL={evet:'Açık',hayir:'Açık değil'};
 function grp(pno){return G.filter(function(g){return g.pno===pno})[0]}
