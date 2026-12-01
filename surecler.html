@@ -277,7 +277,7 @@ function answered(a){var q=qLeft(a);return !!q&&!q.left.length}
 function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side==='musteri'?0:1},fuIds={};
  ai.forEach(function(a){var m=a.meta||{};if(m.fu)fuIds[m.fu]=1});
  var KB=function(kind){return kind==='soru'||kind==='cv'};
- A.filter(due).forEach(function(a){if(fuIds[a.id])return;it.push({side:a.side,cid:a.candidate_id,hot:1,html:'<div class="muted" style="margin-top:2px">'+esc(cap(plainSent(a)))+'</div>',btn:'<button data-fu="'+a.id+'">Hatırlatma '+hatCh(a)+'</button>'})});
+ A.filter(due).forEach(function(a){if(fuIds[a.id])return;it.push({side:a.side,cid:a.candidate_id,hot:1,inl:'<button data-fu="'+a.id+'" style="margin-left:8px;padding:2px 10px;font-size:12.5px">Hatırlatma '+hatCh(a)+'</button>',html:'<div class="muted" style="margin-top:2px">'+esc(cap(plainSent(a)))+'</div>',btn:''})});
  A.filter(function(a){return a.status==='acik'}).forEach(function(a){var li=(a.meta||{}).li||{};it.push({side:a.side,cid:a.candidate_id,hot:li.q==='hata',html:(li.q==='sirada'?'<span class="bd bd-wait">LinkedIn sırada</span> ':li.q==='hata'?'<span class="bd bd-due">LinkedIn hatası</span> ':'Taslak: ')+esc(cap(a.title))+(li.q==='hata'&&li.err?'<div class="muted">'+esc(li.err)+'</div>':''),btn:'<button data-op="'+a.id+'">Aç</button>'+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')})});
  ai.filter(function(a){return a.kind!=='not'&&!answered(a)}).sort(function(a,b){var x=(a.meta||{}).n,y=(b.meta||{}).n;return x&&y?x-y:sr(a)-sr(b)}).forEach(function(a){var m=a.meta||{},o=m.fu?act(m.fu):null,why=m.why&&m.why.trim()!==String(a.title).trim()?m.why:'',tt=String(a.title||''),ql=qLeft(a);if(ql&&ql.left.length<ql.all)tt='Netleştirilmeli: '+ql.left.join(', ');if(m.when&&tt.toLocaleLowerCase('tr').indexOf(String(m.when).toLocaleLowerCase('tr'))===0)tt=tt.slice(m.when.length).replace(/^[\s,:;-]+/,'');
   it.push({k:m.n?'ai'+m.n:null,after:m.after?'ai'+m.after:null,when:m.when||'',hot:!!(o&&due(o)),side:a.side,cid:a.candidate_id,
@@ -296,7 +296,7 @@ function todoHtml(ai){var it=todoItems(ai),h='';
  function row(x,lv){if(x.k){if(seen[x.k])return '';seen[x.k]=1}
   var who=x.side==='aday'?'Aday'+(x.cid?' · '+esc(cname(x.cid)):''):'Müşteri';
   var cond=x.when?'<span class="cond">'+(lv?'↳ ':'')+esc(cap(x.when))+'</span>':(lv?'<span class="cond">↳ Sonra</span>':'');
-  return '<div class="it'+(lv?' sub':'')+(x.hot&&!lv?' hot':'')+'"'+(lv>1?' style="margin-left:'+((lv-1)*18)+'px"':'')+'><div class="tt">'+cond+(x.chk?'<input type="checkbox" data-sk="'+esc(x.chk)+'"'+(SEL[x.chk]?' checked':'')+' style="width:auto;margin-right:6px">':'')+'<span class="who '+(x.side==='aday'?'wa':'wm')+'">'+who+'</span> '+x.html+'</div><div class="bt">'+x.btn+'</div></div>'
+  return '<div class="it'+(lv?' sub':'')+(x.hot&&!lv?' hot':'')+'"'+(lv>1?' style="margin-left:'+((lv-1)*18)+'px"':'')+'><div class="tt">'+cond+(x.chk?'<input type="checkbox" data-sk="'+esc(x.chk)+'"'+(SEL[x.chk]?' checked':'')+' style="width:auto;margin-right:6px">':'')+'<span class="who '+(x.side==='aday'?'wa':'wm')+'">'+who+'</span>'+(x.inl||'')+' '+x.html+'</div>'+(x.btn?'<div class="bt">'+x.btn+'</div>':'')+'</div>'
    +(x.k&&kids[x.k]?kids[x.k].map(function(y){return row(y,lv+1)}).join(''):'')}
  h=top.map(function(x){return row(x,0)}).join('');
  if(it.filter(function(x){return x.chk}).length>1)h+='<div class="bt" style="margin-top:8px"><button class="sec" data-ms="all">Seçilenleri birlikte hazırla</button></div>';
