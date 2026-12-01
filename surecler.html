@@ -50,6 +50,12 @@ button.xb{position:absolute;top:14px;right:14px;background:#fff;color:#475467;bo
 button.bk{background:#fff;color:#1c4fd6;border:1px solid #c9d8f5;padding:3px 10px;font-size:13px;margin-right:8px}
 button.icb{background:#fff;color:#475467;border:1px solid #e3e6ec;border-radius:6px;padding:1px 8px;font-size:14px}button.icb:hover{border-color:#c9d8f5;color:#1c4fd6}
 .chk{display:flex;flex-wrap:wrap;gap:4px 14px}dialog .chk label{display:flex;gap:5px;align-items:center;margin:2px 0;color:#1c2330;font-size:13px}dialog .chk input{width:auto}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#eef2f8;color:#26344f;font-size:12.5px;margin:0 6px 6px 0;line-height:1.5}.chip.sm{font-size:11.5px;padding:1px 8px;margin:0 0 0 8px;background:#f2f4f7}.chip.ok{background:#e3f4e8;color:#1d6b37}.chip.no{background:#fde8e8;color:#a32020}.chip.unk{background:#fff4e0;color:#8a5a00}
+.pc-h{margin-bottom:12px}.pc-chips{margin-top:8px}.pc-note{font-size:13px;color:#475467;margin-top:2px}
+.pc-r{border:1px solid #e6e9ef;border-radius:10px;margin-top:8px;background:#fff}.pc-r>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}.pc-r>summary::-webkit-details-marker{display:none}
+.pc-r>summary:before{content:'▸';color:#98a2b3;margin-right:8px;transition:transform .15s}.pc-r[open]>summary:before{transform:rotate(90deg)}.pc-r[open]>summary{border-bottom:1px solid #eef0f4}
+.pc-t{font-weight:600;color:#1c2330}.pc-n{margin-left:auto;font-size:12.5px;color:#667085}.pc-b{padding:10px 12px 12px}.pc-cs{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px}
+.pc-c{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:3px 0;border-bottom:1px dashed #f0f2f5}.pc-c .muted{font-size:12px}.pc-c.off a.lk{text-decoration:line-through;opacity:.6}
 </style></head><body><div class="w">
 
 <div id="nologin" class="card hide" style="max-width:460px;margin:60px auto"><h1>Nora Yönetim</h1><p class="muted">Oturum bulunamadı. Önce yönetim sayfasından giriş yap.</p><a href="admin.html">Giriş sayfasına git →</a></div>
@@ -323,7 +329,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0],miss=aiSum&&aiSum.meta&&Array.isArray(aiSum.meta.missing)?aiSum.meta.missing:[];
  var h='<div class="dtop"><h2 style="margin:0;min-width:0;flex:1"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a> <a href="#" id="b_ed" style="font-size:13px;font-weight:400">Düzenle</a></h2>'
   +'<div class="dbtn"><button id="b_ai">AI Analiz</button><button class="sec" id="b_new">+ Aksiyon</button><button class="sec" id="b_note">+ Not</button></div></div>'
-  +(function(){var t=[jsum(),pinfoNoSrc()].filter(Boolean).join(' · ');return '<div class="dl2"><b>İlan bilgisi:</b> '+(t?esc(t):'<i class="muted">Yok</i>')+'</div>'})()
+  
   +(miss.length?'<div class="dl2"><b>Eksik bilgiler:</b> '+miss.map(function(x){return esc(cap(x))}).join(', ')+'</div>':'')
   +(aiSum?'<div class="aib"><b>Özet</b> <span class="muted" style="font-size:12px">('+ago(aiSum.created_at)+')</span><div style="margin-top:3px">'+esc(codeNames(cap(aiSum.body)))+'</div></div>':'');
  h+='<div class="cols"><div><h3 class="sech">Yapılan işler</h3>'+doneHtml()+'</div><div><h3 class="sech">Yapılacak işler</h3>'+todoHtml(ai)+'</div></div>';
@@ -405,15 +411,21 @@ function candHtml(p){var d=CUR;var c=cand(p.candidate_id),pf=c.prefs||{},wr=pf.w
    +(pf.brief?'<div class="kv" style="margin-top:6px;white-space:pre-wrap">'+esc(pf.brief)+'</div>':'')
    +(oth.length?'<div class="kv" style="margin-top:6px"><b>Diğer süreçleri:</b> '+oth.map(function(r){return '<a href="#" data-go="'+esc(r.process_no)+'">'+esc(r.process_no)+'</a> '+esc(r.client||'')+' · '+esc(r.role||'')+' ('+(STL[r.status]||r.status)+')'}).join('; ')+'</div>':'')
    +(p.note?'<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Eşleşme notu</summary><div class="kv" style="white-space:pre-wrap">'+esc(p.note)+'</div></details>':'')+'</div>'}
-function procHtml(){var d=CUR,p0=d.procs[0],h='';
- h+='<div class="kv">'+esc(d.pno)+' · '+esc(p0.client||'')+' · Başlangıç '+dm(p0.created_at)+'</div>';
- if(pinfo())h+='<div class="kv" style="margin-top:6px"><b>Diğer bilgiler:</b> '+esc(pinfo())+'</div>';
- h+=JB().length?JB().map(function(j){return '<div class="box" style="margin-top:10px"><div class="row"><b>'+esc(j.title)+'</b><div class="sp"></div>'+(j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a>':'')+'</div>'
-   +'<div class="kv">'+esc([j.company,jparts(j).map(function(x,i){return x&&i===3?'Dil: '+x:x}).filter(Boolean).join(' · ')].filter(Boolean).join(' · '))+'</div>'+'<div class="kv">Kaynak: '+esc(SRCL[j.source]||j.source||'—')+(j.apply_url?'':' · İlan linki yok')+'</div>'
-   +(j.description?'<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">İlan metni</summary><div class="kv" style="white-space:pre-wrap;max-height:320px;overflow:auto">'+esc(String(j.description).slice(0,4000))+'</div></details>':'')+'</div>'}).join('')
-  :'<p class="muted" style="margin-top:8px">Sistemdeki bir ilana bağlı değil'+(psrc()?' · Kaynak: '+esc(psrc()):'')+'.</p>';
- var cl1=function(r){var off=['lost','cancelled'].indexOf(r.status)>-1;return '<span style="white-space:nowrap"><a href="#" class="lk" data-vcd="'+esc(r.candidate_id)+'"'+(off?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(cname(r.candidate_id))+'</a> <span class="muted">('+(STL[r.status]||r.status)+')</span> <a href="#" data-cv="'+esc(r.candidate_id)+'" title="CV\'yi aç" style="text-decoration:none">📄</a></span>'};
- h+='<div class="kv" style="margin-top:12px"><b>Roller ve adaylar</b></div>'+RL().map(function(r){var rows=d.procs.filter(function(p){return roleOfRow(p)===r});return '<div class="kv" style="margin-top:4px">'+esc(r)+' ('+rows.length+'): '+rows.map(cl1).join(', ')+'</div>'}).join('');
+// ilan kartı: ortak koşullar üstte etiket, roller kapalı satırlar (tıklayınca detay)
+function jchips(j){var P=jparts(j),f=jf(j),c=[];if(P[0])c.push(['loc','📍 '+P[0]]);if(P[1])c.push(['mode',P[1]]);if(P[2])c.push(['emp',P[2]]);if(P[3])c.push(['lang','Dil: '+P[3]]);if(P[4])c.push(['date','🗓 '+P[4]]);if(P[5])c.push(['rate','💶 '+P[5]]);if(f.end_client)c.push(['ec','Son müşteri: '+f.end_client]);c.push(['src','Kaynak: '+(SRCL[j.source]||j.source||'—')]);return c}
+function chip(t,k){return '<span class="chip'+(k?' '+k:'')+'">'+esc(t)+'</span>'}
+function procHtml(){var d=CUR,p0=d.procs[0],J=JB(),h='',b2=(d.client||{}).b2b;
+ var CH=J.map(jchips),keys=[],com={};CH.forEach(function(L){L.forEach(function(x){if(keys.indexOf(x[0])<0)keys.push(x[0])})});
+ keys.forEach(function(k){var v=CH.map(function(L){var x=L.filter(function(y){return y[0]===k})[0];return x?x[1]:''});if(v.every(function(x){return x&&x===v[0]}))com[k]=v[0]});
+ h+='<div class="pc-h"><div class="muted" style="font-size:12.5px">'+esc(d.pno)+' · '+dm(p0.created_at)+' tarihinde başladı</div>'
+  +'<div class="pc-chips">'+keys.filter(function(k){return com[k]}).map(function(k){return chip(com[k])}).join('')+chip('B2B: '+(b2==='evet'?'Kabul ediyor':b2==='hayir'?'Kabul etmiyor':'Bilinmiyor'),b2==='evet'?'ok':b2==='hayir'?'no':'unk')+(!J.length&&psrc()?chip('Kaynak: '+psrc()):'')+'</div>'
+  +(pinfo()?'<div class="pc-note">'+esc(pinfoNoSrc()||pinfo())+'</div>':'')+'</div>';
+ var cl1=function(r){var off=['lost','cancelled'].indexOf(r.status)>-1;return '<div class="pc-c'+(off?' off':'')+'"><a href="#" class="lk" data-vcd="'+esc(r.candidate_id)+'">'+esc(cname(r.candidate_id))+'</a>'+(r.status==='active'?'':'<span class="muted">'+(STL[r.status]||r.status)+'</span>')+'<a href="#" data-cv="'+esc(r.candidate_id)+'" title="CV\'yi aç" style="text-decoration:none;margin-left:auto">📄</a></div>'};
+ h+=RL().map(function(r,i){var j=J.filter(function(x){return x.title===r})[0],rows=d.procs.filter(function(p){return roleOfRow(p)===r}),act=rows.filter(function(p){return OPEN.indexOf(p.status)>-1}).length,own=j?CH[J.indexOf(j)].filter(function(x){return !com[x[0]]}):[];
+   return '<details class="pc-r"><summary><span class="pc-t">'+esc(r)+'</span>'+own.map(function(x){return chip(x[1],'sm')}).join('')+'<span class="pc-n">'+act+' aday'+(rows.length>act?' · '+(rows.length-act)+' elendi':'')+'</span></summary>'
+    +'<div class="pc-b">'+(j&&j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a>':'<span class="muted">İlan linki yok</span>')
+    +'<div class="pc-cs">'+rows.slice().sort(function(a,b){return (OPEN.indexOf(b.status)>-1)-(OPEN.indexOf(a.status)>-1)}).map(cl1).join('')+'</div>'
+    +(j&&j.description?'<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">İlan metni</summary><div class="kv" style="white-space:pre-wrap;max-height:320px;overflow:auto;margin-top:6px">'+esc(String(j.description).slice(0,4000))+'</div></details>':'')+'</div></details>'}).join('');
  return h}
 // popup içinde gezinme: önceki ekran yığına girer, Geri ile dönülür
 var DVS=[];
