@@ -262,7 +262,8 @@ function doneLine(a){var m=a.meta||{},s='';
   s=esc(rn)+': '+esc(cap(LB.length?andList(LB):'sorular'))+' için tek <a href="#" class="lk" data-amail="'+a.id+'">'+(a.channel==='linkedin'?'mesaj':'mail')+'</a> gönderildi <span class="muted">('+esc(andList(N))+')</span>'}
  else s=(a.candidate_id?esc(cname(a.candidate_id))+': ':'')+sentTitle(a);
  var st='';if(a.status==='gonderildi'){var dd=due(a),lt=lastTouch(a),nw=newer(a).length;st=(lt>a.sent_at?' <span class="muted">(Takip '+dm(lt)+')</span>':'')+' <span class="bd '+(dd?'bd-due':'bd-wait')+'">'+(dd?'Takip zamanı':isInv(a)?'Kabul bekleniyor':'Cevap bekleniyor')+'</span>'+(isInv(a)?'':'<div class="bt2"><a href="#" data-an="'+a.id+'">Cevap geldi</a>'+(nw?'':' · <a href="#" data-fu="'+a.id+'">Hatırlatma '+hatCh(a)+'</a>')+'</div>')}
- var ans=a.answer&&a.kind!=='not'?'<div class="muted">↳ '+esc(cap(a.answer))+(m.bilgi?' (Senin bilgin)':'')+'</div>':'';
+ var dupA=a.answer&&(nrm(a.title).indexOf(nrm(a.answer))>-1||(/kabul edildi/i.test(a.answer)&&/kabul etti/i.test(a.title)));
+ var ans=a.answer&&a.kind!=='not'&&!dupA?'<div class="muted">↳ '+esc(cap(a.answer))+(m.bilgi?' (Senin bilgin)':'')+'</div>':'';
  return '<div class="dl"><span class="d">'+dm(whenOf(a))+'</span><div>'+s+st+ans+'</div></div>'}
 // adayın genel bilgisi (müsaitlik, deneyim…) güncellenince yapılan işlere yazılmaz; süreçle ilgili gelişmeler yazılır
 function isProfileOnly(a){var m=a.meta||{};return m.bilgi&&!a.sent_at&&a.side==='aday'&&!m.proc}
@@ -312,7 +313,6 @@ function renderDetail(){var d=CUR,p0=d.procs[0],job=d.job;
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0],miss=aiSum&&aiSum.meta&&Array.isArray(aiSum.meta.missing)?aiSum.meta.missing:[];
  var h='<div class="dtop"><h2 style="margin:0;min-width:0;flex:1"><a href="#" class="lk" data-vcl="1">'+esc(p0.client||'Müşteri')+'</a> · <a href="#" class="lk" data-vpr="1" title="Süreç bilgileri">'+esc(RL().join(', ')||'Rol yok')+'</a><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a> <a href="#" id="b_ed" style="font-size:13px;font-weight:400">Düzenle</a></h2>'
   +'<div class="dbtn"><button id="b_ai">AI Analiz</button><button class="sec" id="b_new">+ Aksiyon</button><button class="sec" id="b_note">+ Not</button></div></div>'
-  +'<div class="muted">'+esc(d.pno)+(job&&job.location?' · '+esc(job.location):'')+(JB().some(function(x){return x.apply_url})?JB().filter(function(x){return x.apply_url}).map(function(x){return ' · <a href="'+esc(x.apply_url)+'" target="_blank" rel="noopener">'+(JB().length>1?esc(x.title):'İlan')+' ↗</a>'}).join(''):' · İlan linki yok')+(psrc()?' · Kaynak: '+esc(psrc()):'')+'</div>'
   +(function(){var t=[jsum(),pinfoNoSrc()].filter(Boolean).join(' · ');return '<div class="dl2"><b>İlan bilgisi:</b> '+(t?esc(t):'<i class="muted">Yok</i>')+'</div>'})()
   +(miss.length?'<div class="dl2"><b>Eksik bilgiler:</b> '+miss.map(function(x){return esc(cap(x))}).join(', ')+'</div>':'')
   +(aiSum?'<div class="aib"><b>Özet</b> <span class="muted" style="font-size:12px">('+ago(aiSum.created_at)+')</span><div style="margin-top:3px">'+esc(codeNames(cap(aiSum.body)))+'</div></div>':'');
@@ -397,11 +397,11 @@ function candHtml(p){var d=CUR;var c=cand(p.candidate_id),pf=c.prefs||{},wr=pf.w
    +(p.note?'<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">Eşleşme notu</summary><div class="kv" style="white-space:pre-wrap">'+esc(p.note)+'</div></details>':'')+'</div>'}
 function procHtml(){var d=CUR,p0=d.procs[0],h='';
  h+='<div class="kv">'+esc(d.pno)+' · '+esc(p0.client||'')+' · Başlangıç '+dm(p0.created_at)+'</div>';
- if(pinfo())h+='<div class="kv" style="margin-top:6px"><b>İlan bilgisi:</b> '+esc(pinfo())+'</div>';
+ if(pinfo())h+='<div class="kv" style="margin-top:6px"><b>Diğer bilgiler:</b> '+esc(pinfo())+'</div>';
  h+=JB().length?JB().map(function(j){return '<div class="box" style="margin-top:10px"><div class="row"><b>'+esc(j.title)+'</b><div class="sp"></div>'+(j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a>':'')+'</div>'
-   +'<div class="kv">'+[j.company,j.location,j.country,j.employment_type?cap(j.employment_type):'',j.remote?'Uzaktan':''].filter(Boolean).map(esc).join(' · ')+'</div>'
+   +'<div class="kv">'+esc([j.company,jparts(j).map(function(x,i){return x&&i===3?'Dil: '+x:x}).filter(Boolean).join(' · ')].filter(Boolean).join(' · '))+'</div>'+'<div class="kv">Kaynak: '+esc(SRCL[j.source]||j.source||'—')+(j.apply_url?'':' · İlan linki yok')+'</div>'
    +(j.description?'<details style="margin-top:6px"><summary class="muted" style="cursor:pointer">İlan metni</summary><div class="kv" style="white-space:pre-wrap;max-height:320px;overflow:auto">'+esc(String(j.description).slice(0,4000))+'</div></details>':'')+'</div>'}).join('')
-  :'<p class="muted" style="margin-top:8px">Sistemdeki bir ilana bağlı değil.</p>';
+  :'<p class="muted" style="margin-top:8px">Sistemdeki bir ilana bağlı değil'+(psrc()?' · Kaynak: '+esc(psrc()):'')+'.</p>';
  var cl1=function(r){var off=['lost','cancelled'].indexOf(r.status)>-1;return '<span style="white-space:nowrap"><a href="#" class="lk" data-vcd="'+esc(r.candidate_id)+'"'+(off?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(cname(r.candidate_id))+'</a> <span class="muted">('+(STL[r.status]||r.status)+')</span> <a href="#" data-cv="'+esc(r.candidate_id)+'" title="CV\'yi aç" style="text-decoration:none">📄</a></span>'};
  h+='<div class="kv" style="margin-top:12px"><b>Roller ve adaylar</b></div>'+RL().map(function(r){var rows=d.procs.filter(function(p){return roleOfRow(p)===r});return '<div class="kv" style="margin-top:4px">'+esc(r)+' ('+rows.length+'): '+rows.map(cl1).join(', ')+'</div>'}).join('');
  return h}
