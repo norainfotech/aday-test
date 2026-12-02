@@ -167,7 +167,7 @@ textarea{min-height:76px;resize:vertical}
 
  <section class="sec">
   <div class="sh"><span class="num">4</span><h2>CV</h2></div>
-  <p class="hint"><span class="tr">Güncel CV'nizi ekleyin; bilgilerinizi CV'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV; we read your details from it for you to check.</span></p>
+  <p class="hint"><span class="tr">Güncel CV'nizi ekleyin (zorunlu); bilgilerinizi CV'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span></p>
   <label class="dz" id="dz"><input type="file" accept=".pdf,.doc,.docx" class="hide" id="cvf">
    <b class="tr">CV yükle</b><b class="en">Upload CV</b><div class="muted"><span class="tr">PDF ya da Word · sürükleyip bırakabilirsiniz</span><span class="en">PDF or Word · drag and drop</span></div></label>
   <div id="cvok" class="hide">
@@ -184,7 +184,7 @@ textarea{min-height:76px;resize:vertical}
 
  <section class="sec">
   <label class="consent"><input type="checkbox"><span class="tr">Bilgilerimin uygun iş fırsatları için Nora Information Technologies tarafından saklanmasını ve kullanılmasını kabul ediyorum. <a href="privacy.html" target="_blank">Gizlilik</a></span><span class="en">I agree that Nora Information Technologies may store and use my details for suitable job opportunities. <a href="privacy.html" target="_blank">Privacy</a></span></label>
-  <button type="submit" class="btn"><span class="tr">Gönder</span><span class="en">Submit</span></button>
+  <div id="err" class="note hide" style="background:#FDECEA;color:#B3261E"><span class="tr">Göndermek için CV'nizi ekleyin.</span><span class="en">Please add your CV to submit.</span></div><button type="submit" class="btn"><span class="tr">Gönder</span><span class="en">Submit</span></button>
  </section>
  </form>
  <div class="foot">Nora Information Technologies · İstanbul</div>
@@ -195,16 +195,16 @@ function lang(l){document.documentElement.lang=l;$('ltr').setAttribute('aria-pre
 $('ltr').onclick=function(){lang('tr')};$('len').onclick=function(){lang('en')};
 var REQ=['At least 3 years as SAP MM Consultant','Procurement, purchase orders, RFQ, inventory management, invoice verification','SAP ECC and/or S/4HANA','MM integration with FI, CO, SD, PP, WM/EWM','Good Italian and English'];
 $('reqs').innerHTML=REQ.map(function(r,i){return '<div class="req"><div class="t">'+r+'</div><div class="seg">'
- +'<label><input type="radio" name="r'+i+'" value="proj"><span><span class="tr">Projede kullandım</span><span class="en">Used in projects</span></span></label>'
- +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Sadece bilgim var</span><span class="en">Only know it</span></span></label>'
- +'<label><input type="radio" name="r'+i+'" value="no"><span class="n"><span class="tr">Yok</span><span class="en">No</span></span></label></div></div>'}).join('');
+ +'<label><input type="radio" name="r'+i+'" value="proj"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
+ +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Knowhow seviyesinde</span><span class="en">Know-how level</span></span></label>'
+ +'<label><input type="radio" name="r'+i+'" value="no"><span class="n"><span class="tr">Hiç yok</span><span class="en">None</span></span></label></div></div>'}).join('');
 document.addEventListener('change',function(e){var t=e.target;
  if(t.name==='fit'){$('part').classList.toggle('hide',t.value!=='part');$('nofit').classList.toggle('hide',t.value!=='no')}
  if(t.name==='emp'){$('q_day').classList.toggle('hide',t.value==='permanent');$('q_mon').classList.toggle('hide',t.value==='contract')}
  if(t.id==='cvf'&&t.files.length){$('dz').classList.add('hide');$('cvok').classList.remove('hide')}});
 $('cvch').onclick=function(){$('cvok').classList.add('hide');$('dz').classList.remove('hide')};
 if(window.innerWidth>=760)$('jd').open=true;
-$('f').onsubmit=function(e){e.preventDefault()};
+$('f').onsubmit=function(e){e.preventDefault();var ok=!$('cvok').classList.contains('hide');$('err').classList.toggle('hide',ok);if(!ok)$('dz').scrollIntoView({behavior:'smooth',block:'center'})};
 if(/[?&]demo=1/.test(location.search)){document.querySelector('input[name=fit][value=part]').click();document.querySelector('input[name=r0][value=proj]').click();document.querySelector('input[name=r1][value=know]').click();document.querySelector('input[name=r4][value=no]').click();$('dz').classList.add('hide');$('cvok').classList.remove('hide')}
 </script>
 </body>
