@@ -96,6 +96,7 @@ a.fs{text-decoration:none;color:inherit;cursor:default}a.fs[data-stg]{cursor:poi
 .rl2 .fun{margin-top:8px}.rl2 .fs{padding:3px 4px}.rl2 .fs b{font-size:15px}.rl2 .fs span{font-size:10.5px}.rl2 .stl{margin-top:8px}
 .dueT{color:#b42318;font-weight:600}.cnd>summary{grid-template-columns:minmax(150px,220px) 110px 1fr auto}
 .jd{font-size:14px;line-height:1.6;color:#1c2330}.jd h4{margin:14px 0 4px;font-size:14px;color:#1c2f5a}.jd p{margin:6px 0}.jd ul{margin:2px 0 6px;padding-left:20px}.jd li{margin:2px 0}.jd .kv3{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;background:#f5f7fb;border-radius:8px;padding:10px 12px;margin-bottom:6px}.jd .kv3 .k{color:#667085}
+.qc{margin-top:4px}.qch{font-weight:400;color:#344054;display:inline-flex;align-items:center;gap:4px;background:#eef2fa;border-radius:20px;padding:1px 4px 1px 10px;margin:2px 6px 2px 0;font-size:12.5px}.qch a{color:#98a2b3;text-decoration:none;font-size:15px;line-height:1;padding:0 5px;border-radius:10px}.qch a:hover{background:#fde7e5;color:#b3261e}
 </style></head><body><div class="w">
 
 <div id="nologin" class="card hide" style="max-width:460px;margin:60px auto"><h1>Nora Yönetim</h1><p class="muted">Oturum bulunamadı. Önce yönetim sayfasından giriş yap.</p><a href="admin.html">Giriş sayfasına git →</a></div>
@@ -328,12 +329,18 @@ function doneHtml(){var L=CUR.actions.filter(function(a){var mi=(a.meta||{}).mer
 function fitDone(){var b=$('donebox');if(!b)return;var it=b.children;b.style.maxHeight='';if(it.length>4)b.style.maxHeight=(it[4].offsetTop)+'px'}
 // soru önerisinin tüm alanları adayda artık biliniyorsa (ör. müsaitlik girildi) listede gösterilmez
 // Kural (YZ yok): sorunun alanları adayda dolunca soru listeden düşer; kısmen dolduysa yalnız kalan konular yazılır
-var FLBL={avail:'Müsaitlik',years:'Deneyim yılı',reloc:'Taşınma',permit:'Çalışma izni',lang_cand:'Diller',kind_cand:'Sözleşmeli/kadrolu tercihi',clear:'Güvenlik yetkisi'};
+var FLBL={open:'Pozisyon açık mı',b2b:'B2B kabulü',mode_job:'Çalışma şekli',lang_job:'Dil şartı',kind_job:'Sözleşmeli/kadrolu',skills_job:'İlan metni',rate:'Ücret',deadline:'Son başvuru tarihi',start:'Başlangıç tarihi',duration:'Süre',location:'Konum',avail:'Müsaitlik',years:'Deneyim yılı',reloc:'Taşınma',permit:'Çalışma izni',lang_cand:'Diller',kind_cand:'Sözleşmeli/kadrolu tercihi',clear:'Güvenlik yetkisi'};
 function qLeft(a){var m=a.meta||{},F=Array.isArray(m.fields)?m.fields:[],T=Array.isArray(m.topics)?m.topics:[];if(a.kind!=='soru'||!a.candidate_id||!F.length&&!T.length)return null;
  var c=cand(a.candidate_id)||{},pf=c.prefs||{},fx=pf.facts||{},rl=pf.reloc||{},wr=pf.work_rights||{};
  var K={avail:!!pf.availability,years:c.years_experience!=null,reloc:typeof rl.open==='boolean',permit:typeof wr.has==='boolean',lang_cand:!!(pf.langs&&pf.langs.length),kind_cand:!!pf.emp_pref,clear:!!pf.clearance};
  var lf=F.filter(function(q){return K[q]!==true}),lt=T.filter(function(t){return !fx[t]});
  return {all:F.length+T.length,left:lf.map(function(q){return FLBL[q]||q}).concat(lt)}}
+// AI sorusundaki her madde ayrı etiket; Kerem gereksiz bulduğunu × ile kapatır
+function qItems(a){var m=a.meta||{},lb=qLabels(a),L=[];(m.fields||[]).forEach(function(f){L.push({t:'fields',v:f,l:FLBL[f]||f})});(m.topics||[]).forEach(function(x){L.push({t:'topics',v:x,l:x})});(m.ptopics||[]).forEach(function(x){L.push({t:'ptopics',v:x,l:x})});return L.filter(function(q){return lb.indexOf(q.l)>-1})}
+function qChips(a){if(a.kind!=='soru'&&a.kind!=='cv')return '';var L=qItems(a);if(L.length<1)return '';return '<div class="qc">'+L.map(function(q){return '<span class="qch">'+esc(cap(q.l))+'<a href="#" title="Gereksiz: bu soru sorulmasın" data-qx="'+esc(a.id+'|'+q.t+'|'+q.v)+'">×</a></span>'}).join('')+'</div>'}
+function qSkip(id,t,v){var a=act(id);if(!a)return;var m=JSON.parse(JSON.stringify(a.meta||{})),l=t==='fields'?(FLBL[v]||v):v;m[t]=(m[t]||[]).filter(function(x){return x!==v});var rest=qItems({kind:a.kind,meta:m,id:a.id,candidate_id:a.candidate_id}).map(function(q){return q.l});
+ var up=rest.length?call({action:'update',id:id,patch:{meta:m,title:cap(andList(rest))+' netleştirilmeli',body:''}}):call({action:'update',id:id,patch:{status:'iptal'}});
+ return up.then(function(){return call({action:'add',process_no:CUR.pno,side:'ic',kind:'not',candidate_id:a.candidate_id||null,title:'Gereksiz soru: '+cap(l),body:'Kerem gereksiz buldu; bu süreçte sorulmayacak.',status:'tamam',source:'kerem'})}).then(function(){return call({action:'rebase',process_no:CUR.pno})}).then(refresh,refresh)}
 function answered(a){var q=qLeft(a);return !!q&&!q.left.length}
 function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side==='musteri'?0:1},fuIds={};
  ai.forEach(function(a){var m=a.meta||{};if(m.fu)fuIds[m.fu]=1});
@@ -345,7 +352,7 @@ function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side=
  ai.filter(function(a){return a.kind!=='not'&&!answered(a)}).sort(function(a,b){var x=(a.meta||{}).n,y=(b.meta||{}).n;return x&&y?x-y:sr(a)-sr(b)}).forEach(function(a){var m=a.meta||{},o=m.fu?act(m.fu):null,why=m.why&&m.why.trim()!==String(a.title).trim()?m.why:'',tt=String(a.title||''),ql=qLeft(a);if(ql&&ql.left.length<ql.all)tt='Netleştirilmeli: '+ql.left.join(', ');if(m.when&&tt.toLocaleLowerCase('tr').indexOf(String(m.when).toLocaleLowerCase('tr'))===0)tt=tt.slice(m.when.length).replace(/^[\s,:;-]+/,'');
   it.push({k:m.n?'ai'+m.n:null,after:m.after?'ai'+m.after:null,when:m.when||'',hot:!!(o&&due(o)),side:a.side,cid:a.candidate_id,
    html:(function(){var sl=(a.kind==='soru'||a.kind==='cv')&&a.side==='aday'?andList(qLabels(a)):'',det=[sl?cap(tt):'',why?cap(why):''].filter(Boolean);
-     return (det.length?'<a href="#" class="dt" data-dt="1" title="'+esc(det.join(' — '))+'">'+esc(cap(sl||tt))+'</a>':esc(cap(tt)))+(o?' <span class="muted">('+agoD(lastTouch(o))+' gönderildi)</span>':'')+' <span class="src ai">YZ</span>'+(det.length?'<div class="muted dd hide">'+det.map(esc).join('<br>')+'</div>':'')})(),
+     return (det.length?'<a href="#" class="dt" data-dt="1" title="'+esc(det.join(' — '))+'">'+esc(cap(sl||tt))+'</a>':esc(cap(tt)))+(o?' <span class="muted">('+agoD(lastTouch(o))+' gönderildi)</span>':'')+' <span class="src ai">YZ</span>'+(det.length?'<div class="muted dd hide">'+det.map(esc).join('<br>')+'</div>':'')+qChips(a)})(),
    btn:'<button data-ao="'+a.id+'">Onayla</button>'+(a.side==='aday'&&sameTo(a).length>1?'<button class="sec" data-amg="'+a.id+'">Tek mail: '+esc(first(hitap(a.candidate_id)))+' ('+sameTo(a).length+')</button>':'')+(KB(a.kind)?'<button class="sec" data-akn="'+a.id+'">Güncelle</button>':'')+(o?'<button class="sec" data-an="'+o.id+'">Cevap geldi</button>':'')+'<button class="sec" data-ax="'+a.id+'">Geç</button>'})});
  (d.suggestions||[]).slice().sort(function(a,b){return sr(a)-sr(b)}).forEach(function(s){var mg=s.kind!=='belge'||s.doc==='ozet_pdf';it.push({side:s.side,cid:s.kind!=='belge'?s.candidate_id:null,chk:mg?s.key:null,html:esc(cap(s.title))+' <span class="src">Kural</span>'+(s.reason?'<div class="muted">'+esc(cap(s.reason))+'</div>':''),btn:'<button data-hz="'+esc(s.key)+'">Hazırla</button>'+(s.kind!=='belge'?'<button class="sec" data-kn="'+esc(s.key)+'">Güncelle</button>':'')+'<button class="sec" data-gc="'+esc(s.key)+'">Geç</button>'})});
  return it}
@@ -600,6 +607,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
  if(g('data-hz')){fromRules([g('data-hz')]);return}
  if(g('data-ms')){var side=g('data-ms'),keys=(CUR.suggestions||[]).filter(function(s){return (side==='all'||s.side===side)&&SEL[s.key]}).map(function(s){return s.key});if(!keys.length){alert('Önce önerileri işaretle.');return}fromRules(keys);return}
  if(g('data-gc')){var s=sug(g('data-gc'));call({action:'add',process_no:CUR.pno,side:s.side,kind:s.kind,candidate_id:s.candidate_id,title:s.title,status:'iptal',source:'kural',rule_key:s.key}).then(refresh);return}
+ if(g('data-qx')){e.preventDefault();var qx=g('data-qx').split('|');qSkip(qx[0],qx[1],qx.slice(2).join('|'));return}
  if(g('data-ao')){var a=act(g('data-ao'));approve([a]).then(function(ok){if(ok)compose({action:a})});return}
  if(g('data-amg')){var a2=act(g('data-amg'));approve(sameTo(a2).length>1?sameTo(a2):[a2]).then(function(ok){if(ok)mergeCompose(a2)});return}
  if(g('data-ax')){call({action:'update',id:g('data-ax'),patch:{status:'iptal'}}).then(refresh);return}
