@@ -207,7 +207,7 @@ function agoD(t){var d=Math.floor((new Date(new Date().toDateString())-new Date(
 function agoR(g){var D=g.map(function(x){return Math.max(0,Math.floor((new Date(new Date().toDateString())-new Date(new Date(lastTouch(x)).toDateString()))/864e5))}),lo=Math.min.apply(0,D),hi=Math.max.apply(0,D);return lo===hi?agoD(lastTouch(g[0])):(lo||'0')+'–'+hi+' gün önce'}
 function plainSent(a,g){var d=document.createElement('div');d.innerHTML=sentTitle(a);var t=d.textContent.replace(/\s+/g,' ').trim(),w=g?agoR(g):agoD(lastTouch(a)),r=/\s(gönderildi|atıldı|yazıldı|iletildi|soruldu|istendi|paylaşıldı)(?!.*\s(gönderildi|atıldı|yazıldı|iletildi|soruldu|istendi|paylaşıldı))/;return r.test(t)?t.replace(r,' '+w+' $1'):t+' ('+w+')'}
 function isInv(a){return ((a.meta||{}).li||{}).mode==='davet'}
-function due(a){if((a.meta||{}).merged_into||isInv(a))return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});return (Date.now()-new Date(t))>48*3600e3}
+function due(a){if(a.side==='aday'||(a.meta||{}).merged_into||isInv(a))return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});return (Date.now()-new Date(t))>48*3600e3}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 // adaya hitap: yabancıya yalnız adı; Türk adaylarda önceki mesajlardaki "Ad Bey/Hanım" korunur, yoksa addan tahmin edilir, emin olunamazsa adsız "Merhaba,"
 function nrm(x){return String(x||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')}
@@ -350,7 +350,7 @@ function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side=
  return it}
 // Şimdi yapılabilecekler üstte; bir adıma bağlı olanlar onun altında içeride ve koşuluyla durur
 function todoHtml(ai){var it=todoItems(ai),h='';
- if(!it.length){var w=CUR.actions.filter(function(a){return a.status==='gonderildi'&&a.sent_at}).sort(function(a,b){return String(lastTouch(a)).localeCompare(String(lastTouch(b)))})[0];
+ if(!it.length){var w=CUR.actions.filter(function(a){return a.side==='musteri'&&a.status==='gonderildi'&&a.sent_at}).sort(function(a,b){return String(lastTouch(a)).localeCompare(String(lastTouch(b)))})[0];
   if(w){var tz=new Date(new Date(lastTouch(w)).getTime()+48*3600e3);return '<p class="muted">Cevap bekleniyor. Gelmezse '+dm(tz)+' saat '+hm(tz)+'\'den sonra takip mesajı at.</p>'}
   return '<p class="muted">Bekleyen iş ya da öneri yok.</p>'}
  var K={},kids={},top=[],seen={};it.forEach(function(x){if(x.k)K[x.k]=x});
@@ -571,7 +571,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
  if(g('data-edr')!=null){e.preventDefault();openEd({role:+g('data-edr')});return}
  if(g('data-ctog')){e.preventDefault();UI.cl=!UI.cl;renderDetail();return}
  if(b.id==='td_all'){e.preventDefault();UI.todo=!UI.todo;tdLimit();return}
- if(g('data-fm')){e.preventDefault();var fc=g('data-fm');compose({side:'aday',kind:'mesaj',cids:[fc],to:candTo(fc),title:"LinkedIn'den ilk mesaj gönderildi"});return}
+ if(g('data-fm')){e.preventDefault();var fc=g('data-fm');compose({side:'aday',kind:'mesaj',cids:[fc],to:candTo(fc),title:"LinkedIn'den ilk mesaj gönderildi",body:fixHitap(fmMsg(fc),fc)});return}
  if(g('data-go')){e.preventDefault();openDetail(g('data-go'),true);return}
  if(g('data-jd')){e.preventDefault();var jj=JB().filter(function(x){return x.id===g('data-jd')})[0];if(jj)showView(jj.title+' · İlan metni','<div class="kv" style="white-space:pre-wrap">'+esc(jj.description||'')+'</div>');return}
  if(g('data-kn')){e.preventDefault();$('ke_new').classList.toggle('hide');return}
@@ -643,18 +643,28 @@ function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)retu
 // ---- oluştur / düzenle penceresi ----
 // aynı kişiye (kontak ya da adayın kendisi) giden açık YZ aday önerileri
 function sameTo(a){var to=candTo(a.candidate_id).toLowerCase();if(!/@/.test(to))return [];return CUR.actions.filter(function(b){return b.source==='ai'&&b.status==='oneri'&&b.side==='aday'&&b.kind!=='not'&&b.candidate_id&&!answered(b)&&candTo(b.candidate_id).toLowerCase()===to})}
+// ilk mesaj (kural): rol + ilanın bilinen koşulları, ilgi ve CV sorulur; müşteri adı yazılmaz
+var CEN={TR:'Türkiye',DE:'Germany',GB:'the UK',NL:'the Netherlands',IT:'Italy',FR:'France',BE:'Belgium',AT:'Austria',CH:'Switzerland',ES:'Spain',PL:'Poland',US:'the US',AE:'the UAE',SA:'Saudi Arabia',IE:'Ireland',SE:'Sweden',DK:'Denmark',NO:'Norway',LU:'Luxembourg'};
+function fmMsg(cid){var en=isForeign(cid),p=CUR.procs.filter(function(x){return x.candidate_id===cid})[0],j=p?JB().filter(function(x){return x.id===p.job_id})[0]:null,f=jf(j),R=roleOfC(cid)||'SAP',via=ctOf(cid)?cname(cid):'';
+ var cc=f.cc||(j&&j.country)||'',ctr=en?(CEN[cc]||cc):((CCS.filter(function(c){return c[0]===cc})[0]||[])[1]||cc),city=String((j&&j.location)||'').split(',')[0].trim();
+ var md={remote:en?'remote':'uzaktan',hybrid:en?'hybrid':'hibrit',onsite:en?'on-site':'ofisten'}[f.mode]||'',ep=f.emp==='contract'?(en?'contract':'sözleşmeli'):f.emp==='permanent'?(en?'permanent':'kadrolu'):'';
+ var plc=city&&ctr&&city.toLowerCase()!==String(ctr).toLowerCase()?city+', '+ctr:(city||ctr),det=[plc,md,ep].filter(Boolean).join(', ');
+ if(en)return 'Hi {AD},\n\n'+(via?'I am reaching out about a '+R+' role that could suit '+via:'I am reaching out about a '+R+' role that matches your profile')+(det?' ('+det+')':'')+'.\n\n'+(via?'Would '+via+' be interested and available? If so, could you share an updated CV?':'If you are interested, could you reply briefly and share your updated CV?')+'\n\nThanks,\n'+SIG;
+ return 'Merhaba {AD},\n\n'+(via?via+' için uygun olabilecek bir '+R+' pozisyonu için yazıyorum':'Profilinize uygun bir '+R+' pozisyonu için yazıyorum')+(det?' ('+det+')':'')+'.\n\n'+(via?via+' bu pozisyonla ilgilenir mi, müsait mi? Uygunsa güncel CV\'sini rica ederim.':'İlgilenirseniz kısa bir dönüş yapabilir misiniz? Uygunsa güncel CV\'nizi de rica ederim.')+'\n\nTeşekkürler,\n'+SIG}
 function fuMsg(f){return {subject:'Re: '+(f.subject||f.title),body:f.side==='aday'?(isForeign(f.candidate_id)?grt(f.candidate_id)+'\n\nJust a quick follow-up on my previous message. I would be glad to hear from you.\n\nThanks,\n'+SIG:grt(f.candidate_id)+'\n\nÖnceki mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG):'Hi '+(greet(contacts()[0]))+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}}
 // AI önerisi onayı: son AI güncellemesinden sonra yeni bilgi geldiyse durdur; taslak yoksa önce şablon, uymazsa AI o an yazar
-var QM={open:'Is the role still open?',b2b:'Would you accept a Türkiye-based consultant working through Nora on B2B terms?',mode_job:'Is it remote, hybrid or on-site, and in which country?',lang_job:'Which languages are required?',kind_job:'Is it a contract or a permanent role?',skills_job:'Could you share the full job description?',rate:'What is the rate for this role?',deadline:'What is the deadline for submitting profiles?',start:'What is the expected start date?',duration:'What is the duration of the assignment?',location:'Where is the role based?'};
+var QM={open:'Is the role still open?',b2b:'Would you accept a Türkiye-based consultant working through Nora on B2B terms?',mode_job:'Is it remote, hybrid or on-site, and in which country?',lang_job:'Which languages are required?',kind_job:'Is it a contract or a permanent role?',skills_job:'Could you share the full job description?',rate:'What is the rate?',deadline:'What is the deadline for submitting profiles?',start:'What is the expected start date?',duration:'What is the duration of the assignment?',location:'Where is the role based?'};
 var QA={permit:['Hangi ülkelerde çalışma izniniz var?','In which countries do you have a work permit?'],reloc:['Taşınmaya ya da seyahate açık mısınız?','Are you open to relocation or travel?'],lang_cand:['Hangi dilleri hangi seviyede konuşuyorsunuz?','Which languages do you speak, and at what level?'],kind_cand:['Sözleşmeli mi kadrolu mu çalışmayı tercih edersiniz?','Do you prefer contract or permanent roles?'],years:['Kaç yıllık deneyiminiz var?','How many years of experience do you have?'],clear:['Güvenlik yetkiniz (security clearance) var mı?','Do you hold a security clearance?'],avail:['Ne zaman başlayabilirsiniz?','When could you start?']};
+function qList(L,en,ctx){var n=L.length;return (en?(ctx?'Regarding '+ctx+', could':'Could')+' you please answer '+(n>1?'the '+n+' questions':'the question')+' below:':(ctx?ctx+' ile ilgili a':'A')+'şağıdaki '+(n>1?n+' soruyu':'soruyu')+' yanıtlamanızı rica ediyorum:')+'\n'+L.map(function(x,i){return (i+1)+'. '+x}).join('\n')}
+function enRoles(L){return 'the '+(L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]+' roles':(L[0]||'')+' role')}
 function tplFor(a){var m=a.meta||{},F=m.fields||[],TP=m.topics||[],T=TP.concat(m.ptopics||[]),R=rolesFor(a.candidate_id?[a.candidate_id]:[]).join(' / ');
  if(m.fu){var f=act(m.fu);return f?fuMsg(f):null}
  if(a.kind==='soru'&&a.side==='musteri'){if(T.length||!F.length||F.some(function(k){return !QM[k]}))return null;
-  return {subject:R,body:'Hi {MUHATAP},\n\nRegarding the '+R+' role, could you please confirm:\n'+F.map(function(k){return '- '+QM[k]}).join('\n')+'\n\nThanks,\n'+SIG}}
+  return {subject:R,body:'Hi {MUHATAP},\n\n'+qList(F.map(function(k){return k==='open'&&rolesFor([]).length>1?'Are the roles still open?':QM[k]}),true,enRoles(rolesFor([])))+'\n\nThanks,\n'+SIG}}
  if(a.kind==='soru'&&a.side==='aday'){var en=isForeign(a.candidate_id);if((en&&T.length)||(!F.length&&!T.length)||F.some(function(k){return !QA[k]}))return null;
-  var L=F.map(function(k){return '- '+QA[k][en?1:0]}).concat(T.map(function(t){return '- '+cap(t)})),via=ctOf(a.candidate_id)?cname(a.candidate_id):'';
-  return en?{subject:R,body:'Hi {AD},\n\nRegarding '+(via?via+' and ':'')+'the '+R+' role, could you please clarify the following:\n'+L.join('\n')+'\n\nThanks,\n'+SIG}
-   :{subject:R,body:'Merhaba {AD},\n\n'+(via?via+' için ':'')+R+' rolüyle ilgili birkaç konuyu netleştirmek istiyorum:\n'+L.join('\n')+(TP.length?'\n\nBu konularda hangi projede ne yaptığınızı kısaca yazarsanız CV\'nize de ekleyebiliriz.':'')+'\n\nTeşekkürler,\n'+SIG}}
+  var L=F.map(function(k){return QA[k][en?1:0]}).concat(T.map(function(t){return cap(t)})),via=ctOf(a.candidate_id)?cname(a.candidate_id):'';
+  return en?{subject:R,body:'Hi {AD},\n\n'+qList(L,true,(via?via+' and ':'')+'the '+R+' role')+'\n\nThanks,\n'+SIG}
+   :{subject:R,body:'Merhaba {AD},\n\n'+(via?via+' için ':'')+qList(L,false,R+' rolü')+(TP.length?'\n\nBu konularda hangi projede ne yaptığınızı kısaca yazarsanız CV\'nize de ekleyebiliriz.':'')+'\n\nTeşekkürler,\n'+SIG}}
  if(a.kind==='belge'&&a.side==='musteri'){var cids=(m.candidate_ids&&m.candidate_ids.length?m.candidate_ids:CUR.procs.filter(function(p){return OPEN.indexOf(p.status)>-1}).map(function(p){return p.candidate_id})),R2=rolesFor(cids).join(' / '),n=cids.length,doc=m.doc||'ozet_pdf',codes=cids.map(function(id){return cand(id).nora_code}).filter(Boolean).join(', ');
   var what=doc==='ozet_pdf'?'a short anonymous summary of our candidate'+(n>1?'s':''):doc==='anonim_cv'?'the anonymised CV'+(n>1?'s':'')+' of our candidate'+(n>1?'s':''):'the CV'+(n>1?'s':'')+' of our candidate'+(n>1?'s':'');
   return {subject:R2+' – candidate profile'+(n>1?'s':''),body:'Hi {MUHATAP},\n\nPlease find attached '+what+' for the '+R2+' role'+(doc!=='cv'&&codes?' ('+codes+')':'')+'.\n\nI would be glad to hear your feedback.\n\nBest regards,\n'+SIG}}
