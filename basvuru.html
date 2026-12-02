@@ -91,30 +91,18 @@ textarea{min-height:76px;resize:vertical}
 <div class="tg"><i></i><button id="ltr" aria-pressed="true">TR</button><button id="len" aria-pressed="false">EN</button></div></header>
 <div class="w">
 
- <section class="hero">
+ <div id="st" class="sec hide" style="text-align:center"></div>
+ <section class="hero hide" id="hero">
   <div class="eyebrow"><span class="tr">Açık pozisyon</span><span class="en">Open position</span></div>
-  <h1>SAP MM Consultant</h1>
-  <div class="facts">
-   <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Milano, <span class="tr">İtalya</span><span class="en">Italy</span></span>
-   <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/></svg><span class="tr">Hibrit · haftada 1 gün ofis</span><span class="en">Hybrid · 1 day/week on site</span></span>
-   <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>20.11.2026 – 28.01.2028</span>
-   <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v12H4zM9 7V5h6v2"/></svg><span class="tr">Sözleşmeli</span><span class="en">Contract</span></span>
-   <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M9 3v2M6 5c1 5 5 9 10 10M14 5c-1 4-4 8-9 10M13 21l4-9 4 9M14.5 18h5"/></svg><span class="tr">İtalyanca, İngilizce</span><span class="en">Italian, English</span></span>
-  </div>
+  <h1 id="jt"></h1>
+  <div class="facts" id="jf"></div>
+  <div id="closed" class="note hide"><span class="tr">Bu pozisyon kapanmış olabilir. Yine de bilgilerinizi bırakırsanız uygun ilanlarda sizinle iletişime geçebiliriz.</span><span class="en">This role may be closed. You can still leave your details so we can contact you about suitable roles.</span></div>
   <p class="intro tr">İlanı inceleyip aşağıdaki bilgileri doldurmanızı rica ederiz. Bu pozisyon size uygun olmasa da bilgileriniz, uygun ilanlar çıktığında sizinle iletişime geçebilmemiz için kaydedilir.</p>
   <p class="intro en">Please review the role and fill in the details below. Even if this role is not a fit, your details are kept so we can contact you when a suitable role comes up.</p>
-  <details class="jd" id="jd">
-   <summary><span class="tr">İlan detayları</span><span class="en">Role details</span></summary>
-   <h4><span class="tr">Görevler</span><span class="en">Responsibilities</span></h4>
-   <ul><li>Configure SAP MM</li><li>Implementation, roll-out and migration to S/4HANA</li><li>Integration with SD, PP, WM/EWM, FI, CO</li><li>Testing (UAT) and documentation</li></ul>
-   <h4><span class="tr">Aranan nitelikler</span><span class="en">Requirements</span></h4>
-   <ul><li>At least 3 years as SAP MM Consultant</li><li>Procurement, purchase orders, RFQ, inventory management, invoice verification</li><li>SAP ECC and/or S/4HANA</li><li>MM integration with FI, CO, SD, PP, WM/EWM</li><li>Good Italian and English</li></ul>
-   <h4><span class="tr">Tercih edilen</span><span class="en">Nice to have</span></h4>
-   <ul><li>S/4HANA transformation, multi-country rollouts</li><li>SAP Ariba, MM certification</li></ul>
-  </details>
+  <details class="jd" id="jd"><summary><span class="tr">İlan detayları</span><span class="en">Role details</span></summary><div id="jdb"></div></details>
  </section>
 
- <form id="f" novalidate>
+ <form id="f" novalidate class="hide">
  <section class="sec">
   <div class="sh"><span class="num">1</span><h2><span class="tr">Teknik uygunluk</span><span class="en">Technical fit</span></h2></div>
   <p class="hint"><span class="tr">İlandaki aranan nitelikleri ne ölçüde karşılıyorsunuz?</span><span class="en">How well do you meet the requirements of this role?</span></p>
@@ -125,7 +113,7 @@ textarea{min-height:76px;resize:vertical}
   </div>
   <div id="part" class="hide">
    <div class="reqs" id="reqs"></div>
-   <div class="q"><div class="ql"><span class="tr">Eklemek istediğiniz not</span><span class="en">Anything to add</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea placeholder=""></textarea></div>
+   <div class="q"><div class="ql"><span class="tr">Eklemek istediğiniz not</span><span class="en">Anything to add</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea id="note"></textarea></div>
   </div>
   <div id="nofit" class="note hide"><span class="tr">Teşekkürler. Lütfen formu yine de tamamlayın; bilgilerinize uygun bir ilan çıktığında sizinle iletişime geçelim.</span><span class="en">Thank you. Please still complete the form so we can contact you when a suitable role comes up.</span></div>
  </section>
@@ -134,12 +122,12 @@ textarea{min-height:76px;resize:vertical}
   <div class="sh"><span class="num">2</span><h2><span class="tr">Çalışma tercihleri</span><span class="en">Work preferences</span></h2></div>
   <p class="hint"><span class="tr">Bu ve sonraki ilanlarda size uygun işleri bulmamız için.</span><span class="en">So we can match you with this and future roles.</span></p>
   <div class="q"><div class="ql"><span class="tr">Çalışma türü</span><span class="en">Employment type</span></div><div class="opts">
-   <label class="opt"><input type="radio" name="emp" value="contract" checked><span><span class="tr">Sözleşmeli / serbest</span><span class="en">Contract / freelance</span></span></label>
+   <label class="opt"><input type="radio" name="emp" value="contract"><span><span class="tr">Sözleşmeli / serbest</span><span class="en">Contract / freelance</span></span></label>
    <label class="opt"><input type="radio" name="emp" value="permanent"><span><span class="tr">Kadrolu</span><span class="en">Permanent</span></span></label>
    <label class="opt"><input type="radio" name="emp" value="both"><span><span class="tr">İkisi de olur</span><span class="en">Either</span></span></label></div></div>
   <div class="q"><div class="ql"><span class="tr">Çalışma şekli</span><span class="en">Work mode</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(birden fazla seçilebilir)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(select all that apply)</span></div><div class="opts">
-   <label class="opt"><input type="checkbox" name="mode" value="remote" checked><span><span class="tr">Uzaktan</span><span class="en">Remote</span></span></label>
-   <label class="opt"><input type="checkbox" name="mode" value="hybrid" checked><span><span class="tr">Hibrit</span><span class="en">Hybrid</span></span></label>
+   <label class="opt"><input type="checkbox" name="mode" value="remote"><span><span class="tr">Uzaktan</span><span class="en">Remote</span></span></label>
+   <label class="opt"><input type="checkbox" name="mode" value="hybrid"><span><span class="tr">Hibrit</span><span class="en">Hybrid</span></span></label>
    <label class="opt"><input type="checkbox" name="mode" value="onsite"><span><span class="tr">Ofiste</span><span class="en">On site</span></span></label></div></div>
   <div class="q"><div class="ql"><span class="tr">Ne zaman başlayabilirsiniz?</span><span class="en">When could you start?</span></div><div class="opts">
    <label class="opt"><input type="radio" name="av" value="now"><span><span class="tr">Hemen</span><span class="en">Immediately</span></span></label>
@@ -150,8 +138,8 @@ textarea{min-height:76px;resize:vertical}
    <label class="opt"><input type="radio" name="rl" value="yes"><span><span class="tr">Açığım</span><span class="en">Open to it</span></span></label>
    <label class="opt"><input type="radio" name="rl" value="travel"><span><span class="tr">Sadece seyahat</span><span class="en">Travel only</span></span></label>
    <label class="opt"><input type="radio" name="rl" value="no"><span><span class="tr">Hayır</span><span class="en">No</span></span></label></div></div>
-  <div class="q"><div class="ql"><span class="tr">Çalışma izniniz olan ülkeler</span><span class="en">Countries where you have work rights</span> <span class="kn tr">Kayıtlı</span><span class="kn en">On file</span></div><div class="opts">
-   <label class="opt"><input type="checkbox" name="wr" value="TR" checked><span><span class="tr">Türkiye</span><span class="en">Türkiye</span></span></label>
+  <div class="q"><div class="ql"><span class="tr">Çalışma izniniz olan ülkeler</span><span class="en">Countries where you have work rights</span></div><div class="opts">
+   <label class="opt"><input type="checkbox" name="wr" value="TR"><span><span class="tr">Türkiye</span><span class="en">Türkiye</span></span></label>
    <label class="opt"><input type="checkbox" name="wr" value="EU"><span><span class="tr">AB ülkeleri</span><span class="en">EU countries</span></span></label>
    <label class="opt"><input type="checkbox" name="wr" value="GB"><span><span class="tr">Birleşik Krallık</span><span class="en">United Kingdom</span></span></label>
    <label class="opt"><input type="checkbox" name="wr" value="US"><span><span class="tr">ABD</span><span class="en">USA</span></span></label>
@@ -161,51 +149,128 @@ textarea{min-height:76px;resize:vertical}
  <section class="sec">
   <div class="sh"><span class="num">3</span><h2><span class="tr">Ücret beklentisi</span><span class="en">Rate expectation</span></h2></div>
   <p class="hint"><span class="tr">Yalnızca size uygun teklifler için kullanılır, paylaşılmaz.</span><span class="en">Used only to find suitable offers; never shared.</span></p>
-  <div class="q" id="q_day"><div class="ql"><span class="tr">Günlük ücret (sözleşmeli)</span><span class="en">Daily rate (contract)</span></div><div class="cur"><input type="number" min="0" inputmode="numeric" placeholder="350"><b>EUR / <span class="tr">gün</span><span class="en">day</span></b></div></div>
-  <div class="q hide" id="q_mon"><div class="ql"><span class="tr">Aylık brüt maaş (kadrolu)</span><span class="en">Monthly gross salary (permanent)</span></div><div class="money"><input type="number" min="0" inputmode="numeric" placeholder="5000"><select><option>EUR</option><option>TRY</option><option>USD</option><option>GBP</option></select></div></div>
+  <div class="q" id="q_day"><div class="ql"><span class="tr">Günlük ücret (sözleşmeli)</span><span class="en">Daily rate (contract)</span></div><div class="cur"><input type="number" min="0" inputmode="numeric" placeholder="350" id="rate"><b>EUR / <span class="tr">gün</span><span class="en">day</span></b></div></div>
+  <div class="q hide" id="q_mon"><div class="ql"><span class="tr">Aylık brüt maaş (kadrolu)</span><span class="en">Monthly gross salary (permanent)</span></div><div class="money"><input type="number" min="0" inputmode="numeric" placeholder="5000" id="sal"><select id="salc"><option>EUR</option><option>TRY</option><option>USD</option><option>GBP</option></select></div></div>
  </section>
 
  <section class="sec">
   <div class="sh"><span class="num">4</span><h2>CV</h2></div>
   <p class="hint"><span class="tr">Güncel CV'nizi ekleyin (zorunlu); bilgilerinizi CV'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span></p>
   <label class="dz" id="dz"><input type="file" accept=".pdf,.doc,.docx" class="hide" id="cvf">
-   <b class="tr">CV yükle</b><b class="en">Upload CV</b><div class="muted"><span class="tr">PDF ya da Word · sürükleyip bırakabilirsiniz</span><span class="en">PDF or Word · drag and drop</span></div></label>
+   <b class="tr" id="dzt">CV yükle</b><b class="en" id="dze">Upload CV</b><div class="muted"><span class="tr">PDF ya da Word · sürükleyip bırakabilirsiniz</span><span class="en">PDF or Word · drag and drop</span></div></label>
   <div id="cvok" class="hide">
-   <div class="file"><div class="ic">PDF</div><div class="nm">Merve_CV_2026.pdf<small><span class="tr">Okundu</span><span class="en">Read</span> ✓</small></div><button type="button" class="lnk" id="cvch"><span class="tr">Değiştir</span><span class="en">Change</span></button></div>
-   <div class="chk">
-    <div class="ql"><span class="tr">CV'nizden okuduklarımız doğru mu?</span><span class="en">Is this right?</span></div>
-    <div class="row"><div class="k"><span class="tr">Unvan</span><span class="en">Title</span></div><input type="text" value="SAP MM Consultant"></div>
-    <div class="row"><div class="k"><span class="tr">Toplam deneyim</span><span class="en">Total experience</span></div><div class="cur" style="max-width:150px"><input type="number" value="7"><b><span class="tr">yıl</span><span class="en">years</span></b></div></div>
-    <div class="row"><div class="k"><span class="tr">Diller</span><span class="en">Languages</span></div><input type="text" value="Türkçe (ana dil), İngilizce (akıcı), İtalyanca (iyi)"></div>
-    <div class="row"><div class="k"><span class="tr">Öne çıkan</span><span class="en">Key skills</span></div><input type="text" value="SAP MM, S/4HANA, Procurement, Inventory Management, FI-MM"></div>
-   </div>
+   <div class="file"><div class="ic" id="cvx">PDF</div><div class="nm"><span id="cvn"></span><small><span class="tr">Okundu</span><span class="en">Read</span> ✓</small></div><button type="button" class="lnk" id="cvch"><span class="tr">Değiştir</span><span class="en">Change</span></button></div>
+   <div class="chk" id="rv"></div>
   </div>
  </section>
 
  <section class="sec">
-  <label class="consent"><input type="checkbox"><span class="tr">Bilgilerimin uygun iş fırsatları için Nora Information Technologies tarafından saklanmasını ve kullanılmasını kabul ediyorum. <a href="privacy.html" target="_blank">Gizlilik</a></span><span class="en">I agree that Nora Information Technologies may store and use my details for suitable job opportunities. <a href="privacy.html" target="_blank">Privacy</a></span></label>
-  <div id="err" class="note hide" style="background:#FDECEA;color:#B3261E"><span class="tr">Göndermek için CV'nizi ekleyin.</span><span class="en">Please add your CV to submit.</span></div><button type="submit" class="btn"><span class="tr">Gönder</span><span class="en">Submit</span></button>
+  <label class="consent"><input type="checkbox" id="cons"><span class="tr">Bilgilerimin uygun iş fırsatları için Nora Information Technologies tarafından saklanmasını ve kullanılmasını kabul ediyorum. <a href="privacy.html" target="_blank">Gizlilik</a></span><span class="en">I agree that Nora Information Technologies may store and use my details for suitable job opportunities. <a href="privacy.html" target="_blank">Privacy</a></span></label>
+  <div id="err" class="note hide" style="background:#FDECEA;color:#B3261E"></div><button type="submit" class="btn"><span class="tr">Gönder</span><span class="en">Submit</span></button>
  </section>
  </form>
  <div class="foot">Nora Information Technologies · İstanbul</div>
 </div>
 <script>
+var API='https://fulwkbmmsobyecelmqdj.supabase.co/functions/v1/apply',K=(location.search.match(/[?&]k=([a-z0-9]+)/)||[])[1]||'',D=null,UP=null,LG=[];
 function $(i){return document.getElementById(i)}
-function lang(l){document.documentElement.lang=l;$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en')}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function cap(x){x=String(x||'');return x.charAt(0).toLocaleUpperCase('tr')+x.slice(1)}
+function lang(l){document.documentElement.lang=l;$('ltr').setAttribute('aria-pressed',l==='tr');$('len').setAttribute('aria-pressed',l==='en');if(D)drawHero()}
 $('ltr').onclick=function(){lang('tr')};$('len').onclick=function(){lang('en')};
-var REQ=['At least 3 years as SAP MM Consultant','Procurement, purchase orders, RFQ, inventory management, invoice verification','SAP ECC and/or S/4HANA','MM integration with FI, CO, SD, PP, WM/EWM','Good Italian and English'];
-$('reqs').innerHTML=REQ.map(function(r,i){return '<div class="req"><div class="t">'+r+'</div><div class="seg">'
- +'<label><input type="radio" name="r'+i+'" value="proj"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
- +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Knowhow seviyesinde</span><span class="en">Know-how level</span></span></label>'
- +'<label><input type="radio" name="r'+i+'" value="no"><span class="n"><span class="tr">Hiç yok</span><span class="en">None</span></span></label></div></div>'}).join('');
+function T(tr,en){return document.documentElement.lang==='en'?en:tr}
+function api(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({k:K},b))}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function stat(tr,en){$('st').innerHTML='<p style="margin:6px 0;font-size:16px"><span class="tr">'+tr+'</span><span class="en">'+en+'</span></p>';$('st').classList.remove('hide')}
+function fmtJD(t){t=String(t||'').replace(/\r/g,'').trim();if(!t)return '';
+ var kv=[],out=[],ul=null,flush=function(){if(ul){out.push('<ul>'+ul.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');ul=null}};
+ if((t.match(/\n/g)||[]).length>=3){t.split(/\n\s*\n/).forEach(function(bl){var L=bl.split('\n').map(function(x){return x.trim().replace(/^[-•*·▪●–]\s*/,'')}).filter(Boolean);if(!L.length)return;
+   if(L.length>1){out.push('<ul>'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');return}
+   var l=L[0],m=l.match(/^([^:]{1,30}):\s*(.{1,90})$/);if(m&&!/[.!?]$/.test(m[2])){kv.push('<div class="k">'+esc(m[1])+'</div><div>'+esc(m[2])+'</div>');return}
+   if(l.length<70&&!/[.!?]$/.test(l))out.push('<h4>'+esc(l.replace(/:$/,''))+'</h4>');else out.push('<p>'+esc(l)+'</p>')});
+  return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
+ t.split(/(?:\.|;)\s+(?=[A-ZÇĞİÖŞÜ][^.:;]{1,40}:\s)/).forEach(function(seg){seg=seg.trim().replace(/\.$/,'');var m=seg.match(/^([^:]{1,40}):\s*([\s\S]*)$/);
+  if(!m){out.push('<p>'+esc(seg)+'.</p>');return}var k=m[1].trim(),v=m[2].trim(),it=v.split(/;\s*/).filter(Boolean);
+  if(it.length>=2){out.push('<h4>'+esc(k)+'</h4><ul>'+it.map(function(x){return '<li>'+esc(x.charAt(0).toUpperCase()+x.slice(1))+'</li>'}).join('')+'</ul>')}
+  else if(v.length<=90)kv.push('<div class="k">'+esc(k)+'</div><div>'+esc(v)+'</div>');
+  else out.push('<h4>'+esc(k)+'</h4><p>'+esc(v.charAt(0).toUpperCase()+v.slice(1))+'.</p>')});
+ return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
+
+var CTR={TR:['Türkiye','Türkiye'],DE:['Almanya','Germany'],GB:['Birleşik Krallık','United Kingdom'],NL:['Hollanda','Netherlands'],IT:['İtalya','Italy'],FR:['Fransa','France'],BE:['Belçika','Belgium'],AT:['Avusturya','Austria'],CH:['İsviçre','Switzerland'],ES:['İspanya','Spain'],PL:['Polonya','Poland'],US:['ABD','USA'],AE:['BAE','UAE'],SA:['Suudi Arabistan','Saudi Arabia'],IE:['İrlanda','Ireland'],SE:['İsveç','Sweden'],DK:['Danimarka','Denmark'],LU:['Lüksemburg','Luxembourg']};
+var LGN={en:['İngilizce','English'],de:['Almanca','German'],tr:['Türkçe','Turkish'],fr:['Fransızca','French'],nl:['Felemenkçe','Dutch'],es:['İspanyolca','Spanish'],it:['İtalyanca','Italian'],pl:['Lehçe','Polish'],ar:['Arapça','Arabic'],ru:['Rusça','Russian']};
+var LVN={basic:['Temel','Basic'],working:['İyi','Good'],fluent:['Akıcı','Fluent'],native:['Ana dil','Native']};
+var IC={pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',home:'<path d="M3 10l9-6 9 6v10H3z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',bag:'<path d="M4 7h16v12H4zM9 7V5h6v2"/>',lng:'<path d="M4 5h16M9 3v2M6 5c1 5 5 9 10 10M14 5c-1 4-4 8-9 10M13 21l4-9 4 9M14.5 18h5"/>'};
+function chip(ic,t){return '<span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+IC[ic]+'</svg>'+esc(t)+'</span>'}
+function dmy(d){var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:String(d||'')}
+function drawHero(){var j=D.job,en=document.documentElement.lang==='en',i=en?1:0,c=[];document.title=j.title+' | Nora Information Technologies';
+ $('jt').textContent=j.title;var ct=CTR[j.country]?CTR[j.country][i]:j.country,loc=String(j.location||'').split(',')[0].trim();
+ if(loc||ct)c.push(chip('pin',loc&&ct&&loc.toLowerCase()!==String(ct).toLowerCase()?loc+', '+ct:(loc||ct)));
+ var md={remote:['Uzaktan','Remote'],hybrid:['Hibrit','Hybrid'],onsite:['Ofisten','On site']}[j.mode];if(md)c.push(chip('home',md[i]+(j.mode==='hybrid'&&j.office_days?(en?' · '+j.office_days+' day(s)/week on site':' · haftada '+j.office_days+' gün ofis'):'')));
+ if(j.start||j.end)c.push(chip('cal',(j.start?dmy(j.start):'')+(j.end?' – '+dmy(j.end):'')));else if(j.dur_m)c.push(chip('cal',j.dur_m+(en?' months':' ay')));
+ var ep={contract:['Sözleşmeli','Contract'],permanent:['Kadrolu','Permanent']}[j.emp];if(ep)c.push(chip('bag',ep[i]));
+ if(j.langs&&j.langs.length)c.push(chip('lng',j.langs.map(function(l){return LGN[l]?LGN[l][i]:l.toUpperCase()}).join(', ')));
+ $('jf').innerHTML=c.join('');$('closed').classList.toggle('hide',j.open!==false)}
+function setRadio(n,v){var e=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(e){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}}
+function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki kullanın.','This link is not valid. Please use the link you received.');return}
+ api({action:'load'}).then(function(d){if(!d.ok){stat('Bu link geçersiz ya da süresi dolmuş.','This link is not valid or has expired.');return}
+  D=d;lang(d.lang||(/^tr/i.test(navigator.language||'')?'tr':'en'));drawHero();
+  $('jdb').innerHTML=fmtJD(d.job.desc);if(window.innerWidth>=760)$('jd').open=true;
+  var R=d.reqs||[];$('reqs').innerHTML=R.map(function(r,i){return '<div class="req"><div class="t">'+esc(r)+'</div><div class="seg">'
+   +'<label><input type="radio" name="r'+i+'" value="ok"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
+   +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Knowhow seviyesinde</span><span class="en">Know-how level</span></span></label>'
+   +'<label><input type="radio" name="r'+i+'" value="none"><span class="n"><span class="tr">Hiç yok</span><span class="en">None</span></span></label></div></div>'}).join('');
+  if(!R.length)$('reqs').classList.add('hide');
+  var p=d.pre||{};if(p.emp)setRadio('emp',p.emp);if(p.av)setRadio('av',p.av);if(p.rl)setRadio('rl',p.rl);
+  (p.modes||[]).forEach(function(m){var e=document.querySelector('input[name=mode][value='+m+']');if(e)e.checked=true});
+  (p.wr||[]).forEach(function(m){var e=document.querySelector('input[name=wr][value='+m+']');if(e)e.checked=true});
+  if(p.rate)$('rate').value=p.rate;if(p.sal){$('sal').value=p.sal.amount;$('salc').value=p.sal.cur||'EUR'}
+  if(d.submitted)stat('Bilgilerinizi daha önce gönderdiniz, teşekkürler. Değişiklik varsa formu güncelleyip yeniden gönderebilirsiniz.','You have already submitted your details, thank you. If anything has changed, you can update the form and submit again.');
+  $('hero').classList.remove('hide');$('f').classList.remove('hide')}).catch(function(){stat('Bağlantı hatası. Lütfen sayfayı yenileyin.','Connection error. Please reload the page.')})}
 document.addEventListener('change',function(e){var t=e.target;
  if(t.name==='fit'){$('part').classList.toggle('hide',t.value!=='part');$('nofit').classList.toggle('hide',t.value!=='no')}
  if(t.name==='emp'){$('q_day').classList.toggle('hide',t.value==='permanent');$('q_mon').classList.toggle('hide',t.value==='contract')}
- if(t.id==='cvf'&&t.files.length){$('dz').classList.add('hide');$('cvok').classList.remove('hide')}});
-$('cvch').onclick=function(){$('cvok').classList.add('hide');$('dz').classList.remove('hide')};
-if(window.innerWidth>=760)$('jd').open=true;
-$('f').onsubmit=function(e){e.preventDefault();var ok=!$('cvok').classList.contains('hide');$('err').classList.toggle('hide',ok);if(!ok)$('dz').scrollIntoView({behavior:'smooth',block:'center'})};
-if(/[?&]demo=1/.test(location.search)){document.querySelector('input[name=fit][value=part]').click();document.querySelector('input[name=r0][value=proj]').click();document.querySelector('input[name=r1][value=know]').click();document.querySelector('input[name=r4][value=no]').click();$('dz').classList.add('hide');$('cvok').classList.remove('hide')}
+ if(t.id==='cvf'&&t.files.length)upload(t.files[0])});
+function lvlSel(v,i){return '<select data-lv="'+i+'">'+Object.keys(LVN).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+LVN[k][document.documentElement.lang==='en'?1:0]+'</option>'}).join('')+'</select>'}
+function skl(x){return String(x).split(' ').map(function(w){return /4hana/.test(w)?w.toUpperCase():w.length<=4&&!/^(and|of)$/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
+function drawRv(r){var en=document.documentElement.lang==='en',i=en?1:0;
+ var lg=LG.map(function(x,n){return '<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">'+esc(LGN[x.l]?LGN[x.l][i]:x.l.toUpperCase())+'</span><div style="width:130px">'+lvlSel(x.lvl||'working',n)+'</div><button type="button" class="lnk" data-lr="'+n+'">×</button></div>'}).join('');
+ var add='<select id="lgadd" style="margin-top:4px"><option value="">'+(en?'+ Add language':'+ Dil ekle')+'</option>'+Object.keys(LGN).filter(function(k){return !LG.some(function(x){return x.l===k})}).map(function(k){return '<option value="'+k+'">'+LGN[k][i]+'</option>'}).join('')+'</select>';
+ $('rv').innerHTML='<div class="ql">'+(en?'Is this right?':'CV\'nizden okuduklarımız doğru mu?')+'</div>'
+  +'<div class="row"><div class="k">'+(en?'Title':'Unvan')+'</div><input type="text" id="rv_h" value="'+esc(r.headline||'')+'"></div>'
+  +'<div class="row"><div class="k">'+(en?'Total experience':'Toplam deneyim')+'</div><div class="cur" style="max-width:150px"><input type="number" id="rv_y" min="0" max="60" value="'+(r.years==null?'':r.years)+'"><b>'+(en?'years':'yıl')+'</b></div></div>'
+  +'<div class="row" style="align-items:start"><div class="k" style="padding-top:8px">'+(en?'Languages':'Diller')+'</div><div>'+lg+add+'</div></div>'
+  +(r.skills&&r.skills.length?'<div class="row"><div class="k">'+(en?'Key skills':'Öne çıkan')+'</div><div>'+r.skills.map(function(x){return '<span class="fact" style="margin:2px 4px 2px 0;font-size:13px;padding:3px 10px">'+esc(skl(x))+'</span>'}).join('')+'</div></div>':'')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lr]');if(b){LG.splice(+b.getAttribute('data-lr'),1);drawRv(UP.review)}});
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='lgadd'&&t.value){LG.push({l:t.value,lvl:'working'});drawRv(UP.review)}else if(t.getAttribute&&t.getAttribute('data-lv')!=null){LG[+t.getAttribute('data-lv')].lvl=t.value}});
+function upload(f){var ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(['pdf','docx'].indexOf(ext)<0){alert(T('Lütfen PDF ya da Word (.docx) dosyası yükleyin.','Please upload a PDF or Word (.docx) file.'));return}
+ if(f.size>8*1024*1024){alert(T('Dosya 8 MB\'dan büyük olamaz.','The file must be under 8 MB.'));return}
+ $('dzt').textContent='CV okunuyor…';$('dze').textContent='Reading your CV…';$('dz').style.pointerEvents='none';
+ var rd=new FileReader();rd.onload=function(){var b64=String(rd.result).split(',')[1];
+  api({action:'cv',file_name:f.name,b64:b64}).then(function(j){$('dzt').textContent='CV yükle';$('dze').textContent='Upload CV';$('dz').style.pointerEvents='';$('cvf').value='';
+   if(!j.ok){alert(j.error==='rate_limited'?T('Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.','Too many attempts. Please try again later.'):T('CV okunamadı. Lütfen başka bir dosya deneyin.','We could not read the CV. Please try another file.'));return}
+   UP=j;LG=(j.review.langs||[]).slice();$('cvn').textContent=f.name;$('cvx').textContent=ext.toUpperCase();drawRv(j.review);$('dz').classList.add('hide');$('cvok').classList.remove('hide');$('err').classList.add('hide')})
+  .catch(function(){$('dzt').textContent='CV yükle';$('dze').textContent='Upload CV';$('dz').style.pointerEvents='';alert(T('Bağlantı hatası.','Connection error.'))})};rd.readAsDataURL(f)}
+$('cvch').onclick=function(){UP=null;$('cvok').classList.add('hide');$('dz').classList.remove('hide')};
+var dz=$('dz');['dragover','dragenter'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.style.borderColor='#153A72'})});
+dz.addEventListener('drop',function(e){e.preventDefault();dz.style.borderColor='';if(e.dataTransfer.files.length)upload(e.dataTransfer.files[0])});
+function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
+function vals(n){return [].map.call(document.querySelectorAll('input[name="'+n+'"]:checked'),function(e){return e.value})}
+function err(tr,en,el){$('err').innerHTML='<span class="tr">'+tr+'</span><span class="en">'+en+'</span>';$('err').classList.remove('hide');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+$('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),emp=val('emp');
+ if(!fit)return err('Teknik uygunluk sorusunu yanıtlayın.','Please answer the technical fit question.',document.querySelector('input[name=fit]').closest('.sec'));
+ if(!emp)return err('Çalışma türünü seçin.','Please choose an employment type.',document.querySelector('input[name=emp]').closest('.q'));
+ if(!val('av'))return err('Ne zaman başlayabileceğinizi seçin.','Please choose when you could start.',document.querySelector('input[name=av]').closest('.q'));
+ if(!UP)return err('Göndermek için CV\'nizi ekleyin.','Please add your CV to submit.',$('dz'));
+ if(!$('cons').checked)return err('Devam etmek için onay kutusunu işaretleyin.','Please tick the consent box to continue.',$('cons'));
+ var rq={};(D.reqs||[]).forEach(function(r,i){var v=val('r'+i);if(v)rq[i]=v});
+ var y=parseInt($('rv_y').value,10),a={fit:fit,reqs:rq,note:$('note').value,emp:emp,modes:vals('mode'),av:val('av'),rl:val('rl'),wr:vals('wr'),rate:emp!=='permanent'?$('rate').value:'',sal:emp!=='contract'?$('sal').value:'',sal_cur:$('salc').value,headline:$('rv_h').value,years:isNaN(y)?null:y,langs:LG,consent:true};
+ var b=document.querySelector('.btn');b.disabled=true;b.textContent=T('Gönderiliyor…','Submitting…');$('err').classList.add('hide');
+ api({action:'submit',up:UP.up,a:a}).then(function(j){b.disabled=false;b.innerHTML='<span class="tr">Gönder</span><span class="en">Submit</span>';
+  if(!j.ok)return err('Gönderilemedi. Lütfen tekrar deneyin.','Could not submit. Please try again.');
+  $('f').classList.add('hide');$('hero').classList.add('hide');window.scrollTo(0,0);
+  $('st').innerHTML='<div style="width:56px;height:56px;border-radius:50%;background:#E3F4EA;color:#17613A;display:flex;align-items:center;justify-content:center;margin:6px auto 10px;font-size:28px">✓</div><h2 style="margin:0 0 6px"><span class="tr">Teşekkürler</span><span class="en">Thank you</span></h2><p style="margin:0;color:#3B4A60"><span class="tr">Bilgileriniz alındı. Bu ya da size uygun başka bir pozisyon için sizinle iletişime geçeceğiz.</span><span class="en">We have received your details. We will contact you about this or another suitable role.</span></p>';$('st').classList.remove('hide')})
+ .catch(function(){b.disabled=false;b.innerHTML='<span class="tr">Gönder</span><span class="en">Submit</span>';err('Bağlantı hatası. Lütfen tekrar deneyin.','Connection error. Please try again.')})};
+init();
 </script>
 </body>
 </html>

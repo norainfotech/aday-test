@@ -436,7 +436,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  h+='<div class="rls">'+RL().map(function(r,ri){var j=J.filter(function(x){return x.title===r})[0],rows=d.procs.filter(function(p){return roleOfRow(p)===r}),own=j?CH[J.indexOf(j)].filter(function(x){return !com[x[0]]&&x[0]!=='src'}):[],RC=stCount(rows);
    var hot=rows.some(function(p){var S=stageOf(p);return S.k==='soruldu'&&S.a&&due(S.a)}),sel=UI.stg&&UI.stg.r===r?UI.stg.k:null;
    var out='<div class="rl2"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="t">'+esc(r)+'</span>'+own.map(function(x){return chip(x[1],x[0]==='lang'?'role':'')}).join('')
-    +'<span class="rll">'+rows.length+' aday · '+(j&&j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a> · ':'')+(j&&j.description?'<a href="#" data-jd="'+esc(j.id)+'">İlan metni</a> · ':'')+'<a href="#" data-edr="'+ri+'">Düzenle</a></span></div>'
+    +'<span class="rll">'+rows.length+' aday · '+(j&&j.apply_url?'<a href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlana git ↗</a> · ':'')+(j&&j.description?'<a href="#" data-jd="'+esc(j.id)+'">İlan metni</a> · ':'')+(j?'<a href="#" data-jl="'+esc(j.id)+'" title="Kodsuz genel başvuru linkini kopyalar (LinkedIn gönderisi vb.)">Başvuru linki</a> · ':'')+'<a href="#" data-edr="'+ri+'">Düzenle</a></span></div>'
     +'<div class="fun">'+FUN.map(function(f){var n=RC[f[0]]||0;return '<a href="#" class="fs'+(n?'':' z')+(f[0]==='soruldu'&&hot?' hot':'')+(sel===f[0]?' on':'')+'"'+(n?' data-stg="'+f[0]+'" data-sr="'+ri+'"':'')+'><b>'+n+'</b><span>'+f[1]+'</span></a>'}).join('')+'</div>';
    if(sel&&RC[sel]){var SR=rows.filter(function(p){return stageOf(p).k===sel}).sort(function(a,b){var x=stageOf(a),y=stageOf(b);return ((x.a&&due(x.a))?0:1)-((y.a&&due(y.a))?0:1)||cname(a.candidate_id).localeCompare(cname(b.candidate_id))});
     out+='<div class="stl"><div class="row" style="padding:8px 12px"><b>'+STG[sel][0]+' · '+SR.length+' aday</b><div class="sp"></div><a href="#" data-stg="'+sel+'" data-sr="'+ri+'">Kapat ✕</a></div>'+SR.map(function(p){return cRow(p)}).join('')+'</div>'}
@@ -579,7 +579,10 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
  if(g('data-edr')!=null){e.preventDefault();openEd({role:+g('data-edr')});return}
  if(g('data-ctog')){e.preventDefault();UI.cl=!UI.cl;renderDetail();return}
  if(b.id==='td_all'){e.preventDefault();UI.todo=!UI.todo;tdLimit();return}
- if(g('data-fm')){e.preventDefault();var fc=g('data-fm');compose({side:'aday',kind:'mesaj',cids:[fc],to:candTo(fc),title:"LinkedIn'den ilk mesaj gönderildi",body:fixHitap(fmMsg(fc),fc)});return}
+ if(g('data-fm')){e.preventDefault();var fc=g('data-fm');$('upd_m').textContent='Başvuru linki hazırlanıyor…';
+  call({action:'mklink',process_no:CUR.pno,candidate_id:fc},'apply').then(function(j){$('upd_m').textContent='';var u=j&&j.ok?applyUrl(j.token):'';if(!u)alert('Başvuru linki üretilemedi'+(j&&j.error==='no_job'?': bu adayın satırına ilan bağlı değil.':'.'));
+   compose({side:'aday',kind:'mesaj',cids:[fc],to:candTo(fc),title:"LinkedIn'den ilk mesaj gönderildi",body:fixHitap(fmMsg(fc,u),fc)})});return}
+ if(g('data-jl')){e.preventDefault();call({action:'mklink',job_id:g('data-jl')},'apply').then(function(j){if(!j||!j.ok){alert('Link üretilemedi.');return}var u=applyUrl(j.token);copy(u);$('upd_m').textContent='Genel başvuru linki kopyalandı: '+u})}
  if(g('data-go')){e.preventDefault();openDetail(g('data-go'),true);return}
  if(g('data-jd')){e.preventDefault();var jj=JB().filter(function(x){return x.id===g('data-jd')})[0];if(jj)showView(jj.title+' · İlan metni',fmtJD(jj.description||''));return}
  if(g('data-kn')){e.preventDefault();$('ke_new').classList.toggle('hide');return}
@@ -654,26 +657,13 @@ function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)retu
 function sameTo(a){var to=candTo(a.candidate_id).toLowerCase();if(!/@/.test(to))return [];return CUR.actions.filter(function(b){return b.source==='ai'&&b.status==='oneri'&&b.side==='aday'&&b.kind!=='not'&&b.candidate_id&&!answered(b)&&candTo(b.candidate_id).toLowerCase()===to})}
 // ilk mesaj (kural): rol + ilanın bilinen koşulları, ilgi ve CV sorulur; müşteri adı yazılmaz
 var CEN={TR:'Türkiye',DE:'Germany',GB:'the UK',NL:'the Netherlands',IT:'Italy',FR:'France',BE:'Belgium',AT:'Austria',CH:'Switzerland',ES:'Spain',PL:'Poland',US:'the US',AE:'the UAE',SA:'Saudi Arabia',IE:'Ireland',SE:'Sweden',DK:'Denmark',NO:'Norway',LU:'Luxembourg'};
-function fmMsg(cid){var en=isForeign(cid),p=CUR.procs.filter(function(x){return x.candidate_id===cid})[0],j=p?JB().filter(function(x){return x.id===p.job_id})[0]:null,f=jf(j),R=roleOfC(cid)||'SAP',via=ctOf(cid)?cname(cid):'';
+function applyUrl(t){return location.href.replace(/[^/]*([?#].*)?$/,'')+'basvuru.html?k='+t}
+function fmMsg(cid,link){var en=isForeign(cid),p=CUR.procs.filter(function(x){return x.candidate_id===cid})[0],j=p?JB().filter(function(x){return x.id===p.job_id})[0]:null,f=jf(j),R=roleOfC(cid)||'SAP',via=ctOf(cid)?cname(cid):'';
  var cc=f.cc||(j&&j.country)||'',ctr=en?(CEN[cc]||cc):((CCS.filter(function(c){return c[0]===cc})[0]||[])[1]||cc),city=String((j&&j.location)||'').split(',')[0].trim();
  var md={remote:en?'remote':'uzaktan',hybrid:en?'hybrid':'hibrit',onsite:en?'on-site':'ofisten'}[f.mode]||'',ep=f.emp==='contract'?(en?'contract':'sözleşmeli'):f.emp==='permanent'?(en?'permanent':'kadrolu'):'';
- var plc=city&&ctr&&city.toLowerCase()!==String(ctr).toLowerCase()?city+', '+ctr:(city||ctr),det=[plc,md,ep].filter(Boolean).join(', ');
- if(en)return 'Hi {AD},\n\n'+(via?'I am reaching out about a '+R+' role that could suit '+via:'I am reaching out about a '+R+' role that matches your profile')+(det?' ('+det+')':'')+'.\n\n'+(via?'Would '+via+' be interested and available? If so, could you share an updated CV?':'If you are interested, could you reply briefly and share your updated CV?')+'\n\nThanks,\n'+SIG;
- return 'Merhaba {AD},\n\n'+(via?via+' için uygun olabilecek bir '+R+' pozisyonu için yazıyorum':'Profilinize uygun bir '+R+' pozisyonu için yazıyorum')+(det?' ('+det+')':'')+'.\n\n'+(via?via+' bu pozisyonla ilgilenir mi, müsait mi? Uygunsa güncel CV\'sini rica ederim.':'İlgilenirseniz kısa bir dönüş yapabilir misiniz? Uygunsa güncel CV\'nizi de rica ederim.')+'\n\nTeşekkürler,\n'+SIG}
-// ilan metnini okunur yap: "Etiket: değer" cümleleri bilgi tablosu / başlık + madde; satırlı metinde madde ve başlıklar
-function fmtJD(t){t=String(t||'').replace(/\r/g,'').trim();if(!t)return '<p class="muted">İlan metni yok.</p>';
- var kv=[],out=[],ul=null,flush=function(){if(ul){out.push('<ul>'+ul.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');ul=null}};
- if((t.match(/\n/g)||[]).length>=3){t.split(/\n\s*\n/).forEach(function(bl){var L=bl.split('\n').map(function(x){return x.trim().replace(/^[-•*·▪●–]\s*/,'')}).filter(Boolean);if(!L.length)return;
-   if(L.length>1){out.push('<ul>'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');return}
-   var l=L[0],m=l.match(/^([^:]{1,30}):\s*(.{1,90})$/);if(m&&!/[.!?]$/.test(m[2])){kv.push('<div class="k">'+esc(m[1])+'</div><div>'+esc(m[2])+'</div>');return}
-   if(l.length<70&&!/[.!?]$/.test(l))out.push('<h4>'+esc(l.replace(/:$/,''))+'</h4>');else out.push('<p>'+esc(l)+'</p>')});
-  return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
- t.split(/(?:\.|;)\s+(?=[A-ZÇĞİÖŞÜ][^.:;]{1,40}:\s)/).forEach(function(seg){seg=seg.trim().replace(/\.$/,'');var m=seg.match(/^([^:]{1,40}):\s*([\s\S]*)$/);
-  if(!m){out.push('<p>'+esc(seg)+'.</p>');return}var k=m[1].trim(),v=m[2].trim(),it=v.split(/;\s*/).filter(Boolean);
-  if(it.length>=2){out.push('<h4>'+esc(k)+'</h4><ul>'+it.map(function(x){return '<li>'+esc(x.charAt(0).toUpperCase()+x.slice(1))+'</li>'}).join('')+'</ul>')}
-  else if(v.length<=90)kv.push('<div class="k">'+esc(k)+'</div><div>'+esc(v)+'</div>');
-  else out.push('<h4>'+esc(k)+'</h4><p>'+esc(v.charAt(0).toUpperCase()+v.slice(1))+'.</p>')});
- return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
+ var det=[city||ctr,md,ep].filter(Boolean).join(', '),L=link||'[link]';
+ if(en)return 'Hi {AD},\n'+(via?'I am reaching out about a '+R+' role'+(det?' ('+det+')':'')+' that could suit '+via+'.':'I am reaching out about a '+R+' role'+(det?' ('+det+')':'')+' that matches your profile.')+'\n'+(via?'You can review the role details on the page below and enter '+via+'\'s details so they can be considered for this and other roles:':'You can review the role details on the page below and enter your details to be considered for this and other roles:')+'\n'+L+'\nThanks,\n'+SIG;
+ return 'Merhaba {AD},\n'+(via?via+' için uygun olabilecek bir '+R+' pozisyonu'+(det?' ('+det+')':'')+' için yazıyorum.':'Profilinize uygun bir '+R+' pozisyonu'+(det?' ('+det+')':'')+' için yazıyorum.')+'\n'+(via?'İlan detaylarını aşağıdaki sayfada inceleyip '+via+' için bilgileri girerek bu ve başka ilanlarla ilgili değerlendirmeye alınmasını sağlayabilirsiniz:':'İlan detaylarını aşağıdaki sayfada inceleyip bilgilerinizi girerek bu ve başka ilanlarla ilgili değerlendirmeye alınabilirsiniz:')+'\n'+L+'\nTeşekkürler,\n'+SIG}
 function fuMsg(f){return {subject:'Re: '+(f.subject||f.title),body:f.side==='aday'?(isForeign(f.candidate_id)?grt(f.candidate_id)+'\n\nJust a quick follow-up on my previous message. I would be glad to hear from you.\n\nThanks,\n'+SIG:grt(f.candidate_id)+'\n\nÖnceki mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG):'Hi '+(greet(contacts()[0]))+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}}
 // AI önerisi onayı: son AI güncellemesinden sonra yeni bilgi geldiyse durdur; taslak yoksa önce şablon, uymazsa AI o an yazar
 var QM={open:'Is the role still open?',b2b:'Would you accept a Türkiye-based consultant working through Nora on B2B terms?',mode_job:'Is it remote, hybrid or on-site, and in which country?',lang_job:'Which languages are required?',kind_job:'Is it a contract or a permanent role?',skills_job:'Could you share the full job description?',rate:'What is the rate?',deadline:'What is the deadline for submitting profiles?',start:'What is the expected start date?',duration:'What is the duration of the assignment?',location:'Where is the role based?'};
