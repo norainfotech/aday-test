@@ -95,6 +95,7 @@ a.fs{text-decoration:none;color:inherit;cursor:default}a.fs[data-stg]{cursor:poi
 .rl2{border:1px solid #eef0f4;border-radius:12px;padding:10px 12px;margin-top:10px}.rl2 .t{font-weight:700}.rl2 .chip{margin:0}.rll{margin-left:auto;font-size:12.5px;color:#667085}
 .rl2 .fun{margin-top:8px}.rl2 .fs{padding:3px 4px}.rl2 .fs b{font-size:15px}.rl2 .fs span{font-size:10.5px}.rl2 .stl{margin-top:8px}
 .dueT{color:#b42318;font-weight:600}.cnd>summary{grid-template-columns:minmax(150px,220px) 110px 1fr auto}
+.jd{font-size:14px;line-height:1.6;color:#1c2330}.jd h4{margin:14px 0 4px;font-size:14px;color:#1c2f5a}.jd p{margin:6px 0}.jd ul{margin:2px 0 6px;padding-left:20px}.jd li{margin:2px 0}.jd .kv3{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;background:#f5f7fb;border-radius:8px;padding:10px 12px;margin-bottom:6px}.jd .kv3 .k{color:#667085}
 </style></head><body><div class="w">
 
 <div id="nologin" class="card hide" style="max-width:460px;margin:60px auto"><h1>Nora Yönetim</h1><p class="muted">Oturum bulunamadı. Önce yönetim sayfasından giriş yap.</p><a href="admin.html">Giriş sayfasına git →</a></div>
@@ -573,7 +574,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
  if(b.id==='td_all'){e.preventDefault();UI.todo=!UI.todo;tdLimit();return}
  if(g('data-fm')){e.preventDefault();var fc=g('data-fm');compose({side:'aday',kind:'mesaj',cids:[fc],to:candTo(fc),title:"LinkedIn'den ilk mesaj gönderildi",body:fixHitap(fmMsg(fc),fc)});return}
  if(g('data-go')){e.preventDefault();openDetail(g('data-go'),true);return}
- if(g('data-jd')){e.preventDefault();var jj=JB().filter(function(x){return x.id===g('data-jd')})[0];if(jj)showView(jj.title+' · İlan metni','<div class="kv" style="white-space:pre-wrap">'+esc(jj.description||'')+'</div>');return}
+ if(g('data-jd')){e.preventDefault();var jj=JB().filter(function(x){return x.id===g('data-jd')})[0];if(jj)showView(jj.title+' · İlan metni',fmtJD(jj.description||''));return}
  if(g('data-kn')){e.preventDefault();$('ke_new').classList.toggle('hide');return}
  if(g('data-ked')){e.preventDefault();$('ke_'+g('data-ked')).classList.toggle('hide');return}
  if(g('data-ksv')){e.preventDefault();var id0=g('data-ksv'),box=b.closest('.cke'),q={action:'contact_save'};[].forEach.call(box.querySelectorAll('[data-kf]'),function(x){q[x.getAttribute('data-kf')]=x.value});
@@ -651,6 +652,20 @@ function fmMsg(cid){var en=isForeign(cid),p=CUR.procs.filter(function(x){return 
  var plc=city&&ctr&&city.toLowerCase()!==String(ctr).toLowerCase()?city+', '+ctr:(city||ctr),det=[plc,md,ep].filter(Boolean).join(', ');
  if(en)return 'Hi {AD},\n\n'+(via?'I am reaching out about a '+R+' role that could suit '+via:'I am reaching out about a '+R+' role that matches your profile')+(det?' ('+det+')':'')+'.\n\n'+(via?'Would '+via+' be interested and available? If so, could you share an updated CV?':'If you are interested, could you reply briefly and share your updated CV?')+'\n\nThanks,\n'+SIG;
  return 'Merhaba {AD},\n\n'+(via?via+' için uygun olabilecek bir '+R+' pozisyonu için yazıyorum':'Profilinize uygun bir '+R+' pozisyonu için yazıyorum')+(det?' ('+det+')':'')+'.\n\n'+(via?via+' bu pozisyonla ilgilenir mi, müsait mi? Uygunsa güncel CV\'sini rica ederim.':'İlgilenirseniz kısa bir dönüş yapabilir misiniz? Uygunsa güncel CV\'nizi de rica ederim.')+'\n\nTeşekkürler,\n'+SIG}
+// ilan metnini okunur yap: "Etiket: değer" cümleleri bilgi tablosu / başlık + madde; satırlı metinde madde ve başlıklar
+function fmtJD(t){t=String(t||'').replace(/\r/g,'').trim();if(!t)return '<p class="muted">İlan metni yok.</p>';
+ var kv=[],out=[],ul=null,flush=function(){if(ul){out.push('<ul>'+ul.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');ul=null}};
+ if((t.match(/\n/g)||[]).length>=3){t.split(/\n\s*\n/).forEach(function(bl){var L=bl.split('\n').map(function(x){return x.trim().replace(/^[-•*·▪●–]\s*/,'')}).filter(Boolean);if(!L.length)return;
+   if(L.length>1){out.push('<ul>'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');return}
+   var l=L[0],m=l.match(/^([^:]{1,30}):\s*(.{1,90})$/);if(m&&!/[.!?]$/.test(m[2])){kv.push('<div class="k">'+esc(m[1])+'</div><div>'+esc(m[2])+'</div>');return}
+   if(l.length<70&&!/[.!?]$/.test(l))out.push('<h4>'+esc(l.replace(/:$/,''))+'</h4>');else out.push('<p>'+esc(l)+'</p>')});
+  return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
+ t.split(/(?:\.|;)\s+(?=[A-ZÇĞİÖŞÜ][^.:;]{1,40}:\s)/).forEach(function(seg){seg=seg.trim().replace(/\.$/,'');var m=seg.match(/^([^:]{1,40}):\s*([\s\S]*)$/);
+  if(!m){out.push('<p>'+esc(seg)+'.</p>');return}var k=m[1].trim(),v=m[2].trim(),it=v.split(/;\s*/).filter(Boolean);
+  if(it.length>=2){out.push('<h4>'+esc(k)+'</h4><ul>'+it.map(function(x){return '<li>'+esc(x.charAt(0).toUpperCase()+x.slice(1))+'</li>'}).join('')+'</ul>')}
+  else if(v.length<=90)kv.push('<div class="k">'+esc(k)+'</div><div>'+esc(v)+'</div>');
+  else out.push('<h4>'+esc(k)+'</h4><p>'+esc(v.charAt(0).toUpperCase()+v.slice(1))+'.</p>')});
+ return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
 function fuMsg(f){return {subject:'Re: '+(f.subject||f.title),body:f.side==='aday'?(isForeign(f.candidate_id)?grt(f.candidate_id)+'\n\nJust a quick follow-up on my previous message. I would be glad to hear from you.\n\nThanks,\n'+SIG:grt(f.candidate_id)+'\n\nÖnceki mesajımla ilgili kısa bir hatırlatma. Dönüşünüzü bekliyorum.\n\nTeşekkürler,\n'+SIG):'Hi '+(greet(contacts()[0]))+',\n\nJust following up on my message of '+fmt(f.sent_at)+'. Could you let me know?\n\nThanks,\n'+SIG}}
 // AI önerisi onayı: son AI güncellemesinden sonra yeni bilgi geldiyse durdur; taslak yoksa önce şablon, uymazsa AI o an yazar
 var QM={open:'Is the role still open?',b2b:'Would you accept a Türkiye-based consultant working through Nora on B2B terms?',mode_job:'Is it remote, hybrid or on-site, and in which country?',lang_job:'Which languages are required?',kind_job:'Is it a contract or a permanent role?',skills_job:'Could you share the full job description?',rate:'What is the rate?',deadline:'What is the deadline for submitting profiles?',start:'What is the expected start date?',duration:'What is the duration of the assignment?',location:'Where is the role based?'};

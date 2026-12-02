@@ -40,6 +40,14 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
 .cvd .xr{border:1px solid #eef0f4;border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fbfcfd;display:grid;grid-template-columns:2fr 2fr 1fr 1fr auto;gap:6px;align-items:center}
 .cvd .xr.ed{grid-template-columns:2fr 1fr 2fr 1fr 1fr auto}.cvd .xr .tc{grid-column:1/-2}.cvd .xr input{padding:6px 8px;font-size:13px}
 .cvd .lgr{display:flex;gap:8px;align-items:center;margin-bottom:6px}.cvd .lgr select{width:auto;min-width:160px}
+.cvd .sx h3{display:flex;align-items:center;gap:8px}.cvd .eb{margin-left:auto;font-size:13px;font-weight:500;text-decoration:none;color:#1c4fd6}
+.cvd .ew{display:none}.cvd .sx.ed .ew{display:block}.cvd .sx.ed .gr.ew{display:grid}.cvd .sx.ed .rv{display:none}
+.cvd .rv{font-size:14px;line-height:1.6;color:#1c2330}.cvd .rv .nm{font-size:17px;font-weight:600}.cvd .rv .sub{color:#475467}.cvd .rv .ln{margin-top:2px}.cvd .rv .dot{color:#98a2b3;margin:0 6px}
+.cvd .rv .unk{color:#9a6a00}.cvd .rv .no{color:#98a2b3}.cvd .kv2{display:grid;grid-template-columns:210px 1fr;gap:2px 12px}.cvd .kv2 .k{color:#667085}
+.cvd .xp{padding:10px 0;border-top:1px solid #eef0f4;display:flex;gap:10px}.cvd .xp:first-child{border-top:0;padding-top:2px}.cvd .xp .bd{flex:1;min-width:0}.cvd .xp .tl{font-weight:600}.cvd .xp .tl span{font-weight:400;color:#475467}.cvd .xp .dt{color:#667085;font-size:13px;white-space:nowrap}
+.cvd .xp ul{margin:4px 0 0;padding-left:18px;color:#344054;font-size:13.5px}.cvd .xp .ib{font-size:14px;color:#667085;align-self:flex-start}
+.cvd .ch2{display:inline-block;background:#eef2fa;border-radius:20px;padding:1px 9px;margin:3px 4px 0 0;font-size:12px;color:#344054}
+.cvd .esum{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;background:#e0f3e6;color:#17613a}.cvd .esum.w{background:#fff3d6;color:#7a5200}
 .miss{color:#b3261e;font-weight:600;font-size:11px;margin-left:4px}.miss.hide{display:none}
 </style></head><body><div class="w">
 
@@ -86,7 +94,8 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
 <dialog id="pdlg" style="max-width:720px"><button class="xb" id="pclose">Kapat ✕</button><h2>Onay bekleyen değişiklikler</h2><div id="pbody"></div></dialog>
 <dialog id="dlg" class="cvd"><div class="dh"><div><h2 id="e_t" style="margin:0">CV kontrolü</h2><div class="muted">Süreçler bu bilgilerle ilerler. Hata varsa burada düzelt.</div></div><div class="sp"></div><button id="e_ok">Kaydet</button><button class="xb2" id="e_no">Kapat ✕</button></div>
  <div class="db">
-  <div class="sx"><h3>Kimlik</h3><div class="gr">
+  <div id="e_sum" class="esum"></div>
+  <div class="sx" data-s="id"><h3>Kimlik<a href="#" class="eb" data-ed="id">Düzenle</a></h3><div class="rv" id="rv_id"></div><div class="gr ew">
    <div class="c2"><label>Ad soyad</label><input id="e_n"></div>
    <div class="c2"><label>Başlık</label><input id="e_h"></div>
    <div><label>Deneyim (yıl)</label><input id="e_y" type="number" min="0" max="60"></div>
@@ -98,8 +107,8 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
    <div><label>Telefon</label><input id="e_ph"></div>
    <div class="c2" id="e_ctw"><label>Kontak maili <span class="muted" style="font-weight:400">(adaya bu kişi üzerinden, mail ile ulaşılır; boşsa adayın kendisi)</span></label><input id="e_ct" type="email" placeholder="Örn. ekip liderinin maili"></div>
   </div></div>
-  <div class="sx"><h3>Diller</h3><div id="e_lg"></div><button type="button" class="sec sm" id="e_lgadd">+ Dil ekle</button></div>
-  <div class="sx"><h3>Çalışma koşulları</h3><div class="gr">
+  <div class="sx" data-s="lg"><h3>Diller<a href="#" class="eb" data-ed="lg">Düzenle</a></h3><div class="rv" id="rv_lg"></div><div class="ew"><div id="e_lg"></div><button type="button" class="sec sm" id="e_lgadd">+ Dil ekle</button></div></div>
+  <div class="sx" data-s="wk"><h3>Çalışma koşulları<a href="#" class="eb" data-ed="wk">Düzenle</a></h3><div class="rv" id="rv_wk"></div><div class="gr ew">
    <div><label>Çalışma türü</label><select id="e_k"><option value="">Bilinmiyor</option><option value="contract">Yalnız sözleşmeli</option><option value="permanent">Yalnız kadrolu</option><option value="both">İkisi de olur</option></select></div>
    <div><label>Güvenlik yetkisi (UK SC/DV)</label><select id="e_cl"><option value="">Bilinmiyor</option><option value="SC">Var: SC</option><option value="DV">Var: DV</option><option value="other">Var: Diğer</option><option value="no">Yok</option></select></div>
    <div><label>Başka ülkede çalışma hakkı</label><select id="e_w"><option value="">Bilinmiyor</option><option value="yes">Var</option><option value="no">Yok</option></select></div>
@@ -107,10 +116,10 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
    <div><label>Taşınmaya açık</label><select id="e_r"><option value="">Bilinmiyor</option><option value="yes">Evet</option><option value="no">Hayır</option></select></div>
    <div class="c3"><label>Taşınabileceği bölgeler</label><div class="rg" id="e_rr"><label><input type="checkbox" value="eu"> Avrupa</label><label><input type="checkbox" value="na"> Kuzey Amerika</label><label><input type="checkbox" value="gulf"> Körfez/Orta Doğu</label><label><input type="checkbox" value="other"> Diğer</label></div></div>
   </div></div>
-  <div class="sx"><h3>Deneyim <span class="muted" style="font-weight:400">· Beceri kanıtı buradaki projelerden aranır</span></h3><div id="e_exp" class="muted">Yükleniyor…</div><button type="button" class="sec sm" id="e_expadd">+ Deneyim ekle</button></div>
-  <div class="sx"><h3>Eğitim</h3><div id="e_edu"></div><button type="button" class="sec sm" id="e_eduadd">+ Eğitim ekle</button></div>
-  <div class="sx"><h3>Beceriler</h3><textarea id="e_s" rows="3" placeholder="Virgülle ayır"></textarea></div>
-  <div class="sx"><h3>Künye <span class="muted" style="font-weight:400">· CV'den çıkarılan özet</span></h3><textarea id="e_b" rows="5" placeholder="Modüller: SAP FI 6 yıl…&#10;Sektörler: …&#10;Projeler: …&#10;Sertifikalar: …"></textarea></div>
+  <div class="sx" data-s="exp"><h3>Deneyim <span class="muted" style="font-weight:400">· Beceri kanıtı buradaki projelerden aranır</span><a href="#" class="eb" id="e_expadd">+ Ekle</a></h3><div id="e_exp" class="muted">Yükleniyor…</div></div>
+  <div class="sx" data-s="edu"><h3>Eğitim<a href="#" class="eb" data-ed="edu">Düzenle</a></h3><div class="rv" id="rv_edu"></div><div class="ew"><div id="e_edu"></div><button type="button" class="sec sm" id="e_eduadd">+ Eğitim ekle</button></div></div>
+  <div class="sx" data-s="sk"><h3>Beceriler<a href="#" class="eb" data-ed="sk">Düzenle</a></h3><div class="rv" id="rv_sk"></div><div class="ew"><textarea id="e_s" rows="3" placeholder="Virgülle ayır"></textarea></div></div>
+  <div class="sx" data-s="br"><h3>Künye <span class="muted" style="font-weight:400">· CV'den çıkarılan özet</span><a href="#" class="eb" data-ed="br">Düzenle</a></h3><div class="rv" id="rv_br"></div><div class="ew"><textarea id="e_b" rows="5" placeholder="Modüller: SAP FI 6 yıl…&#10;Sektörler: …&#10;Projeler: …&#10;Sertifikalar: …"></textarea></div></div>
  </div>
  <div class="df"><button class="sec" id="e_rx" title="CV dosyasını yapay zekâyla yeniden okur; beceriler yenilenir">CV'yi yeniden oku</button><div class="sp"></div><button class="red" id="e_del">CV'yi sil</button></div></dialog>
 </div>
@@ -174,8 +183,31 @@ function icons(c){var k=kind(c);return '<button class="ib" title="'+(k==='linked
 function candAct(b){var i=b.getAttribute('data-i'),a=b.getAttribute('data-a'),c=byId(i);if(!c)return;
  if(a==='cv'&&kind(c)==='linkedin'){window.open(c.file_name,'_blank','noopener');return}
  if(a==='cv'){var w=window.open('','_blank');call({action:'cvlink',id:i}).then(function(j){if(j.url&&w)w.location=/\.docx?$/i.test(c.file_name||'')?'https://view.officeapps.live.com/op/view.aspx?src='+encodeURIComponent(j.url):j.url;else if(w){w.close();alert('CV dosyası bulunamadı.')}})}
- if(a==='edit'){$('e_n').value=c.full_name||'';$('e_em').value=c.email||'';$('e_li').value=c.li||'';$('e_ph').value=c.phone||'';$('e_ht').value=c.hitap||'';$('e_ct').value=c.contact||'';$('e_ctw').classList.toggle('hide',c.src!=='admin');missMark();$('e_h').value=c.headline||'';$('e_y').value=c.years_experience==null?'':c.years_experience;$('e_c').value=c.country||'';LGS=(c.langv||[]).map(function(x){return {l:x.l,lvl:x.lvl||''}});drawLangs();$('e_t').textContent=(c.full_name||c.file_name||'Aday')+' · CV kontrolü';var rt=c.rights||{},rl=c.reloc||{};$('e_k').value=c.emp_pref||'';$('e_cl').value=c.clr?(c.clr.has?(c.clr.level==='SC'||c.clr.level==='DV'?c.clr.level:'other'):'no'):'';$('e_b').value=c.brief||'';$('e_w').value=rt.has===true?'yes':rt.has===false?'no':'';$('e_wc').value=(rt.countries||[]).join(', ');$('e_r').value=rl.open===true?'yes':rl.open===false?'no':'';[].forEach.call($('e_rr').querySelectorAll('input'),function(i){i.checked=(rl.regions||[]).indexOf(i.value)>-1});$('e_s').value=(c.skills||[]).join(', ');$('e_o').value=c.priority||'';$('dlg').setAttribute('data-i',i);EXPOK=false;EXP=[];EDU=[];$('e_exp').textContent='Yükleniyor…';$('e_edu').innerHTML='';$('dlg').showModal();call({action:'get',id:i},'admin-changes').then(function(j){if(j.ok&&$('dlg').getAttribute('data-i')===i){EXP=j.experience||[];EDU=j.education||[];EXPOK=true;drawLists()}else $('e_exp').textContent='Okunamadı.'}).catch(function(){$('e_exp').textContent='Okunamadı.'})}}
-var EXP=[],EDU=[],EXPOK=false,RQ=[],LGS=[],KNOWN=[];
+ if(a==='edit'){$('e_n').value=c.full_name||'';$('e_em').value=c.email||'';$('e_li').value=c.li||'';$('e_ph').value=c.phone||'';$('e_ht').value=c.hitap||'';$('e_ct').value=c.contact||'';$('e_ctw').classList.toggle('hide',c.src!=='admin');missMark();$('e_h').value=c.headline||'';$('e_y').value=c.years_experience==null?'':c.years_experience;$('e_c').value=c.country||'';LGS=(c.langv||[]).map(function(x){return {l:x.l,lvl:x.lvl||''}});drawLangs();$('e_t').textContent=(c.full_name||c.file_name||'Aday')+' · CV kontrolü';var rt=c.rights||{},rl=c.reloc||{};$('e_k').value=c.emp_pref||'';$('e_cl').value=c.clr?(c.clr.has?(c.clr.level==='SC'||c.clr.level==='DV'?c.clr.level:'other'):'no'):'';$('e_b').value=c.brief||'';$('e_w').value=rt.has===true?'yes':rt.has===false?'no':'';$('e_wc').value=(rt.countries||[]).join(', ');$('e_r').value=rl.open===true?'yes':rl.open===false?'no':'';[].forEach.call($('e_rr').querySelectorAll('input'),function(i){i.checked=(rl.regions||[]).indexOf(i.value)>-1});$('e_s').value=(c.skills||[]).join(', ');$('e_o').value=c.priority||'';$('dlg').setAttribute('data-i',i);EXPOK=false;EXP=[];EDU=[];edReset();$('e_exp').textContent='Yükleniyor…';$('e_edu').innerHTML='';rvAll();$('dlg').showModal();call({action:'get',id:i},'admin-changes').then(function(j){if(j.ok&&$('dlg').getAttribute('data-i')===i){EXP=j.experience||[];EDU=j.education||[];EXPOK=true;drawLists()}else $('e_exp').textContent='Okunamadı.'}).catch(function(){$('e_exp').textContent='Okunamadı.'})}}
+var EXP=[],EDU=[],EXPOK=false,RQ=[],LGS=[],KNOWN=[],XED={};
+// CV kontrolü: varsayılan okuma görünümü, bölüm bölüm düzenleme
+function dtx(v){v=String(v||'').trim();return /^(present|current|now|devam)/i.test(v)?'Devam':v}
+function xcard(o,i){var t=(o.tech||[]).join?o.tech:String(o.tech||'').split(','),bl=Array.isArray(o.bullets)?o.bullets:String(o.bullets||'').split('\n');t=t.map(function(x){return String(x).trim()}).filter(Boolean);bl=bl.map(function(x){return String(x).trim()}).filter(Boolean);
+ return '<div class="xp"><div class="bd"><div class="tl">'+esc(o.role||'Unvan yok')+(o.employer?' <span>· '+esc(o.employer)+'</span>':'')+'</div><div class="dt">'+esc(dtx(o.from)||'?')+' – '+esc(dtx(o.to)||'?')+'</div>'+(t.length?'<div>'+t.map(function(x){return '<span class="ch2">'+esc(x)+'</span>'}).join('')+'</div>':'')+(bl.length?'<ul>'+bl.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<div class="muted" style="margin-top:4px">Proje açıklaması yok: beceri kanıtı için ekle.</div>')+'</div><button type="button" class="ib" data-xed="'+i+'" title="Düzenle">✎</button><button type="button" class="ib" data-rm="exp|'+i+'" title="Sil">×</button></div>'}
+function selTxt(id){var e=$(id);return e.value?e.options[e.selectedIndex].text:''}
+function rvAll(){var u=function(t){return '<span class="unk">'+t+'</span>'},v=function(id){return $(id).value.trim()},M=[];
+ var em=v('e_em'),li=v('e_li'),ph=v('e_ph');if(!em)M.push('E-posta');if(!li)M.push('LinkedIn');
+ var l1=[v('e_y')?v('e_y')+' yıl deneyim':u('Deneyim yılı yok'),v('e_c')||u('Ülke yok')];if(v('e_ht'))l1.push('Hitap: '+esc(v('e_ht')));if(v('e_o'))l1.push('Öncelik '+esc(v('e_o')));
+ var l2=[em?esc(em):u('E-posta yok'),li?'<a href="'+esc(li)+'" target="_blank" rel="noopener">LinkedIn</a>':u('LinkedIn yok')];if(ph)l2.push(esc(ph));
+ $('rv_id').innerHTML='<div class="nm">'+esc(v('e_n')||'Ad yok')+'</div><div class="sub">'+esc(v('e_h')||'Başlık yok')+'</div><div class="ln">'+l1.join('<span class="dot">·</span>')+'</div><div class="ln">'+l2.join('<span class="dot">·</span>')+'</div>'+(v('e_ct')&&!$('e_ctw').classList.contains('hide')?'<div class="ln">Kontak üzerinden: '+esc(v('e_ct'))+'</div>':'');
+ var L=LGS.filter(function(x){return x.l});if(!L.length)M.push('Diller');
+ $('rv_lg').innerHTML=L.length?L.map(function(x){return '<span class="ch2">'+esc(langTxt(x))+'</span>'}).join(''):u('Dil bilgisi yok');
+ var rr=[].filter.call($('e_rr').querySelectorAll('input'),function(i){return i.checked}).map(function(i){return i.parentNode.textContent.trim()});
+ var W=[['Çalışma türü',selTxt('e_k')],['Güvenlik yetkisi',selTxt('e_cl')],['Başka ülkede çalışma hakkı',v('e_w')?selTxt('e_w')+(v('e_wc')?' ('+esc(v('e_wc'))+')':''):''],['Taşınmaya açık',v('e_r')?selTxt('e_r')+(rr.length?' ('+rr.join(', ')+')':''):'']];
+ W.forEach(function(w){if(!w[1]||/^Bilinmiyor/.test(w[1]))M.push(w[0])});
+ $('rv_wk').innerHTML='<div class="kv2">'+W.map(function(w){return '<div class="k">'+w[0]+'</div><div>'+(w[1]&&!/^Bilinmiyor/.test(w[1])?w[1]:u('Bilinmiyor'))+'</div>'}).join('')+'</div>';
+ $('rv_edu').innerHTML=EDU.length?EDU.map(function(o){return '<div class="ln"><b>'+esc(o.school||'?')+'</b>'+(o.field||o.degree?' · '+esc([o.degree,o.field].filter(Boolean).join(', ')):'')+(o.from||o.to?' <span class="muted">('+esc([o.from,o.to].filter(Boolean).join('–'))+')</span>':'')+'</div>'}).join(''):'<span class="muted">Kayıt yok.</span>';
+ var sk=v('e_s').split(',').map(function(x){return x.trim()}).filter(Boolean);
+ $('rv_sk').innerHTML=sk.length?sk.map(function(x){return '<span class="ch2">'+esc(x)+'</span>'}).join(''):u('Beceri yok');
+ $('rv_br').innerHTML=v('e_b')?'<div style="white-space:pre-wrap">'+esc(v('e_b'))+'</div>':'<span class="muted">Künye yok.</span>';
+ if(EXPOK&&!EXP.length)M.push('Deneyim');
+ $('e_sum').className='esum'+(M.length?' w':'');$('e_sum').textContent=M.length?'Eksik: '+M.join(', ')+'. Süreçlerde bunlar sorulur; biliyorsan buradan doldur.':'Bilgiler tamam.'}
+function edReset(){XED={};[].forEach.call(document.querySelectorAll('#dlg .sx'),function(x){x.classList.remove('ed')});[].forEach.call(document.querySelectorAll('#dlg [data-ed]'),function(a){a.textContent='Düzenle'})}
 function drawLangs(){var lo=function(v){var k=Object.keys(LGN);if(v&&k.indexOf(v)<0)k.push(v);return '<option value="">Dil seç</option>'+k.map(function(x){return '<option value="'+x+'"'+(x===v?' selected':'')+'>'+esc(LGN[x]||x.toUpperCase())+'</option>'}).join('')},vo=function(v){return '<option value="">Seviye</option>'+Object.keys(LVN).map(function(x){return '<option value="'+x+'"'+(x===v?' selected':'')+'>'+LVN[x]+'</option>'}).join('')};
  $('e_lg').innerHTML=LGS.length?LGS.map(function(o,i){return '<div class="lgr"><select data-lg="'+i+'" data-k="l">'+lo(o.l)+'</select><select data-lg="'+i+'" data-k="lvl">'+vo(o.lvl)+'</select><button type="button" class="ib" data-lgrm="'+i+'" title="Sil">×</button></div>'}).join(''):'<span class="muted">Dil bilgisi yok.</span>'}
 $('e_lgadd').onclick=function(){LGS.push({l:'',lvl:''});drawLangs()};
@@ -186,12 +218,14 @@ function lrow(l,i,o){var a=function(f,ph,v){return '<input data-l="'+l+'" data-i
  return '<div class="xr">'+a('role','Unvan / rol',o.role)+a('employer','Şirket / müşteri',o.employer)+a('from','Başlangıç (2019-03)',o.from)+a('to','Bitiş (2022-05 / present)',o.to)+'<button type="button" class="ib" data-rm="exp|'+i+'" title="Sil">×</button>'
   +'<input class="tc" data-l="exp" data-i="'+i+'" data-f="tech" placeholder="Teknolojiler (virgülle)" value="'+esc((o.tech||[]).join?o.tech.join(', '):o.tech||'')+'">'
   +'<textarea class="tc" rows="2" data-l="exp" data-i="'+i+'" data-f="bullets" placeholder="Projede yapılanlar (her satır bir madde)">'+esc(bl)+'</textarea></div>'}
-function drawLists(){$('e_exp').innerHTML=EXP.length?EXP.map(function(o,i){return lrow('exp',i,o)}).join(''):'<span class="muted">Kayıt yok.</span>';$('e_edu').innerHTML=EDU.length?EDU.map(function(o,i){return lrow('edu',i,o)}).join(''):'<span class="muted">Kayıt yok.</span>'}
+function drawLists(){$('e_exp').className='';$('e_exp').innerHTML=EXP.length?EXP.map(function(o,i){return XED[i]?lrow('exp',i,o).replace('<div class="xr">','<div class="xr"><div style="display:flex;grid-column:1/-1"><b style="font-size:13px">Deneyim düzenleniyor</b><a href="#" class="eb" data-xok="'+i+'">Tamam</a></div>'):xcard(o,i)}).join(''):'<span class="muted">Kayıt yok.</span>';rvAll();$('e_edu').innerHTML=EDU.length?EDU.map(function(o,i){return lrow('edu',i,o)}).join(''):'<span class="muted">Kayıt yok.</span>'}
 function listOut(l){return (l==='exp'?EXP:EDU).map(function(o){var r={};for(var k in o)r[k]=o[k];if(l==='exp'){r.tech=(typeof o.tech==='string'?o.tech.split(','):o.tech||[]).map(function(x){return String(x).trim()}).filter(Boolean);if(o.bullets!=null)r.bullets=(typeof o.bullets==='string'?o.bullets.split('\n'):o.bullets).map(function(x){return String(x).trim()}).filter(Boolean)}return r})}
 $('dlg').addEventListener('change',function(e){var t=e.target,g=t.getAttribute&&t.getAttribute('data-lg');if(g!=null&&LGS[+g])LGS[+g][t.getAttribute('data-k')]=t.value});
 $('dlg').addEventListener('input',function(e){var t=e.target,l=t.getAttribute&&t.getAttribute('data-l');if(!l)return;var a=l==='exp'?EXP:EDU,o=a[+t.getAttribute('data-i')];if(o)o[t.getAttribute('data-f')]=t.value});
-$('dlg').addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-lgrm]');if(g){LGS.splice(+g.getAttribute('data-lgrm'),1);drawLangs();return}var b=e.target.closest&&e.target.closest('[data-rm]');if(!b)return;var p=b.getAttribute('data-rm').split('|');(p[0]==='exp'?EXP:EDU).splice(+p[1],1);drawLists()});
-$('e_expadd').onclick=function(){if(!EXPOK)return;EXP.push({role:'',employer:'',from:'',to:'',tech:[]});drawLists()};
+$('dlg').addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-ed],[data-xed],[data-xok]');
+ if(c){e.preventDefault();if(c.hasAttribute('data-ed')){var sx=c.closest('.sx'),on=sx.classList.toggle('ed');c.textContent=on?'Tamam':'Düzenle';if(!on)rvAll()}else if(c.hasAttribute('data-xed')){XED[c.getAttribute('data-xed')]=1;drawLists()}else{delete XED[c.getAttribute('data-xok')];drawLists()}return}
+ var g=e.target.closest&&e.target.closest('[data-lgrm]');if(g){LGS.splice(+g.getAttribute('data-lgrm'),1);drawLangs();return}var b=e.target.closest&&e.target.closest('[data-rm]');if(!b)return;var p=b.getAttribute('data-rm').split('|');(p[0]==='exp'?EXP:EDU).splice(+p[1],1);XED={};drawLists()});
+$('e_expadd').onclick=function(e){e.preventDefault();if(!EXPOK)return;EXP.unshift({role:'',employer:'',from:'',to:'',tech:[]});var n={0:1};for(var k in XED)n[+k+1]=1;XED=n;drawLists()};
 $('e_eduadd').onclick=function(){if(!EXPOK)return;EDU.push({school:'',degree:'',field:'',from:'',to:''});drawLists()};
 function nextRev(){if(RQ.length&&!$('dlg').open){var id=RQ.shift();if(byId(id))candAct({getAttribute:function(k){return k==='data-i'?id:'edit'}});else nextRev()}}
 $('dlg').addEventListener('close',function(){setTimeout(nextRev,250)});
