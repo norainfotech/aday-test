@@ -216,7 +216,7 @@ function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki k
   $('jdb').innerHTML=fmtJD(d.job.desc);if(window.innerWidth>=760)$('jd').open=true;
   var R=d.reqs||[];$('reqs').innerHTML=R.map(function(r,i){return '<div class="req"><div class="t">'+esc(r)+'</div><div class="seg">'
    +'<label><input type="radio" name="r'+i+'" value="ok"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
-   +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Knowhow seviyesinde</span><span class="en">Know-how level</span></span></label>'
+   +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Temel düzeyde</span><span class="en">Basic level</span></span></label>'
    +'<label><input type="radio" name="r'+i+'" value="none"><span class="n"><span class="tr">Hiç yok</span><span class="en">None</span></span></label></div></div>'}).join('');
   if(!R.length)$('reqs').classList.add('hide');
   var p=d.pre||{};if(p.emp)setRadio('emp',p.emp);if(p.av)setRadio('av',p.av);if(p.rl)setRadio('rl',p.rl);
