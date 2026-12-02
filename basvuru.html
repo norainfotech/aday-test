@@ -99,17 +99,15 @@ textarea{min-height:76px;resize:vertical}
   <h1 id="jt"></h1>
   <div class="facts" id="jf"></div>
   <div id="closed" class="note hide"><span class="tr">Bu pozisyon kapanmış olabilir. Yine de bilgilerinizi bırakırsanız uygun ilanlarda sizinle iletişime geçebiliriz.</span><span class="en">This role may be closed. You can still leave your details so we can contact you about suitable roles.</span></div>
-  <p class="intro tr">İlanı inceleyip aşağıdaki bilgileri doldurmanızı rica ederiz. Bu pozisyon size uygun olmasa da bilgileriniz, uygun ilanlar çıktığında sizinle iletişime geçebilmemiz için kaydedilir.</p>
-  <p class="intro en">Please review the role and fill in the details below. Even if this role is not a fit, your details are kept so we can contact you when a suitable role comes up.</p>
-  <details class="jd" id="jd"><summary><span class="tr">İlan detayları</span><span class="en">Role details</span></summary><div id="jdb"></div></details>
+  <details class="jd hide" id="jd"><summary><span class="tr">İlan detayları</span><span class="en">Role details</span></summary><div id="jdb"></div></details>
  </section>
 
  <form id="f" novalidate class="hide">
  <section class="sec">
-  <div class="sh"><span class="num">1</span><h2><span class="tr">Teknik uygunluk</span><span class="en">Technical fit</span></h2></div>
-  <p class="hint"><span class="tr">İlandaki aranan nitelikleri ne ölçüde karşılıyorsunuz?</span><span class="en">How well do you meet the requirements of this role?</span></p>
+  <div class="sh"><span class="num">1</span><h2><span class="tr">Teknik gereksinimler</span><span class="en">Technical requirements</span></h2></div>
   <div class="reqs" id="reqs"></div>
-  <div class="opts big" style="margin-top:14px">
+  <p class="ql" id="qh" style="margin:18px 0 10px"><span class="tr">Bu gereksinimleri ne ölçüde karşılıyorsunuz?</span><span class="en">How well do you meet these requirements?</span></p>
+  <div class="opts big">
    <label class="opt"><input type="radio" name="fit" value="full"><span><span class="tr">Tamamen</span><span class="en">Fully</span><small class="tr">Tümünü karşılıyorum</small><small class="en">I meet all of them</small></span></label>
    <label class="opt"><input type="radio" name="fit" value="part"><span><span class="tr">Kısmen</span><span class="en">Partly</span><small class="tr">Bazılarını karşılıyorum</small><small class="en">I meet some of them</small></span></label>
    <label class="opt"><input type="radio" name="fit" value="no"><span><span class="tr">Hayır</span><span class="en">No</span><small class="tr">Bu ilana uymuyorum</small><small class="en">Not a fit for me</small></span></label>
@@ -216,8 +214,8 @@ function setRadio(n,v){var e=document.querySelector('input[name="'+n+'"][value="
 function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki kullanın.','This link is not valid. Please use the link you received.');return}
  api({action:'load'}).then(function(d){if(!d.ok){stat('Bu link geçersiz ya da süresi dolmuş.','This link is not valid or has expired.');return}
   D=d;lang(d.lang||(/^tr/i.test(navigator.language||'')?'tr':'en'));drawHero();
-  D=d;$('jdb').innerHTML=fmtJD(d.job.desc,(d.reqs||[]).length>0);if(window.innerWidth>=760)$('jd').open=true;
-  var R=d.reqs||[];$('reqs').innerHTML=R.map(function(r,i){return '<div class="req"><div class="t">'+esc(r)+'</div><div class="seg">'
+  D=d;if(!(d.reqs||[]).length){$('jdb').innerHTML=fmtJD(d.job.desc,false);$('jd').classList.remove('hide');if(window.innerWidth>=760)$('jd').open=true;$('qh').innerHTML='<span class="tr">İlandaki teknik gereksinimleri ne ölçüde karşılıyorsunuz?</span><span class="en">How well do you meet the technical requirements of this role?</span>'}
+  var R=d.reqs||[],RT=(d.reqs_tr||[]).length===R.length?d.reqs_tr:R;$('reqs').innerHTML=R.map(function(r,i){return '<div class="req"><div class="t"><span class="tr">'+esc(RT[i])+'</span><span class="en">'+esc(r)+'</span></div><div class="seg">'
    +'<label><input type="radio" name="r'+i+'" value="ok"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
    +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Temel düzeyde</span><span class="en">Basic level</span></span></label>'
    +'<label><input type="radio" name="r'+i+'" value="none"><span class="n"><span class="tr">Hiç yok</span><span class="en">None</span></span></label></div></div>'}).join('');
@@ -260,7 +258,7 @@ function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');retu
 function vals(n){return [].map.call(document.querySelectorAll('input[name="'+n+'"]:checked'),function(e){return e.value})}
 function err(tr,en,el){$('err').innerHTML='<span class="tr">'+tr+'</span><span class="en">'+en+'</span>';$('err').classList.remove('hide');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
 $('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),emp=val('emp');
- if(!fit)return err('Teknik uygunluk sorusunu yanıtlayın.','Please answer the technical fit question.',document.querySelector('input[name=fit]').closest('.sec'));
+ if(!fit)return err('Teknik gereksinimler sorusunu yanıtlayın.','Please answer the technical fit question.',document.querySelector('input[name=fit]').closest('.sec'));
  if(!emp)return err('Çalışma türünü seçin.','Please choose an employment type.',document.querySelector('input[name=emp]').closest('.q'));
  if(!val('av'))return err('Ne zaman başlayabileceğinizi seçin.','Please choose when you could start.',document.querySelector('input[name=av]').closest('.q'));
  if(!UP)return err('Göndermek için CV\'nizi ekleyin.','Please add your CV to submit.',$('dz'));
