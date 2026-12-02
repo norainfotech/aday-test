@@ -32,9 +32,10 @@ details.jd summary{cursor:pointer;font-weight:600;color:#153A72;list-style:none;
 details.jd summary::-webkit-details-marker{display:none}
 details.jd summary:after{content:"";width:8px;height:8px;border-right:2px solid #153A72;border-bottom:2px solid #153A72;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
 details.jd[open] summary:after{transform:rotate(-135deg);margin-top:4px}
-.jd h4{margin:16px 0 6px;font-size:14px;color:#153A72;text-transform:uppercase;letter-spacing:.04em}
+.jd h4{margin:16px 0 6px;font-size:15px;color:#153A72}
 .jd ul{margin:0;padding-left:20px;font-size:15px;color:#24344D}.jd li{margin:3px 0}
 .jd p{margin:8px 0;font-size:15px;color:#24344D}
+.kv3{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:6px 0 10px;font-size:15px;color:#24344D}.kv3 .k{color:#5B6B82}
 .sec{background:#fff;border:1px solid #EAEDF2;border-radius:16px;padding:22px 24px;margin-top:16px}
 .sh{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 .num{flex:none;width:28px;height:28px;border-radius:50%;background:#153A72;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
@@ -54,7 +55,8 @@ h2{font-size:18px;margin:0}
 .big .opt small{font-weight:400;color:#5B6B82;font-size:13px}
 .reqs{margin-top:14px;border:1px solid #EAEDF2;border-radius:12px;overflow:hidden}
 .req{padding:12px 14px;border-top:1px solid #EEF0F4}.req:first-child{border-top:0}
-.req .t{font-size:14.5px;margin-bottom:8px}
+.req .t{font-size:14.5px}#reqs.rate .req .t{margin-bottom:8px}#reqs:not(.rate) .seg{display:none!important}
+#reqs:not(.rate) .req{padding:9px 14px 9px 32px;position:relative}#reqs:not(.rate) .req:before{content:"";position:absolute;left:15px;top:17px;width:6px;height:6px;border-radius:50%;background:#153A72}
 .seg{display:inline-flex;flex-wrap:wrap;background:#F3F5F8;border-radius:10px;padding:3px;gap:2px}
 .seg label{position:relative}.seg input{position:absolute;opacity:0}
 .seg label>span{display:block;padding:6px 12px;border-radius:8px;font-size:13.5px;cursor:pointer;color:#3B4A60;user-select:none}
@@ -106,13 +108,13 @@ textarea{min-height:76px;resize:vertical}
  <section class="sec">
   <div class="sh"><span class="num">1</span><h2><span class="tr">Teknik uygunluk</span><span class="en">Technical fit</span></h2></div>
   <p class="hint"><span class="tr">İlandaki aranan nitelikleri ne ölçüde karşılıyorsunuz?</span><span class="en">How well do you meet the requirements of this role?</span></p>
-  <div class="opts big">
+  <div class="reqs" id="reqs"></div>
+  <div class="opts big" style="margin-top:14px">
    <label class="opt"><input type="radio" name="fit" value="full"><span><span class="tr">Tamamen</span><span class="en">Fully</span><small class="tr">Tümünü karşılıyorum</small><small class="en">I meet all of them</small></span></label>
    <label class="opt"><input type="radio" name="fit" value="part"><span><span class="tr">Kısmen</span><span class="en">Partly</span><small class="tr">Bazılarını karşılıyorum</small><small class="en">I meet some of them</small></span></label>
    <label class="opt"><input type="radio" name="fit" value="no"><span><span class="tr">Hayır</span><span class="en">No</span><small class="tr">Bu ilana uymuyorum</small><small class="en">Not a fit for me</small></span></label>
   </div>
   <div id="part" class="hide">
-   <div class="reqs" id="reqs"></div>
    <div class="q"><div class="ql"><span class="tr">Eklemek istediğiniz not</span><span class="en">Anything to add</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea id="note"></textarea></div>
   </div>
   <div id="nofit" class="note hide"><span class="tr">Teşekkürler. Lütfen formu yine de tamamlayın; bilgilerinize uygun bir ilan çıktığında sizinle iletişime geçelim.</span><span class="en">Thank you. Please still complete the form so we can contact you when a suitable role comes up.</span></div>
@@ -181,15 +183,16 @@ $('ltr').onclick=function(){lang('tr')};$('len').onclick=function(){lang('en')};
 function T(tr,en){return document.documentElement.lang==='en'?en:tr}
 function api(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({k:K},b))}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function stat(tr,en){$('st').innerHTML='<p style="margin:6px 0;font-size:16px"><span class="tr">'+tr+'</span><span class="en">'+en+'</span></p>';$('st').classList.remove('hide')}
-function fmtJD(t){t=String(t||'').replace(/\r/g,'').trim();if(!t)return '';
+var SKIPK=/^(profile request|location|work ?mode|mode|period|duration|start( date)?|end( date)?|languages?( required)?|language requirements?|contract( type)?|employment( type)?|positions?( requested)?|number of positions|rate|daily rate|budget)$/i,REQK=/^(mandatory|required|requirements|must[ -]have|preferred|nice[ -]to[ -]have|desired|qualifications|key skills|skills required|required skills)/i;
+function fmtJD(t,hr){t=String(t||'').replace(/\r/g,'').trim();if(!t)return '';var tl=String((D&&D.job&&D.job.title)||'').toLowerCase(),sk=false;
  var kv=[],out=[],ul=null,flush=function(){if(ul){out.push('<ul>'+ul.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');ul=null}};
  if((t.match(/\n/g)||[]).length>=3){t.split(/\n\s*\n/).forEach(function(bl){var L=bl.split('\n').map(function(x){return x.trim().replace(/^[-•*·▪●–]\s*/,'')}).filter(Boolean);if(!L.length)return;
-   if(L.length>1){out.push('<ul>'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');return}
-   var l=L[0],m=l.match(/^([^:]{1,30}):\s*(.{1,90})$/);if(m&&!/[.!?]$/.test(m[2])){kv.push('<div class="k">'+esc(m[1])+'</div><div>'+esc(m[2])+'</div>');return}
-   if(l.length<70&&!/[.!?]$/.test(l))out.push('<h4>'+esc(l.replace(/:$/,''))+'</h4>');else out.push('<p>'+esc(l)+'</p>')});
+   if(sk&&L.length>1)return;if(L.length>1){out.push('<ul>'+L.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>');return}
+   var l=L[0],m=l.match(/^([^:]{1,30}):\s*(.{1,90})$/);if(m&&SKIPK.test(m[1].trim()))return;if(m&&!/[.!?]$/.test(m[2])){kv.push('<div class="k">'+esc(m[1])+'</div><div>'+esc(m[2])+'</div>');return}
+   if(l.length<70&&!/[.!?]$/.test(l)){sk=!!hr&&REQK.test(l);if(!sk)out.push('<h4>'+esc(l.replace(/:$/,''))+'</h4>')}else out.push('<p>'+esc(l)+'</p>')});
   return '<div class="jd">'+(kv.length?'<div class="kv3">'+kv.join('')+'</div>':'')+out.join('')+'</div>'}
  t.split(/(?:\.|;)\s+(?=[A-ZÇĞİÖŞÜ][^.:;]{1,40}:\s)/).forEach(function(seg){seg=seg.trim().replace(/\.$/,'');var m=seg.match(/^([^:]{1,40}):\s*([\s\S]*)$/);
-  if(!m){out.push('<p>'+esc(seg)+'.</p>');return}var k=m[1].trim(),v=m[2].trim(),it=v.split(/;\s*/).filter(Boolean);
+  if(!m){if(tl&&seg.toLowerCase().indexOf(tl)>=0&&seg.length<tl.length+40)return;out.push('<p>'+esc(seg)+'.</p>');return}var k=m[1].trim(),v=m[2].trim(),it=v.split(/;\s*/).filter(Boolean);if(SKIPK.test(k)||(hr&&REQK.test(k)))return;
   if(it.length>=2){out.push('<h4>'+esc(k)+'</h4><ul>'+it.map(function(x){return '<li>'+esc(x.charAt(0).toUpperCase()+x.slice(1))+'</li>'}).join('')+'</ul>')}
   else if(v.length<=90)kv.push('<div class="k">'+esc(k)+'</div><div>'+esc(v)+'</div>');
   else out.push('<h4>'+esc(k)+'</h4><p>'+esc(v.charAt(0).toUpperCase()+v.slice(1))+'.</p>')});
@@ -213,7 +216,7 @@ function setRadio(n,v){var e=document.querySelector('input[name="'+n+'"][value="
 function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki kullanın.','This link is not valid. Please use the link you received.');return}
  api({action:'load'}).then(function(d){if(!d.ok){stat('Bu link geçersiz ya da süresi dolmuş.','This link is not valid or has expired.');return}
   D=d;lang(d.lang||(/^tr/i.test(navigator.language||'')?'tr':'en'));drawHero();
-  $('jdb').innerHTML=fmtJD(d.job.desc);if(window.innerWidth>=760)$('jd').open=true;
+  D=d;$('jdb').innerHTML=fmtJD(d.job.desc,(d.reqs||[]).length>0);if(window.innerWidth>=760)$('jd').open=true;
   var R=d.reqs||[];$('reqs').innerHTML=R.map(function(r,i){return '<div class="req"><div class="t">'+esc(r)+'</div><div class="seg">'
    +'<label><input type="radio" name="r'+i+'" value="ok"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
    +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Temel düzeyde</span><span class="en">Basic level</span></span></label>'
@@ -226,7 +229,7 @@ function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki k
   if(d.submitted)stat('Bilgilerinizi daha önce gönderdiniz, teşekkürler. Değişiklik varsa formu güncelleyip yeniden gönderebilirsiniz.','You have already submitted your details, thank you. If anything has changed, you can update the form and submit again.');
   $('hero').classList.remove('hide');$('f').classList.remove('hide')}).catch(function(){stat('Bağlantı hatası. Lütfen sayfayı yenileyin.','Connection error. Please reload the page.')})}
 document.addEventListener('change',function(e){var t=e.target;
- if(t.name==='fit'){$('part').classList.toggle('hide',t.value!=='part');$('nofit').classList.toggle('hide',t.value!=='no')}
+ if(t.name==='fit'){$('part').classList.toggle('hide',t.value!=='part');$('reqs').classList.toggle('rate',t.value==='part');$('nofit').classList.toggle('hide',t.value!=='no')}
  if(t.name==='emp'){$('q_day').classList.toggle('hide',t.value==='permanent');$('q_mon').classList.toggle('hide',t.value==='contract')}
  if(t.id==='cvf'&&t.files.length)upload(t.files[0])});
 function lvlSel(v,i){return '<select data-lv="'+i+'">'+Object.keys(LVN).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+LVN[k][document.documentElement.lang==='en'?1:0]+'</option>'}).join('')+'</select>'}
