@@ -415,7 +415,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  var h='<div class="card dh1"><div class="row" style="flex-wrap:wrap;gap:6px"><a href="#" class="cl2" data-ctog="1">'+esc(p0.client||'Müşteri')+' '+(UI.cl?'▾':'▸')+'</a>'
   +(cl.kind?chip(KINDL[cl.kind]):'')+(ccn?chip(ccn):'')+chip('B2B: '+(cl.b2b==='evet'?'Kabul ediyor':cl.b2b==='hayir'?'Kabul etmiyor':'Bilinmiyor'),cl.b2b==='evet'?'ok':cl.b2b==='hayir'?'no':'unk')
   +(mc?'<span class="chip">'+esc(mc.name)+(ch?' · '+ch:'')+(la&&due(la)?' <b style="color:#b42318">· Takip</b>':'')+'</span>':chip('Muhatap yok','unk'))
-  +'<div class="sp"></div><button id="b_ai">AI Analiz</button><button class="sec" id="b_new">+ Aksiyon</button></div>'
+  +'<div class="sp"></div><button class="sec" id="b_new">+ Aksiyon</button></div>'
   +(UI.cl?clPanel():'')
   +'<h2 class="dti2">'+esc(shortRoles(RL())||'Rol yok')+'<span class="dpn">'+esc(d.pno)+'</span><a href="#" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>';
  var live=d.procs,C=stCount(live),J=JB(),CH=J.map(jchips),keys=[],com={};CH.forEach(function(L){L.forEach(function(x){if(keys.indexOf(x[0])<0)keys.push(x[0])})});
@@ -798,8 +798,9 @@ $('b_upd').onclick=function(){var b=this,t0=Date.now();b.disabled=true;b.textCon
  Promise.all([call({action:'poll'},'mail-in').catch(function(){return {error:'bağlantı'}}),liQuick()]).then(function(r){var m=r[0],l=r[1],parts=[];
   parts.push(m&&m.ok?'Mail: '+(m.replies?m.replies+' cevap':'yeni cevap yok'):'Mail: kontrol edilemedi');
   parts.push(l.skip?'LinkedIn: eklentiye ulaşılamadı (sürüm 1.0.6 gerekli)':l.err?'LinkedIn: '+l.err:'LinkedIn: '+(l.msg||'tamam'));
-  $('upd_m').textContent=parts.join(' · ')+' · '+hm(new Date())+' ('+Math.round((Date.now()-t0)/1000)+' sn)';
-  return (CUR?refresh():loadList()).then(liStatus)}).then(function(){b.disabled=false;b.textContent='Güncelle'},function(){b.disabled=false;b.textContent='Güncelle'})};
+  // açık süreç varsa AI Fikir, eksik bilgiler ve öneriler de yenilenir
+  var ai=CUR?($('upd_m').textContent=parts.join(' · ')+' · AI Fikir güncelleniyor…',call({action:'plan',process_no:CUR.pno}).then(function(j){parts.push(j&&j.ok?'AI Fikir güncellendi':'AI Fikir güncellenemedi')},function(){parts.push('AI Fikir güncellenemedi')})):Promise.resolve();
+  return ai.then(function(){$('upd_m').textContent=parts.join(' · ')+' · '+hm(new Date())+' ('+Math.round((Date.now()-t0)/1000)+' sn)';return (CUR?refresh():loadList()).then(liStatus)})}).then(function(){b.disabled=false;b.textContent='Güncelle'},function(){b.disabled=false;b.textContent='Güncelle'})};
 $('dc_mail').onclick=function(){var to=$('dc_to').value.trim(),b=this;if(!/@/.test(to)){alert('Alıcı e-posta adresi gerekli.');return}if(!$('dc_sub').value.trim()||!$('dc_body').value.trim()){alert('Konu ve metin gerekli.');return}if(!docOk())return;
  if(!confirm(to+' adresine kerem@norainfotech.com adresinden'+(CMP.kind==='belge'?' ekiyle birlikte':'')+' gönderilsin mi?'))return;
  b.disabled=true;b.textContent='Gönderiliyor…';
