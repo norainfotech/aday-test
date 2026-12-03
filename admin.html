@@ -80,7 +80,7 @@ dialog.ask{border:0;border-radius:14px;padding:22px 22px 16px;width:min(420px,92
 
  <div class="card"><h2>Aday / İlan ara</h2>
   <div class="fb"><input id="q" placeholder="Aday / ilan ara…" title="Aday adı, başlık, beceri veya ilan başlığı / şirket" style="flex:1;min-width:200px;max-width:420px">
-   <select id="st" title="Üç kritere (Teknik, Konum, Dil) göre durum"><option value="hazir" selected>Hazır (3/3 uygun)</option><option value="dogrulanmali">Doğrulanmalı (bilinmeyen var)</option><option value="kismen">Kısmen</option><option value="elendi">Elendi (uygun değil)</option><option value="tumu">Tümü (elenmeyenler)</option></select>
+   <select id="st" title="Dört kritere (Teknik, Konum, Dil, Tür) göre durum"><option value="tumu">Tümü (elenmeyenler)</option><option value="dogrulanmali">Doğrulanmalı (bilinmeyen var)</option><option value="kismen">Kısmen uygun</option><option value="hazir" selected>Hazır (4/4 uygun)</option><option value="elendi">Elendi (uymayan var)</option></select>
    <select id="emp" title="Yalnız süzgeç; iş türü belli olmayanlar her iki seçimde de görünür"><option value="any">Tüm iş türleri</option><option value="contract">Sözleşmeli</option><option value="permanent">Kadrolu</option></select>
    <span class="fb" style="margin-left:auto"><button id="mm" title="Adaylarla eşleşen ilanları göster">Eşleşmeleri bul</button><button class="sec" id="mu" title="Hiçbir adayla eşleşmeyen açık ilanları göster: aday havuzunda neye ihtiyaç var?">Eşleşmesiz ilanları bul</button></span></div>
   <div class="fb hide" id="uf2" style="margin-top:8px"><select id="uprod" title="Ürün / alan"></select><select id="uctry" title="Ülke"></select><select id="ureason" title="Neden eşleşmedi?"></select></div>
