@@ -517,17 +517,27 @@ details.acct .in{padding-top:18px}
     return load(true).then(function(){step=1;applyParsed(p,wasNew);render()})})
    .catch(function(){setBusy(false);say('m-up','network')})}
  function applyParsed(p,wasNew){
-  var f=$('f-prof'),n=0;
-  FIELDS.forEach(function(k){var v=p[k];if(v==null||v==='')return;
-   if(wasNew){if(String(f[k].value)===String(v)){markAuto(k,true);n++}}
-   else if(String(f[k].value).trim()===''){f[k].value=v;markAuto(k,true);n++}});
-  if(p.skills&&p.skills.length){
+  var f=$('f-prof'),n=0,D=[],FL={full_name:['Ad soyad','Full name'],phone:['Telefon','Phone'],country:['Ülke','Country'],headline:['Başlık','Headline'],years_experience:['Deneyim (yıl)','Experience (years)']};
+  FIELDS.forEach(function(k){var v=p[k];if(v==null||v==='')return;var cur=String(f[k].value).trim();
+   if(wasNew){if(cur===String(v)){markAuto(k,true);n++}}
+   else if(cur===''){f[k].value=v;markAuto(k,true);n++}
+   else if(cur.toLocaleLowerCase('tr')!==String(v).trim().toLocaleLowerCase('tr'))D.push({k:k,v:String(v),c:cur})});
+  // yeni CV'de olup profilde olmayan beceriler eklenir
+  var ns=[];if(p.skills&&p.skills.length){
    if(wasNew){markAuto('skills',true);n++}
-   else if(!skills.length){skills=p.skills.slice();renderTags();markAuto('skills',true);n++}}
+   else{var low=skills.map(function(x){return String(x).toLocaleLowerCase('tr')});ns=p.skills.filter(function(x){return low.indexOf(String(x).toLocaleLowerCase('tr'))<0});if(ns.length){skills=skills.concat(ns);renderTags();markAuto('skills',true);n++}}}
   var nt=$('note'),t=$('note-t');nt.hidden=false;
   var sub=b('Tüm iş bulma süreçleri bu bilgilerle ilerleyecektir. Bir hata varsa şimdi düzeltin.','All job-matching processes will proceed with this information. If anything is wrong, please correct it now.');
-  t.innerHTML=n?sub+'<br>'+b('CV’nizden '+n+' alanı okuduk.','We read '+n+' fields from your CV.')
-   :sub+'<br>'+b('CV’nizi aldık ancak bilgileri otomatik okuyamadık; lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically; please fill in the fields and save.')}
+  var h=sub;
+  if(n)h+='<br>'+b('CV’nizden '+n+' alanı doldurduk'+(ns.length?' ('+ns.length+' yeni beceri eklendi)':'')+'.','We filled '+n+' fields from your CV'+(ns.length?' ('+ns.length+' new skills added)':'')+'.');
+  if(D.length){h+='<br>'+b('Yeni CV’nizde '+D.length+' bilgi profilinizdekinden farklı. Güncellemek istediklerinizi seçin:','Your new CV differs from your profile in '+D.length+' items. Choose what to update:')
+   +'<div class="cvd">'+D.map(function(d,i){return '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-weight:400"><input type="checkbox" data-cvd="'+i+'" checked style="width:auto;margin-top:3px"><span><b>'+b(FL[d.k][0],FL[d.k][1])+':</b> '+esc(d.c)+' → '+esc(d.v)+'</span></label>'}).join('')
+   +'<button type="button" class="btn2 sm" id="cvd-ok" style="margin-top:8px">'+b('Seçilenleri forma al','Apply selected')+'</button></div>'}
+  if(!n&&!D.length)h+='<br>'+b('Yeni CV’nizdeki bilgiler profilinizle aynı; değişiklik yok.','The details in your new CV match your profile; nothing changed.');
+  if(!n&&!D.length&&wasNew)h=sub+'<br>'+b('CV’nizi aldık ancak bilgileri otomatik okuyamadık; lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically; please fill in the fields and save.');
+  t.innerHTML=h;
+  var ok=$('cvd-ok');if(ok)ok.addEventListener('click',function(){var m=0;[].forEach.call(t.querySelectorAll('[data-cvd]'),function(c){if(!c.checked)return;var d=D[+c.getAttribute('data-cvd')];f[d.k].value=d.v;markAuto(d.k,true);m++});
+   t.querySelector('.cvd').innerHTML=b(m+' bilgi forma alındı; kontrol edip Kaydet’e basın.',m+' items applied; review and press Save.')})}
  $('dz-btn').addEventListener('click',function(){$('dz-file').click()});
  $('cv-change').addEventListener('click',function(){replacing=true;render();$('dz-file').click()});
  $('dz-file').addEventListener('change',function(){var fl=this.files[0];this.value='';handleFile(fl)});
