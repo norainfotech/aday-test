@@ -294,10 +294,10 @@ details.acct .in{padding-top:18px}
 <section class="pp" id="s2" hidden aria-labelledby="h2s">
 <h2 id="h2s"><span class="tr">Tercihleriniz</span><span class="en">Your preferences</span></h2>
 <form id="f-pref" novalidate>
-<div class="q" role="group"><div class="qt"><span class="tr">Çalışma şekli</span><span class="en">Engagement type</span></div><div class="chs">
+<div class="q" role="group"><div class="qt"><span class="tr">Çalışma türü</span><span class="en">Employment type</span></div><div class="chs">
 <label class="ch"><input type="checkbox" name="kind" value="contract"><span><span class="tr">Sözleşmeli</span><span class="en">Contract</span></span></label>
 <label class="ch"><input type="checkbox" name="kind" value="permanent"><span><span class="tr">Kadrolu</span><span class="en">Permanent employee</span></span></label></div></div>
-<div class="q" role="group"><div class="qt"><span class="tr">Çalışma modeli</span><span class="en">Work model</span></div><div class="chs">
+<div class="q" role="group"><div class="qt"><span class="tr">Çalışma şekli</span><span class="en">Work mode</span></div><div class="chs">
 <label class="ch"><input type="checkbox" name="work" value="remote"><span><span class="tr">Uzaktan</span><span class="en">Remote</span></span></label>
 <label class="ch"><input type="checkbox" name="work" value="hybrid"><span><span class="tr">Hibrit</span><span class="en">Hybrid</span></span></label>
 <label class="ch"><input type="checkbox" name="work" value="onsite"><span><span class="tr">Ofiste</span><span class="en">On-site</span></span></label></div></div>
@@ -402,7 +402,7 @@ details.acct .in{padding-top:18px}
   save_failed:['Kaydedilemedi. Lütfen daha sonra tekrar deneyin.','Could not save. Please try again later.'],
   lang_incomplete:['Lütfen her dil için konuşma, okuma ve yazma seviyesini seçin.','Please choose speaking, reading and writing levels for each language.'],
   travel_freq_required:['Seyahat edebiliyorsanız lütfen sıklığı seçin.','If you can travel, please choose how often.'],
-  choose_required:['Çalışma şekli ve müsaitlik seçin.','Choose engagement type and availability.'],
+  choose_required:['Çalışma türü ve müsaitlik seçin.','Choose employment type and availability.'],
   deleted:['Hesabınız ve verileriniz silindi.','Your account and data were deleted.'],
   delete_failed:['Silinemedi. Lütfen tekrar deneyin.','Could not delete. Please try again.']};
  function tx(k){var v=T[k]||T.generic;return v[L()]}
@@ -565,15 +565,19 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
  $('f-pref').addEventListener('change',function(e){var t=e.target;
   if(t.name==='kind')syncRate();if(t.name==='tdom'||t.name==='tint')syncTrv();
   if(t.name==='countries'&&t.checked){var any=t.value==='ANY';[].forEach.call($('f-pref').querySelectorAll('input[name=countries]'),function(i){if(i!==t&&(any||i.value==='ANY'))i.checked=false})}});
+ function ekind(p){return p.emp_pref==='both'?'any':(p.emp_pref||p.kind)}
+ function erate(p){var k=ekind(p),r=k==='contract'?(p.rate_day||p.salary_month):(p.salary_month||p.rate_day);return r?{amount:r.amount,cur:r.cur,day:r===p.rate_day}:(p.rate_amount!=null?{amount:p.rate_amount,cur:p.rate_cur,day:p.rate_period==='day'}:null)}
+ var CEFR={native:'N',fluent:'C1',working:'B2',basic:'A2'};
+ function elangs(p){return (Array.isArray(p.langs)?p.langs:[]).map(function(x){if(x&&!x.sp&&x.lvl){var c=CEFR[x.lvl]||'B2';return {l:x.l,sp:c,rd:c,wr:c}}return x})}
  function fillPrefs(){
-  var p=cand.prefs||{},f=$('f-pref');
-  [].forEach.call(f.querySelectorAll('input[name=kind]'),function(i){i.checked=p.kind==='any'||p.kind===i.value});
+  var p=cand.prefs||{},f=$('f-pref'),ek=ekind(p),er=erate(p);
+  [].forEach.call(f.querySelectorAll('input[name=kind]'),function(i){i.checked=ek==='any'||ek===i.value});
   [].forEach.call(f.querySelectorAll('input[name=availability]'),function(i){i.checked=p.availability===i.value});
-  [].forEach.call(f.querySelectorAll('input[name=work]'),function(i){i.checked=(p.work||[]).indexOf(i.value)>-1});
+  [].forEach.call(f.querySelectorAll('input[name=work]'),function(i){i.checked=(p.modes||p.work||[]).indexOf(i.value)>-1});
   var cs=Array.isArray(p.countries)?p.countries:[];
   [].forEach.call(f.querySelectorAll('input[name=countries]'),function(i){i.checked=cs.indexOf(i.value)>-1});
-  $('langs').parentNode.appendChild($('lang-add'));$('langs').innerHTML='';(Array.isArray(p.langs)&&p.langs.length?p.langs:[{}]).forEach(addLang);
-  f.rate_amount.value=p.rate_amount==null?'':p.rate_amount;f.rate_cur.value=p.rate_cur||'EUR';
+  $('langs').parentNode.appendChild($('lang-add'));$('langs').innerHTML='';(elangs(p).length?elangs(p):[{}]).forEach(addLang);
+  f.rate_amount.value=er?er.amount:'';f.rate_cur.value=(er&&er.cur)||'EUR';
   [].forEach.call(f.querySelectorAll('input[name=tdom]'),function(i){i.checked=p.travel_dom!=null&&(p.travel_dom?'yes':'no')===i.value});
   [].forEach.call(f.querySelectorAll('input[name=tint]'),function(i){i.checked=p.travel_int!=null&&(p.travel_int?'yes':'no')===i.value});
   [].forEach.call(f.querySelectorAll('input[name=tfdom]'),function(i){i.checked=p.travel_dom_freq===i.value});
@@ -602,8 +606,8 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
  function renderDyn(){
   var p=(cand&&cand.prefs)||{};if(!p.done_at){$('sum').hidden=true;return}
   var parts=[];
-  if(KINDC[p.kind])parts.push(b(KINDC[p.kind][0],KINDC[p.kind][1]));
-  (p.work||[]).forEach(function(w){if(WORK[w])parts.push(b(WORK[w][0],WORK[w][1]))});
+  var ek=ekind(p);if(KINDC[ek])parts.push(b(KINDC[ek][0],KINDC[ek][1]));
+  (p.modes||p.work||[]).forEach(function(w){if(WORK[w])parts.push(b(WORK[w][0],WORK[w][1]))});
   if(Array.isArray(p.countries)&&p.countries.length)parts.push(p.countries.map(function(c){return nm(CTRY,c)}).join(', '));
   if(AV[p.availability])parts.push(b(AV[p.availability][0],AV[p.availability][1]));
   $('sum-t').innerHTML='<a id="sum-e" role="button" tabindex="0"><strong>'+b('Tercihleriniz','Your preferences')+':</strong></a> '+parts.join(' · ');$('sum').hidden=false}
@@ -795,11 +799,12 @@ var SEL=null,TAB='det',LIST=[];
   var c=cand||{},p=c.prefs||{};
   $('pv-1').innerHTML=row(b('Ad soyad','Full name'),esc(c.full_name))+row(b('E-posta','Email'),esc(c.email))+row(b('Telefon','Phone'),esc(c.phone))+row(b('Ülke','Country'),esc(c.country))+row(b('Güncel unvan','Current title'),esc(c.headline))+row(b('Deneyim','Experience'),c.years_experience==null?'':esc(c.years_experience)+b(' yıl',' years'))+row(b('Yetkinlikler','Skills'),esc((c.skills||[]).join(', ')));
   var h='';
-  if(KINDC[p.kind])h+=row(b('Çalışma şekli','Engagement'),b(KINDC[p.kind][0],KINDC[p.kind][1]));
-  if((p.work||[]).length)h+=row(b('Çalışma modeli','Work model'),p.work.map(function(w){return WORK[w]?b(WORK[w][0],WORK[w][1]):''}).join(', '));
+  var ek=ekind(p),er=erate(p),md=p.modes||p.work||[];
+  if(KINDC[ek])h+=row(b('Çalışma türü','Employment type'),b(KINDC[ek][0],KINDC[ek][1]));
+  if(md.length)h+=row(b('Çalışma şekli','Work mode'),md.map(function(w){return WORK[w]?b(WORK[w][0],WORK[w][1]):''}).join(', '));
   if(AV[p.availability])h+=row(b('Müsaitlik','Availability'),b(AV[p.availability][0],AV[p.availability][1]));
   if(Array.isArray(p.countries)&&p.countries.length)h+=row(b('Ülkeler','Countries'),p.countries.map(function(x){return nm(CTRY,x)}).join(', '));
-  if(p.rate_amount!=null)h+=row(b(p.rate_period==='day'?'Günlük ücret':'Aylık ücret',p.rate_period==='day'?'Daily rate':'Monthly salary'),esc(p.rate_amount)+' '+esc(CUR[p.rate_cur]||p.rate_cur||''));
+  if(er)h+=row(b(er.day?'Günlük ücret':'Aylık ücret',er.day?'Daily rate':'Monthly salary'),esc(er.amount)+' '+esc(CUR[er.cur]||er.cur||''));
   if(Array.isArray(p.langs)&&p.langs.length)h+=row(b('Diller','Languages'),p.langs.map(function(x){return nm(LANG,x.l)+' ('+b('K','S')+' '+lvn(x.sp)+' · '+b('O','R')+' '+lvn(x.rd)+' · '+b('Y','W')+' '+lvn(x.wr)+')'}).join('<br>'));
   if(p.travel_dom!=null||p.travel_int!=null){var tv=[];
    if(p.travel_dom)tv.push(b('Yurt içi','Domestic')+(TF[p.travel_dom_freq]?' – '+b(TF[p.travel_dom_freq][0],TF[p.travel_dom_freq][1]):''));

@@ -263,6 +263,7 @@ function drawRv(r){var en=document.documentElement.lang==='en',i=en?1:0;
  var lg=LG.map(function(x,n){return '<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">'+esc(LGN[x.l]?LGN[x.l][i]:x.l.toUpperCase())+'</span><div style="width:130px">'+lvlSel(x.lvl||'working',n)+'</div><button type="button" class="lnk" data-lr="'+n+'">×</button></div>'}).join('');
  var add='<select id="lgadd" style="margin-top:4px"><option value="">'+(en?'+ Add language':'+ Dil ekle')+'</option>'+Object.keys(LGN).filter(function(k){return !LG.some(function(x){return x.l===k})}).map(function(k){return '<option value="'+k+'">'+LGN[k][i]+'</option>'}).join('')+'</select>';
  $('rv').innerHTML='<div class="ql">'+(en?'Is this right?':'CV\'nizden okuduklarımız doğru mu?')+'</div>'
+  +'<div class="row"><div class="k">'+(en?'Email':'E-posta')+'</div><input type="email" id="rv_e" value="'+esc(D.email||r.email||'')+'" placeholder="ad@ornek.com"></div>'
   +'<div class="row"><div class="k">'+(en?'Title':'Unvan')+'</div><input type="text" id="rv_h" value="'+esc(r.headline||'')+'"></div>'
   +'<div class="row"><div class="k">'+(en?'Total experience':'Toplam deneyim')+'</div><div class="cur" style="max-width:150px"><input type="number" id="rv_y" min="0" max="60" value="'+(r.years==null?'':r.years)+'"><b>'+(en?'years':'yıl')+'</b></div></div>'
   +'<div class="row" style="align-items:start"><div class="k" style="padding-top:8px">'+(en?'Languages':'Diller')+'</div><div>'+lg+add+'</div></div>'
@@ -287,7 +288,7 @@ function hideErr(){[].forEach.call(document.querySelectorAll('.errb'),function(x
 function err(tr,en,el){var E=document.querySelector('form:not(.hide) .errb');E.innerHTML='<span class="tr">'+tr+'</span><span class="en">'+en+'</span>';E.classList.remove('hide');(el||E).scrollIntoView({behavior:'smooth',block:'center'})}
 function upd2(){var e=val('emp');$('q_day2').classList.toggle('hide',!(e==='contract'||e==='both'));$('q_mon2').classList.toggle('hide',!(e==='permanent'||e==='both'))}
 function busy(b,on,tr,en){b.disabled=on;b.innerHTML=on?T('Gönderiliyor…','Submitting…'):'<span class="tr">'+tr+'</span><span class="en">'+en+'</span>'}
-function rvData(){var y=parseInt(($('rv_y')||{}).value,10);return {headline:($('rv_h')||{}).value||'',years:isNaN(y)?null:y,langs:LG}}
+function rvData(){var y=parseInt(($('rv_y')||{}).value,10);return {email:(($('rv_e')||{}).value||'').trim(),headline:($('rv_h')||{}).value||'',years:isNaN(y)?null:y,langs:LG}}
 $('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),no=fit==='no',cond=val('cond'),cx=Object.keys(CX).filter(function(k){return CX[k]});
  if(!$('condq').classList.contains('hide')&&!cond)return err('Çalışma koşulları sorusunu yanıtlayın.','Please answer the conditions question.',$('condq'));
  if(cond==='some'&&!cx.length)return err('Uymayan koşulların etiketine dokunun.','Tap the labels of the conditions that don\'t work for you.',$('jf'));
@@ -299,7 +300,7 @@ $('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),no=fit==='no',
  var a={fit:fit,reqs:fit==='part'?rq:{},note:fit==='part'?$('note').value:'',cond:cond,cx:cond==='some'?cx:[],cnote:cond==='some'?$('cnote').value:'',consent:true};
  if(!no){a.av=val('av');if(ASK==='day')a.rate=$('rate').value;else{a.sal=$('sal').value;a.sal_cur=$('salc').value}}
  else{a.emp=val('emp');a.modes=vals('mode');a.rl=val('rl');a.wr=vals('wr');if(!$('q_day2').classList.contains('hide'))a.rate=$('rate2').value;if(!$('q_mon2').classList.contains('hide')){a.sal=$('sal2').value;a.sal_cur=$('salc2').value}}
- if(UP){var r=rvData();a.headline=r.headline;a.years=r.years;a.langs=r.langs}
+ if(UP){var r=rvData();if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(r.email))return err('E-posta adresinizi kontrol edin.','Please check your email address.',$('rv_e'));a.email=r.email;a.headline=r.headline;a.years=r.years;a.langs=r.langs}
  var b=$('b1');busy(b,true);hideErr();
  api({action:'submit',up:UP?UP.up:null,a:a}).then(function(j){busy(b,false,'Gönder','Submit');
   if(!j.ok)return err('Gönderilemedi. Lütfen tekrar deneyin.','Could not submit. Please try again.');done(no)})
