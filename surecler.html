@@ -68,7 +68,7 @@ button.icb{background:#fff;color:#475467;border:1px solid #e3e6ec;border-radius:
 .dpn{font-size:12.5px;font-weight:400;color:#98a2b3;margin-left:6px}
 .card{background:#fff;border:1px solid #e6e9ef;border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .cl2{font-size:14px;font-weight:600;color:#344054;text-decoration:none;margin-right:4px;padding:3px 8px 3px 0}.cl2:hover{color:#1f4bb8;text-decoration:none}.cl2 i{font-style:normal;display:inline-block;font-size:11px;color:#667085;margin-left:4px;transition:transform .15s}.cl2.on i{transform:rotate(180deg)}
-.dh1 .chip{margin:0}.dti2{margin:10px 0 0;font-size:22px;line-height:1.25}.dti2 .dpn{font-size:13px}
+.dh1 .chip{margin:0}.slbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#98a2b3;margin-bottom:6px}.card.dsc{background:#f6f8fc;border:1px solid #dfe5f0}.card.dsc .cl2{font-size:18px;color:#1c2330}.card.dsc .fs{background:#fff}.card.dsr{margin-top:18px}.card.dsr .dti2{margin-top:0}.dti2{margin:10px 0 0;font-size:22px;line-height:1.25}.dti2 .dpn{font-size:13px}
 .clp{margin:10px 0 2px;padding:10px 12px;background:#f8fafc;border:1px solid #eef0f4;border-radius:10px}.il{font-size:12.5px;color:#667085;display:flex;gap:6px;align-items:center;margin:0}.il select{width:auto;padding:4px 8px}
 .fun{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}.fs{flex:1 1 56px;border-radius:8px;padding:5px 6px;background:#f6f7f9;text-align:center}.fs b{display:block;font-size:17px}.fs span{font-size:11px;color:#667085}.fs.z b{color:#c0c5cf}.fs.hot{background:#fff1f0}.fs.hot b{color:#b42318}
 .ais{margin-top:10px;font-size:13.5px;color:#344054}
@@ -603,15 +603,15 @@ function renderDetail(){if(CUR&&CUR.pno&&D){var nb0=badgeOf(CUR);if(nb0!==null&&
  var ai=d.actions.filter(function(a){return a.source==='ai'&&a.status==='oneri'}),aiSum=ai.filter(function(a){return a.kind==='not'})[0],miss=MK.map(function(m){return m[0]});
  var mc=clMain(),la=mc?ctLast(mc):null,ch=mc?(mc.phone?'WhatsApp':mc.linkedin_url?'LinkedIn':mc.email?'E-posta':''):'',ccn=cl.country?((CCS.filter(function(x){return x[0]===cl.country})[0]||[,cl.country])[1]):'';
  var cs2=function(k,L,v,c){return '<select class="chip '+(c||'')+'" data-clm="'+k+'" title="Değiştirmek için tıklayın">'+L.map(function(o){return '<option value="'+o[0]+'"'+(String(v||'')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
- var h='<div class="card dh1"><div class="row" style="flex-wrap:wrap;gap:6px"><span class="cl2">'+esc(p0.client||'Müşteri')+'</span>'
+ var h='<div class="card dh1 dsc"><div class="slbl">Müşteri</div><div class="row" style="flex-wrap:wrap;gap:6px"><span class="cl2">'+esc(p0.client||'Müşteri')+'</span>'
   +(function(){var H=[[!!cl.kind,cs2('kind',[['','Tür ?'],['araci','Aracı firma'],['son_musteri','Son müşteri']],cl.kind,cl.kind?'':'unk')],
     [!!cl.country,cs2('country',[['','Ülke ?']].concat(CCS.filter(function(x){return x[0]})),cl.country,cl.country?'':'unk')],
     [!!cl.b2b,cs2('b2b',[['','B2B ?'],['evet','B2B: Kabul ediyor'],['hayir','B2B: Kabul etmiyor']],cl.b2b,cl.b2b?'':'unk')],
     [!!mc,mc?'':'<a role="button" tabindex="0" class="chip unk" data-knew="1">Muhatap ?</a>']];
    return H.filter(function(x){return x[0]}).concat(H.filter(function(x){return !x[0]})).map(function(x){return x[1]}).join('')})()
   +'<div class="sp"></div><button class="sec" id="b_new">+ Aksiyon</button></div>'
-  +clRow()
-  +'<h2 class="dti2">'+esc(shortRoles(RL())||'Rol yok')+'<span class="dpn">'+esc(d.pno)+'</span><a role="button" tabindex="0" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>';
+  +clRow()+'</div>'
+  +'<div class="card dsr"><div class="slbl">Roller</div><h2 class="dti2">'+esc(shortRoles(RL())||'Rol yok')+'<span class="dpn">'+esc(d.pno)+'</span><a role="button" tabindex="0" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>';
  var live=d.procs,C=stCount(live),J=JB(),CH=J.map(jchips),keys=[],com={};CH.forEach(function(L){L.forEach(function(x){if(keys.indexOf(x[0])<0)keys.push(x[0])})});
  keys.forEach(function(k){var v=CH.map(function(L){var x=L.filter(function(y){return y[0]===k})[0];return x?x[1]:''});if(v.every(function(x){return x&&x===v[0]}))com[k]=v[0]});
  var M=missList(miss).filter(function(m){return m.k!=='b2b'&&m.k!=='open'});
