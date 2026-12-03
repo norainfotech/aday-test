@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.9';
+const VER = '1.1.0';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [8, 23];          // sıradaki (toplu) mesajlar yalnız bu saatler arasında gider; onaylanan tek mesaj hemen gider
@@ -216,6 +216,22 @@ function pgSearch() {
   })();
 }
 
+// Bağlantılar sayfası (Yeni Eklenen sırasıyla): son kabul edilenlerin profil adresleri
+function pgConnections() {
+  return (async () => {
+    for (let i = 0; i < 30; i++) { if (document.querySelector('main a[href*="/in/"]')) break; await new Promise((r) => setTimeout(r, 500)); }
+    if (/login|checkpoint|authwall/.test(location.href)) return { err: 'LinkedIn oturumu yok' };
+    let last = 0;
+    for (let y = 0; y < 8; y++) {
+      window.scrollTo(0, document.body.scrollHeight); await new Promise((r) => setTimeout(r, 1200));
+      const more = [...document.querySelectorAll('main button')].find((b) => /daha fazla|show more|load more/i.test(b.innerText || ''));
+      if (more) { more.click(); await new Promise((r) => setTimeout(r, 1500)); }
+      const n = document.querySelectorAll('main a[href*="/in/"]').length; if (n === last && !more) break; last = n;
+    }
+    return { urls: [...new Set([...document.querySelectorAll('main a[href*="/in/"]')].map((a) => a.href.split('?')[0]))] };
+  })();
+}
+
 // ---------- işler ----------
 async function sendOne(item) {
   let tab = null;
@@ -304,11 +320,15 @@ async function check(full, quick) {
   const accepted = [];
   let tab = null, replies = [];
   try {
-    for (const p of (full ? people.filter((x) => x.pending) : []).slice(0, 10)) {
-      if (!tab) tab = await openTab(p.url); else await go(tab, p.url);
-      const s = await run(tab, pgProfile, [p.name]);
-      if (s && s.nameOk && s.degree1) accepted.push(p.url);
-      await sleep((quick ? rnd(2, 4) : rnd(8, 20)) * 1000);
+    // kabuller: tek tek profil açmak yerine Bağlantılar sayfasındaki son eklenenlere bakılır
+    const pend = full ? people.filter((x) => x.pending) : [];
+    if (pend.length) {
+      tab = await openTab('https://www.linkedin.com/mynetwork/invite-connect/connections/');
+      const r = await run(tab, pgConnections, []);
+      const nk = (u) => { const m = String(u || '').match(/linkedin\.com\/in\/([^/?#]+)/i); try { return m ? decodeURIComponent(m[1]).toLowerCase() : ''; } catch (e) { return m ? m[1].toLowerCase() : ''; } };
+      const got = new Set(((r && r.urls) || []).map(nk));
+      for (const p of pend) if (got.has(nk(p.url))) accepted.push(p.url);
+      await sleep((quick ? rnd(1, 2) : rnd(3, 6)) * 1000);
     }
     if (people.length) {
       if (tab) await go(tab, 'https://www.linkedin.com/messaging/'); else tab = await openTab('https://www.linkedin.com/messaging/');

@@ -1001,7 +1001,7 @@ $('dc_li').onclick=function(){liTo();liSig();if(CMP.kind==='belge'){say('LinkedI
 // onaylanan LinkedIn mesajı hemen gönderilir (eklenti 1.0.7+); eski eklentide sırayla gider
 function srchLine(jid){var L=(CUR.srch||[]).filter(function(a){return (a.meta||{}).job_id===jid});if(!L.length)return '';var li=(L[0].meta||{}).li||{};
  return '<div class="muted" style="font-size:12.5px;padding:2px 12px 6px">'+(li.q==='hata'?'LinkedIn araması yapılamadı: '+esc(li.err||'')+' · tekrar için Aday bul':'LinkedIn araması sırada · '+esc(li.n||'')+' aday · '+esc(L[0].recipient||''))+'</div>'}
-var FIND=null;function findOpen(jid){var jj=JB().filter(function(x){return x.id===jid})[0];FIND={jid:jid,n:10};$('dfd_r').textContent=jj?jj.title:'';$('dfd_m').textContent=EXT&&EXT<'1.0.8'?'LinkedIn eklentisini güncelle (1.0.9).':'';
+var FIND=null;function findOpen(jid){var jj=JB().filter(function(x){return x.id===jid})[0];FIND={jid:jid,n:10};$('dfd_r').textContent=jj?jj.title:'';$('dfd_m').textContent=EXT&&EXT<'1.0.8'?'LinkedIn eklentisini güncelle (1.1.0).':'';
  [].forEach.call($('dfd_n').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.fn==='10')});$('dfd_go').disabled=false;$('dfd').showModal()}
 $('dfd_x').onclick=function(){$('dfd').close()};
 $('dfd_n').onclick=function(e){var b=e.target.closest('button');if(!b||!FIND)return;FIND.n=+b.dataset.fn;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})};
