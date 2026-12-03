@@ -222,7 +222,7 @@ function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki k
   var R=d.reqs||[],RT=(d.reqs_tr||[]).length===R.length?d.reqs_tr:R;$('reqs').innerHTML=R.map(function(r,i){return '<div class="req"><div class="t"><span class="tr">'+esc(RT[i])+'</span><span class="en">'+esc(r)+'</span></div><div class="seg">'
    +'<label><input type="radio" name="r'+i+'" value="ok"><span><span class="tr">Yeterli</span><span class="en">Sufficient</span></span></label>'
    +'<label><input type="radio" name="r'+i+'" value="know"><span><span class="tr">Temel düzeyde</span><span class="en">Basic level</span></span></label>'
-   +'<label><input type="radio" name="r'+i+'" value="none"><span class="n"><span class="tr">Hiç yok</span><span class="en">None</span></span></label></div></div>'}).join('');
+   +'<label><input type="radio" name="r'+i+'" value="none"><span class="n"><span class="tr">Hiç</span><span class="en">None</span></span></label></div></div>'}).join('');
   if(!R.length)$('reqs').classList.add('hide');
   var p=d.pre||{};if(p.emp)setRadio('emp',p.emp);if(p.av)setRadio('av',p.av);if(p.rl)setRadio('rl',p.rl);
   (p.modes||[]).forEach(function(m){var e=document.querySelector('input[name=mode][value='+m+']');if(e)e.checked=true});
