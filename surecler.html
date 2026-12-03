@@ -122,7 +122,7 @@ a.mini.mel{color:#b42318;background:#fdf0ef}a.mini.mel:hover{background:#fde2df;
  <div class="lay">
   <div class="card lst"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Süreçler</h2><div class="sp"></div><span class="muted" id="sum"></span></div>
    <input id="q" placeholder="Ara: rol, müşteri, aday, SR no…" style="width:100%;padding:7px 9px;font-size:13px">
-   <div class="fb" style="margin:6px 0 10px"><select id="fcl" title="Müşteri" style="flex:1 1 45%;min-width:0"></select><select id="fst" title="Durum" style="flex:1 1 45%;min-width:0"><option value="open" selected>Açık süreçler</option><option value="all">Tümü</option><option value="new">Yeni</option><option value="active">Devam ediyor</option><option value="won">Kazanıldı</option><option value="lost">Kaybedildi</option><option value="cancelled">İptal</option></select>
+   <div class="fb" style="margin:6px 0 10px"><select id="fcl" title="Müşteri" style="flex:1 1 45%;min-width:0"></select><select id="fst" title="Durum" style="flex:1 1 45%;min-width:0"><option value="open" selected>Açık süreçler</option><option value="closed">Kapalı süreçler</option><option value="all">Tümü</option></select>
     <label class="muted" style="display:flex;gap:4px;align-items:center;flex-basis:100%"><input type="checkbox" id="fdue" style="width:auto"> Yalnız bekleyen işler</label></div>
    <div id="tb"></div></div>
   <div class="card" id="det" style="min-width:0"><p class="muted">Soldan bir süreç seç.</p></div>
@@ -348,20 +348,20 @@ function build(){var by={},jobs={};(D.jobs||[]).forEach(function(x){jobs[x.id]=x
   [p.updated_at,p.created_at].forEach(function(t){if(t&&t>g.last)g.last=t});if(p.created_at<g.created)g.created=p.created_at});
  (D.acts||[]).forEach(function(a){var g=by[a.process_no];if(!g)return;g.acts.push(a);[a.updated_at,a.sent_at,a.done_at].forEach(function(t){if(t&&t>g.last)g.last=t})});
  G=Object.keys(by).map(function(k){var g=by[k];g.roles=dist(g.rows.map(function(r){return jobs[r.job_id]?jobs[r.job_id].title:r.role}));g.names=g.rows.map(function(r){return D.names[r.candidate_id]||'?'});g.acts.forEach(function(x){x._L=g.acts});g.due=g.acts.filter(due).length;g.draft=g.acts.filter(function(a){return a.status==='acik'}).length;g.wait=g.acts.filter(function(a){return a.status==='gonderildi'}).length;g.isOpen=g.rows.some(function(r){return OPEN.indexOf(r.status)>-1})||!!RKP[g.pno];return g});
- G.forEach(function(g){var x=PST[g.pno]||{};g.stg=x.s||0;g.nb=(g.pno in PB?PB[g.pno]:g.due)+(x.d||0)});G.sort(function(a,b){return (b.stg-a.stg)||(b.nb-a.nb)||String(b.last).localeCompare(String(a.last))})}
+ G.forEach(function(g){var x=PST[g.pno]||{};g.stg=x.s||0;g.nb=(g.pno in PB?PB[g.pno]:g.due)+(x.d||0)});G.sort(function(a,b){var ca=a.rows.some(function(r){return OPEN.indexOf(r.status)>-1})?0:1,cb=b.rows.some(function(r){return OPEN.indexOf(r.status)>-1})?0:1;return (ca-cb)||(b.stg-a.stg)||(b.nb-a.nb)||String(b.last).localeCompare(String(a.last))})}
 function dist(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 function opts(el,label,vals){var cur=el.value;el.innerHTML='<option value="">'+label+'</option>'+vals.map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
 function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i}).sort(function(a,b){return a.localeCompare(b,'tr')})}
 function fillFilters(){opts($('fcl'),'Tüm müşteriler',uniq(G.map(function(g){return g.client||''})))}
 function render(){var q=$('q').value.trim().toLocaleLowerCase('tr'),cl=$('fcl').value,st=$('fst').value,du=$('fdue').checked;
  var L=LASTL=G.filter(function(g){if(cl&&g.client!==cl)return false;
-  if(st==='open'&&!g.isOpen)return false;if(st!=='open'&&st!=='all'&&!g.rows.some(function(r){return r.status===st}))return false;
+  if(st==='open'&&!g.isOpen)return false;if(st==='closed'&&g.isOpen)return false;
   if(du&&!(g.due||g.draft))return false;
   if(q&&[g.pno,g.roles.join(' '),g.client,g.names.join(' ')].join(' ').toLocaleLowerCase('tr').indexOf(q)<0)return false;return true});
  var dueAll=G.reduce(function(s,g){return s+g.due},0);
  $('sum').innerHTML=L.length+(dueAll?' · <b class="err">'+dueAll+' takip</b>':'');
  $('tb').innerHTML=L.length?L.map(function(g){var stc={};g.rows.forEach(function(r){stc[r.status]=(stc[r.status]||0)+1});
-  var nB=g.nb||0,SN=['','Davet','Bağlantı','Mesaj','Görüşülüyor','Onaylı','Özet','Anonim CV','CV','Kabul'][g.stg]||'',rw=String(shortRoles(g.roles)||'-').split(/\s+/);
+  var g0=!g.rows.some(function(r){return OPEN.indexOf(r.status)>-1}),nB=g.nb||0,SN=g0?(g.rows.some(function(r){return r.status==='won'})?'Kazanıldı':'Kapalı'):['','Davet','Bağlantı','Mesaj','Görüşülüyor','Onaylı','Özet','Anonim CV','CV','Kabul'][g.stg]||'',rw=String(shortRoles(g.roles)||'-').split(/\s+/);
   return '<div class="pi'+(CUR&&CUR.pno===g.pno?' on':'')+'" data-p="'+esc(g.pno)+'"><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="el prl" style="margin:0">'+esc(g.client||'Müşteri yok')+'</span><div class="sp"></div>'+(nB?'<span class="bd bd-due" title="Bekleyen iş">'+nB+'</span>':'')+'</div>'
    +'<div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:2px"><span class="el muted" style="font-size:13px">'+esc(rw.slice(0,5).join(' ')+(rw.length>5?'…':''))+'</span><div class="sp"></div>'+(SN?'<span style="white-space:nowrap;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:#eef3fc;color:#1f4bb8">'+SN+'</span>':'')+'</div></div>'}).join('')
   :'<p class="muted">Bu filtrede süreç yok.</p>'}
