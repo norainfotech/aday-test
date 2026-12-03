@@ -8,5 +8,7 @@ window.addEventListener('message', (e) => {
     const err = chrome.runtime.lastError ? 'Eklentiye ulaşılamadı' : (r && !r.ok ? (r.error || 'Hata') : null);
     post({ t: 'done', msg: r && r.msg, err });
   });
+  // panelde onaylanan LinkedIn mesajı hemen gönderilir (sırayı beklemez)
+  if (d.t === 'send') chrome.runtime.sendMessage({ t: 'send' }, (r) => post({ t: 'sent', msg: r && r.msg, err: chrome.runtime.lastError ? 'Eklentiye ulaşılamadı' : (r && !r.ok ? (r.error || 'Hata') : null) }));
   if (d.t === 'pair' && d.token_hash) chrome.runtime.sendMessage({ t: 'pair', token_hash: d.token_hash }, (r) => post({ t: 'paired', ok: !!(r && r.ok), err: r && r.error }));
 });

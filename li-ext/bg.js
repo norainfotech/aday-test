@@ -1,8 +1,8 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.6';
+const VER = '1.0.7';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
-const HOURS = [9, 20];          // yalnız bu saatler arasında gönderir
+const HOURS = [8, 23];          // sıradaki (toplu) mesajlar yalnız bu saatler arasında gider; onaylanan tek mesaj hemen gider
 const GAP = [90, 240];          // iki gönderim arası rastgele bekleme (sn)
 const CHECK = [11, 2];          // kontrol saatleri: 11:00'dan 02:00'ye kadar saat başı
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -321,7 +321,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
         return reply({ ok: true });
       }
       if (m.t === 'status') return reply(Object.assign({ ok: true, ver: VER, email: ((await st('sess')) || {}).email || null, paused: !!(await st('paused')), log: (await st('log')) || [] }, await api({ action: 'status' }).catch((e) => ({ error: e.message }))));
-      if (m.t === 'send') return reply({ ok: true, msg: await lock(() => sendNext(true)) });
+      if (m.t === 'send') { if (await st('paused')) return reply({ ok: true, msg: 'Eklenti duraklatılmış' }); const r = await lock(() => sendNext(true)); return reply({ ok: true, msg: r === 'busy' ? 'Eklenti şu an başka bir iş yapıyor; mesaj birkaç dakika içinde gider' : r }); }
       if (m.t === 'quick') { const r = await lock(() => check(true, true)); return reply({ ok: true, msg: r === 'busy' ? 'Eklenti şu an mesaj gönderiyor, biraz sonra tekrar dene' : r }); }
       if (m.t === 'check') return reply({ ok: true, msg: await lock(() => check(true)) });
       if (m.t === 'pause') { await put({ paused: !!m.v }); return reply({ ok: true }); }
