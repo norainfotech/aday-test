@@ -29,6 +29,12 @@ h1{font-size:26px;line-height:1.25;margin:6px 0 12px;letter-spacing:-.01em}
 #jf.pick .fact{cursor:pointer;box-shadow:inset 0 0 0 1px #C9D1DE;user-select:none}#jf.pick .fact:hover{box-shadow:inset 0 0 0 1px #153A72}
 .fact.x{background:#FDECEA;color:#B3261E;text-decoration:line-through;box-shadow:inset 0 0 0 1px #F3B8B3!important}.fact.x svg{color:#B3261E}
 #condq{margin-top:18px;padding-top:16px;border-top:1px solid #EEF0F4}
+.cq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;align-items:start}.cq textarea{min-height:64px}
+.chint{margin:12px 0 0;display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;color:#153A72}.chint svg{width:16px;height:16px;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+#jf.pick .fact:not(.x){animation:pk 1.4s ease-in-out 2}@keyframes pk{50%{box-shadow:inset 0 0 0 2px #153A72}}
+.opt-l{font-weight:400;color:#8592A6;font-size:13px}
+@media(max-width:620px){.cq{grid-template-columns:1fr}}
 .intro{margin:16px 0 0;color:#3B4A60;font-size:15px}
 details.jd{margin-top:16px;border-top:1px solid #EEF0F4;padding-top:12px}
 details.jd summary{cursor:pointer;font-weight:600;color:#153A72;list-style:none;display:flex;align-items:center;gap:6px}
@@ -104,15 +110,16 @@ textarea{min-height:76px;resize:vertical}
   <div class="eyebrow"><span class="tr">Açık pozisyon</span><span class="en">Open position</span></div>
   <h1 id="jt"></h1>
   <div class="facts" id="jf"></div>
-  <div id="condq" class="hide">
-   <div class="ql"><span class="tr">Bu koşullar size uygun mu?</span><span class="en">Do these conditions work for you?</span></div>
-   <div class="opts">
-    <label class="opt"><input type="radio" name="cond" value="ok"><span><span class="tr">Evet, uygun</span><span class="en">Yes, they do</span></span></label>
-    <label class="opt"><input type="radio" name="cond" value="some"><span><span class="tr">Bazıları uymuyor</span><span class="en">Some don't</span></span></label></div>
-   <div id="cpick" class="hide">
-    <p style="margin:12px 0 0;color:#5B6B82;font-size:14px"><span class="tr">Yukarıdaki etiketlerden uymayanlara dokunun.</span><span class="en">Tap the labels above that don't work for you.</span></p>
-    <div class="ql" style="margin-top:14px"><span class="tr">Not</span><span class="en">Note</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea id="cnote"></textarea>
+  <div id="condq" class="hide"><div class="cq">
+   <div>
+    <div class="ql"><span class="tr">Bu koşullar size uygun mu?</span><span class="en">Do these conditions work for you?</span></div>
+    <div class="opts">
+     <label class="opt"><input type="radio" name="cond" value="ok"><span><span class="tr">Evet, uygun</span><span class="en">Yes, they do</span></span></label>
+     <label class="opt"><input type="radio" name="cond" value="some"><span><span class="tr">Bazıları uymuyor</span><span class="en">Some don't</span></span></label></div>
+    <p id="chint" class="chint hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="tr">Uymayan etiketlere dokunun</span><span class="en">Tap the labels that don't work for you</span></p>
    </div>
+   <div id="cpick" class="hide"><div class="ql"><span class="tr">Not</span><span class="en">Note</span> <span class="opt-l tr">(isteğe bağlı)</span><span class="opt-l en">(optional)</span></div><textarea id="cnote" rows="2"></textarea></div>
+  </div></div>
   </div>
   <div id="closed" class="note hide"><span class="tr">Bu pozisyon kapanmış olabilir. Yine de bilgilerinizi bırakırsanız uygun ilanlarda sizinle iletişime geçebiliriz.</span><span class="en">This role may be closed. You can still leave your details so we can contact you about suitable roles.</span></div>
   <details class="jd hide" id="jd"><summary><span class="tr">İlan detayları</span><span class="en">Role details</span></summary><div id="jdb"></div></details>
@@ -256,7 +263,7 @@ document.addEventListener('change',function(e){var t=e.target;
  if(t.name==='fit'){var no=t.value==='no',pt=t.value==='part',ob=document.querySelector('.opts.big'),y0=ob.getBoundingClientRect().top;$('part').classList.toggle('hide',!pt);$('reqs').classList.toggle('rate',pt);if(pt)$('rslot').appendChild($('reqs'));else ob.parentNode.insertBefore($('reqs'),$('qh'));window.scrollBy(0,ob.getBoundingClientRect().top-y0);$('s_job').classList.toggle('hide',no);$('s_gen').classList.toggle('hide',!no);$('cvsec').classList.remove('hide');$('s_send').classList.remove('hide');
   var opt=no&&D.known;$('cvh').innerHTML=opt?'<span class="tr">Güncel CV\'nizi ekleyebilirsiniz (isteğe bağlı).</span><span class="en">You can add your current CV (optional).</span>':'<span class="tr">Güncel CV\'nizi ekleyin (zorunlu); bilgilerinizi CV\'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span>';upd2()}
  if(t.name==='emp')upd2();
- if(t.name==='cond'){var sm=t.value==='some';$('jf').classList.toggle('pick',sm);$('cpick').classList.toggle('hide',!sm);if(!sm){CX={};[].forEach.call($('jf').children,function(x){x.classList.remove('x')})}}
+ if(t.name==='cond'){var sm=t.value==='some';$('jf').classList.toggle('pick',sm);$('cpick').classList.toggle('hide',!sm);$('chint').classList.toggle('hide',!sm);if(!sm){CX={};[].forEach.call($('jf').children,function(x){x.classList.remove('x')})}}
  if(t.id==='cvf'&&t.files.length)upload(t.files[0])});
 function lvlSel(v,i){return '<select data-lv="'+i+'">'+Object.keys(LVN).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+LVN[k][document.documentElement.lang==='en'?1:0]+'</option>'}).join('')+'</select>'}
 function skl(x){return String(x).split(' ').map(function(w){return /4hana/.test(w)?w.toUpperCase():w.length<=4&&!/^(and|of)$/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
