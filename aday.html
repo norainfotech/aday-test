@@ -613,8 +613,8 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
   $('sum-t').innerHTML='<a id="sum-e" role="button" tabindex="0"><strong>'+b('Tercihleriniz','Your preferences')+':</strong></a> '+parts.join(' · ');$('sum').hidden=false}
  $('sum-t').addEventListener('click',function(e){if(e.target.closest('#sum-e'))go(2)});$('sum-cv').addEventListener('click',openCv);$('cvname').addEventListener('click',openCv);
  var EMPTY='<div class="empty"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div><h3>'+b('Şu an size önerilen ilan yok','No roles suggested right now')+'</h3><p>'+b('Bilgilerinizi ve tercihlerinizi aldık. Size uygun bir ilan çıktığında burada görünecek.','We have your details and preferences. When a suitable role appears, it will show up here.')+'</p></div>';
- function loadCreq(){$('reconsent').hidden=!(cand&&cand.consent_version!=='2026-11-v5')}
- $('reconsent-go').addEventListener('click',function(){rpc('accept_new_consent').then(function(x){if(x.ok){cand.consent_version='2026-11-v5';loadCreq()}})});
+ function loadCreq(){$('reconsent').hidden=!(cand&&cand.consent_version!=='2026-12-v6')}
+ $('reconsent-go').addEventListener('click',function(){rpc('accept_new_consent').then(function(x){if(x.ok){cand.consent_version='2026-12-v6';loadCreq()}})});
  function loadRoles(){loadCreq();
   get('matches?select=status,created_at,roles(id,title,kind,country,remote,duration,skills,status)&order=created_at.desc').then(function(x){
    var box=$('roles');if(!x.ok){box.innerHTML='';say('m-roles','generic');return}
