@@ -49,6 +49,7 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
 .cvd .ch2{display:inline-block;background:#eef2fa;border-radius:20px;padding:1px 9px;margin:3px 4px 0 0;font-size:12px;color:#344054}
 .cvd .esum{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;background:#e0f3e6;color:#17613a}.cvd .esum.w{background:#fff3d6;color:#7a5200}
 .miss{color:#b3261e;font-weight:600;font-size:11px;margin-left:4px}.miss.hide{display:none}
+dialog.ask{border:0;border-radius:14px;padding:22px 22px 16px;width:min(420px,92vw);box-shadow:0 18px 50px rgba(16,24,40,.22);margin:auto}dialog.ask::backdrop{background:rgba(16,24,40,.35)}.ask-m{white-space:pre-line;font-size:14.5px;line-height:1.5;color:#1c2330}.ask-i{width:100%;margin-top:12px}.ask-b{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 </style></head><body><div class="w">
 
 <div id="login" class="card" style="max-width:420px;margin:60px auto">
@@ -62,7 +63,7 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
 </div>
 
 <div id="app" class="hide">
- <div class="row" style="margin-bottom:14px"><div><h1>Nora Yönetim</h1><div class="muted" id="who"></div></div><div class="sp"></div><button class="sec hide" id="pbell" title="Onay bekleyen profil değişiklikleri" style="margin-right:8px;color:#9a6a00;background:#fff3d6">⚠️ <b id="pbn"></b></button><button class="sec" id="tosr" onclick="location.href='surecler.html'" style="margin-right:8px">Süreçler →</button><button class="sec" id="out">Çıkış</button></div>
+ <div class="row" style="margin-bottom:14px"><div><h1>Nora Yönetim</h1><div class="muted" id="who"></div></div><div class="sp"></div><button class="sec hide" id="pbell" title="Onay bekleyen profil değişiklikleri" style="margin-right:8px;color:#9a6a00;background:#fff3d6">⚠️ <b id="pbn"></b></button><button class="sec hide" id="ebell" title="Onay bekleyen işveren hesapları" style="margin-right:8px;color:#9a6a00;background:#fff3d6">İşveren onayı <b id="ebn"></b></button><button class="sec" id="tosr" onclick="location.href='surecler.html'" style="margin-right:8px">Süreçler →</button><button class="sec" id="out">Çıkış</button></div>
 
  <div class="card"><h2>Ekle</h2>
   <div class="g2">
@@ -91,6 +92,7 @@ dialog.cvd{max-width:920px;width:94%;padding:0;max-height:92vh;overflow:hidden;d
 </div>
 
 <dialog id="chd" style="max-width:520px"><button class="xb" data-ch="">Kapat ✕</button><h2 style="margin:0 0 6px">Hangi sürece eklensin?</h2><p class="muted" id="chd_t" style="margin:0 0 12px"></p><div id="chd_l"></div><div class="row" style="margin-top:14px"><button class="sec" data-ch="__new">Yeni süreç aç</button></div></dialog>
+<dialog id="edlg" style="max-width:640px"><button class="xb" id="eclose">Kapat ✕</button><h2>Onay bekleyen işveren hesapları</h2><p class="muted" style="margin-top:0">Onaylayınca işverene kerem@norainfotech.com adresinden onay maili gider.</p><div id="ebody"></div></dialog>
 <dialog id="pdlg" style="max-width:720px"><button class="xb" id="pclose">Kapat ✕</button><h2>Onay bekleyen değişiklikler</h2><div id="pbody"></div></dialog>
 <dialog id="dlg" class="cvd"><div class="dh"><div><h2 id="e_t" style="margin:0">CV kontrolü</h2><div class="muted">Süreçler bu bilgilerle ilerler. Hata varsa burada düzelt.</div></div><div class="sp"></div><button id="e_ok">Kaydet</button><button class="xb2" id="e_no">Kapat ✕</button></div>
  <div class="db">
@@ -162,7 +164,25 @@ function kind(c){return c.src==='portal'?'portal':(/^https?:\/\//.test(c.file_na
 function byId(i){return CVS.filter(function(c){return c.id===i})[0]}
 var PEND={},PIT=[];
 function loadPend(){return call({action:'pending'},'admin-changes').then(function(j){PEND=j.pend||{};PIT=j.items||[];var n=PIT.length;$('pbell').classList.toggle('hide',!n);$('pbn').textContent=n||''}).catch(function(){})}
-function load(){return Promise.all([call({action:'list'}),loadPend()]).then(function(r){CVS=r[0].cvs||[];KNOWN=r[0].known||[];CACHE=null;var n=CVS.filter(function(c){return kind(c)==='admin'&&!/^https?:/i.test(c.file_name||'')&&(!c.has_depth||!c.brief)}).length;$('rxall').classList.toggle('hide',!n);$('rxall').textContent='Eski formattaki '+n+' CV\'yi yeniden oku';return search()})}
+// işveren hesap onayı: bekleyenler, onay / ret (onayda işverene mail tetikleyiciyle gider)
+// sayfa içi uyarı / onay / kısa giriş (tarayıcı kutuları yerine)
+function ask(msg,o){o=o||{};return new Promise(function(res){var d=document.createElement('dialog');d.className='ask';
+ d.innerHTML='<div class="ask-m"></div>'+(o.input!==undefined?'<input class="ask-i">':'')+'<div class="ask-b">'+(o.no===null?'':'<button class="sec" data-r="0">'+(o.no||'Vazgeç')+'</button>')+'<button data-r="1">'+(o.ok||'Tamam')+'</button></div>';
+ d.querySelector('.ask-m').textContent=msg;var inp=d.querySelector('.ask-i');if(inp){inp.value=o.input||'';if(o.ph)inp.placeholder=o.ph}
+ var done=function(v){d.close();d.remove();res(inp?(v?inp.value:null):v)};
+ d.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b)done(b.getAttribute('data-r')==='1')});
+ d.addEventListener('cancel',function(e){e.preventDefault();done(o.no===null)});
+ if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();done(true)}});
+ document.body.appendChild(d);d.showModal();(inp||d.querySelector('[data-r="1"]')).focus()})}
+function say(msg){return ask(msg,{no:null})}
+var EMPS=[];function rpc(n,b){return ensure().then(function(){return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+sess.access_token},body:JSON.stringify(b||{})})}).then(function(r){return r.json()})}
+function loadEmp(){return rpc('admin_employers').then(function(L){EMPS=Array.isArray(L)?L:[];$('ebell').classList.toggle('hide',!EMPS.length);$('ebn').textContent=EMPS.length;if($('edlg').open)drawEmp()}).catch(function(){})}
+function drawEmp(){$('ebody').innerHTML=EMPS.length?EMPS.map(function(e){return '<div class="row" style="padding:10px 0;border-top:1px solid #eef0f4;gap:10px;align-items:flex-start"><div style="flex:1"><b>'+esc(e.company)+'</b><div class="muted">'+esc(e.name)+' · '+esc(e.email)+' · '+new Date(e.created_at).toLocaleDateString('tr-TR')+'</div></div><button data-eok="'+e.id+'">Onayla</button><button class="sec" data-eno="'+e.id+'">Reddet</button></div>'}).join(''):'<p class="muted">Bekleyen hesap yok.</p>'}
+$('ebell').onclick=function(){drawEmp();$('edlg').showModal()};$('eclose').onclick=function(){$('edlg').close()};
+$('ebody').onclick=function(e){var b=e.target.closest('[data-eok],[data-eno]');if(!b)return;var ok=b.hasAttribute('data-eok'),id=b.getAttribute(ok?'data-eok':'data-eno'),em=EMPS.filter(function(x){return x.id===id})[0]||{};
+ ask(ok?em.company+' onaylansın mı?\n\n'+em.email+' adresine kerem@norainfotech.com adresinden şu mail gider:\n\n"Nora Dış Kaynak işveren hesabınız onaylandı. norainfotech.com/isveren.html adresinden giriş yaparak aday havuzunu inceleyebilir ve aday talebinde bulunabilirsiniz. Destek için outsourcing@norainfotech.com adresine yazabilirsiniz." (altında İngilizcesi)':em.company+' reddedilsin mi? Mail gitmez.',{ok:ok?'Onayla':'Reddet'}).then(function(y){if(!y)return;b.disabled=true;
+ rpc('admin_employer_set',{p_id:id,p_status:ok?'approved':'rejected'}).then(function(r){if(!r||!r.ok)say('Kaydedilemedi.');return loadEmp()})})};
+function load(){return Promise.all([call({action:'list'}),loadPend(),loadEmp()]).then(function(r){CVS=r[0].cvs||[];KNOWN=r[0].known||[];CACHE=null;var n=CVS.filter(function(c){return kind(c)==='admin'&&!/^https?:/i.test(c.file_name||'')&&(!c.has_depth||!c.brief)}).length;$('rxall').classList.toggle('hide',!n);$('rxall').textContent='Eski formattaki '+n+' CV\'yi yeniden oku';return search()})}
 var PF={full_name:'Ad soyad',headline:'Başlık',country:'Ülke',city:'Şehir',years_experience:'Deneyim (yıl)',skills:'Beceriler',experience:'Deneyim',education:'Eğitim','prefs.langs':'Diller','prefs.emp_pref':'Çalışma türü','prefs.work_rights':'Çalışma hakkı','prefs.reloc':'Taşınma','prefs.skill_roles':'Rol derinliği','prefs.brief':'Künye','prefs.availability':'Müsaitlik','prefs.clearance':'Güvenlik yetkisi'};
 var PVW={contract:'Sözleşmeli',permanent:'Kadrolu',both:'Sözleşmeli ve kadrolu',any:'Fark etmez',hands_on:'Uygulayıcı',lead:'Lider',manager:'Yönetici',mentioned:'Yalnız listede'};
 function pv(v){if(v==null||v==='')return '—';if(Array.isArray(v))return v.map(function(x){return typeof x==='object'&&x?(x.l?langTxt(x):cap(x.s||x.title||x.role||x.school||x.name||JSON.stringify(x))):cap(PVW[x]||x)}).join(', ')||'—';if(typeof v==='boolean')return v?'Evet':'Hayır';if(typeof v==='object'){if('has' in v)return (v.has===true?'Var':v.has===false?'Yok':'Bilinmiyor')+(v.level?' ('+v.level+')':'')+(v.countries&&v.countries.length?': '+v.countries.join(', '):'');if('open' in v)return (v.open===true?'Açık':v.open===false?'Kapalı':'Bilinmiyor')+(v.regions&&v.regions.length?': '+v.regions.join(', '):'');return Object.keys(v).map(function(k){return cap(k)+': '+(PVW[v[k]]||v[k])}).join(', ')}return cap(PVW[v]||String(v))}
