@@ -26,6 +26,9 @@ h1{font-size:26px;line-height:1.25;margin:6px 0 12px;letter-spacing:-.01em}
 .facts{display:flex;flex-wrap:wrap;gap:8px}
 .fact{display:inline-flex;align-items:center;gap:6px;background:#F3F6FB;border-radius:999px;padding:5px 12px;font-size:14px;color:#24344D}
 .fact svg{width:15px;height:15px;color:#153A72}
+#jf.pick .fact{cursor:pointer;box-shadow:inset 0 0 0 1px #C9D1DE;user-select:none}#jf.pick .fact:hover{box-shadow:inset 0 0 0 1px #153A72}
+.fact.x{background:#FDECEA;color:#B3261E;text-decoration:line-through;box-shadow:inset 0 0 0 1px #F3B8B3!important}.fact.x svg{color:#B3261E}
+#condq{margin-top:18px;padding-top:16px;border-top:1px solid #EEF0F4}
 .intro{margin:16px 0 0;color:#3B4A60;font-size:15px}
 details.jd{margin-top:16px;border-top:1px solid #EEF0F4;padding-top:12px}
 details.jd summary{cursor:pointer;font-weight:600;color:#153A72;list-style:none;display:flex;align-items:center;gap:6px}
@@ -99,6 +102,16 @@ textarea{min-height:76px;resize:vertical}
   <div class="eyebrow"><span class="tr">Açık pozisyon</span><span class="en">Open position</span></div>
   <h1 id="jt"></h1>
   <div class="facts" id="jf"></div>
+  <div id="condq" class="hide">
+   <div class="ql"><span class="tr">Bu koşullar size uygun mu?</span><span class="en">Do these conditions work for you?</span></div>
+   <div class="opts">
+    <label class="opt"><input type="radio" name="cond" value="ok"><span><span class="tr">Evet, uygun</span><span class="en">Yes, they do</span></span></label>
+    <label class="opt"><input type="radio" name="cond" value="some"><span><span class="tr">Bazıları uymuyor</span><span class="en">Some don't</span></span></label></div>
+   <div id="cpick" class="hide">
+    <p style="margin:12px 0 0;color:#5B6B82;font-size:14px"><span class="tr">Yukarıdaki etiketlerden uymayanlara dokunun.</span><span class="en">Tap the labels above that don't work for you.</span></p>
+    <div class="ql" style="margin-top:14px"><span class="tr">Not</span><span class="en">Note</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea id="cnote"></textarea>
+   </div>
+  </div>
   <div id="closed" class="note hide"><span class="tr">Bu pozisyon kapanmış olabilir. Yine de bilgilerinizi bırakırsanız uygun ilanlarda sizinle iletişime geçebiliriz.</span><span class="en">This role may be closed. You can still leave your details so we can contact you about suitable roles.</span></div>
   <details class="jd hide" id="jd"><summary><span class="tr">İlan detayları</span><span class="en">Role details</span></summary><div id="jdb"></div></details>
  </section>
@@ -176,7 +189,7 @@ textarea{min-height:76px;resize:vertical}
  <div class="foot">Nora Information Technologies · İstanbul</div>
 </div>
 <script>
-var API='https://fulwkbmmsobyecelmqdj.supabase.co/functions/v1/apply',K=(location.search.match(/[?&]k=([a-z0-9]+)/)||[])[1]||'',D=null,UP=null,LG=[],ASK='day';
+var API='https://fulwkbmmsobyecelmqdj.supabase.co/functions/v1/apply',K=(location.search.match(/[?&]k=([a-z0-9]+)/)||[])[1]||'',D=null,UP=null,LG=[],ASK='day',CX={};
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cap(x){x=String(x||'');return x.charAt(0).toLocaleUpperCase('tr')+x.slice(1)}
@@ -204,7 +217,8 @@ var CTR={TR:['Türkiye','Türkiye'],DE:['Almanya','Germany'],GB:['Birleşik Kral
 var LGN={en:['İngilizce','English'],de:['Almanca','German'],tr:['Türkçe','Turkish'],fr:['Fransızca','French'],nl:['Felemenkçe','Dutch'],es:['İspanyolca','Spanish'],it:['İtalyanca','Italian'],pl:['Lehçe','Polish'],ar:['Arapça','Arabic'],ru:['Rusça','Russian']};
 var LVN={basic:['Temel','Basic'],working:['İyi','Good'],fluent:['Akıcı','Fluent'],native:['Ana dil','Native']};
 var IC={pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',home:'<path d="M3 10l9-6 9 6v10H3z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',bag:'<path d="M4 7h16v12H4zM9 7V5h6v2"/>',lng:'<path d="M4 5h16M9 3v2M6 5c1 5 5 9 10 10M14 5c-1 4-4 8-9 10M13 21l4-9 4 9M14.5 18h5"/>'};
-function chip(ic,t){return '<span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+IC[ic]+'</svg>'+esc(t)+'</span>'}
+var CK={pin:'loc',home:'mode',cal:'dates',bag:'emp',lng:'langs'};
+function chip(ic,t){return '<span class="fact'+(CX[CK[ic]]?' x':'')+'" data-c="'+CK[ic]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+IC[ic]+'</svg>'+esc(t)+'</span>'}
 function dmy(d){var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:String(d||'')}
 function drawHero(){var j=D.job,en=document.documentElement.lang==='en',i=en?1:0,c=[];document.title=j.title+' | Nora Information Technologies';
  $('jt').textContent=j.title;var ct=CTR[j.country]?CTR[j.country][i]:j.country,loc=String(j.location||'').split(',')[0].trim();
@@ -213,7 +227,7 @@ function drawHero(){var j=D.job,en=document.documentElement.lang==='en',i=en?1:0
  if(j.start||j.end)c.push(chip('cal',(j.start?dmy(j.start):'')+(j.end?' – '+dmy(j.end):'')));else if(j.dur_m)c.push(chip('cal',j.dur_m+(en?' months':' ay')));
  var ep={contract:['Sözleşmeli','Contract'],permanent:['Kadrolu','Permanent']}[j.emp];if(ep)c.push(chip('bag',ep[i]));
  if(j.langs&&j.langs.length)c.push(chip('lng',j.langs.map(function(l){return LGN[l]?LGN[l][i]:l.toUpperCase()}).join(', ')));
- $('jf').innerHTML=c.join('');$('closed').classList.toggle('hide',j.open!==false)}
+ $('jf').innerHTML=c.join('');$('condq').classList.toggle('hide',!c.length);$('closed').classList.toggle('hide',j.open!==false)}
 function setRadio(n,v){var e=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(e){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}}
 function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki kullanın.','This link is not valid. Please use the link you received.');return}
  api({action:'load'}).then(function(d){if(!d.ok){stat('Bu link geçersiz ya da süresi dolmuş.','This link is not valid or has expired.');return}
@@ -235,6 +249,7 @@ document.addEventListener('change',function(e){var t=e.target;
  if(t.name==='fit'){var no=t.value==='no',pt=t.value==='part',ob=document.querySelector('.opts.big'),y0=ob.getBoundingClientRect().top;$('part').classList.toggle('hide',!pt);$('reqs').classList.toggle('rate',pt);if(pt)$('rslot').appendChild($('reqs'));else ob.parentNode.insertBefore($('reqs'),$('qh'));window.scrollBy(0,ob.getBoundingClientRect().top-y0);$('s_job').classList.toggle('hide',no);$('s_gen').classList.toggle('hide',!no);$('cvsec').classList.remove('hide');$('s_send').classList.remove('hide');
   var opt=no&&D.known;$('cvh').innerHTML=opt?'<span class="tr">Güncel CV\'nizi ekleyebilirsiniz (isteğe bağlı).</span><span class="en">You can add your current CV (optional).</span>':'<span class="tr">Güncel CV\'nizi ekleyin (zorunlu); bilgilerinizi CV\'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span>';upd2()}
  if(t.name==='emp')upd2();
+ if(t.name==='cond'){var sm=t.value==='some';$('jf').classList.toggle('pick',sm);$('cpick').classList.toggle('hide',!sm);if(!sm){CX={};[].forEach.call($('jf').children,function(x){x.classList.remove('x')})}}
  if(t.id==='cvf'&&t.files.length)upload(t.files[0])});
 function lvlSel(v,i){return '<select data-lv="'+i+'">'+Object.keys(LVN).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+LVN[k][document.documentElement.lang==='en'?1:0]+'</option>'}).join('')+'</select>'}
 function skl(x){return String(x).split(' ').map(function(w){return /4hana/.test(w)?w.toUpperCase():w.length<=4&&!/^(and|of)$/.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
@@ -246,7 +261,7 @@ function drawRv(r){var en=document.documentElement.lang==='en',i=en?1:0;
   +'<div class="row"><div class="k">'+(en?'Total experience':'Toplam deneyim')+'</div><div class="cur" style="max-width:150px"><input type="number" id="rv_y" min="0" max="60" value="'+(r.years==null?'':r.years)+'"><b>'+(en?'years':'yıl')+'</b></div></div>'
   +'<div class="row" style="align-items:start"><div class="k" style="padding-top:8px">'+(en?'Languages':'Diller')+'</div><div>'+lg+add+'</div></div>'
   +(r.skills&&r.skills.length?'<div class="row"><div class="k">'+(en?'Key skills':'Öne çıkan')+'</div><div>'+r.skills.map(function(x){return '<span class="fact" style="margin:2px 4px 2px 0;font-size:13px;padding:3px 10px">'+esc(skl(x))+'</span>'}).join('')+'</div></div>':'')}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lr]');if(b){LG.splice(+b.getAttribute('data-lr'),1);drawRv(UP.review)}});
+document.addEventListener('click',function(e){var cf=e.target.closest&&e.target.closest('#jf.pick .fact');if(cf){var ck=cf.getAttribute('data-c');CX[ck]=!CX[ck];cf.classList.toggle('x',CX[ck]);return}var b=e.target.closest&&e.target.closest('[data-lr]');if(b){LG.splice(+b.getAttribute('data-lr'),1);drawRv(UP.review)}});
 document.addEventListener('change',function(e){var t=e.target;if(t.id==='lgadd'&&t.value){LG.push({l:t.value,lvl:'working'});drawRv(UP.review)}else if(t.getAttribute&&t.getAttribute('data-lv')!=null){LG[+t.getAttribute('data-lv')].lvl=t.value}});
 function upload(f){var ext=(f.name.split('.').pop()||'').toLowerCase();
  if(['pdf','docx'].indexOf(ext)<0){alert(T('Lütfen PDF ya da Word (.docx) dosyası yükleyin.','Please upload a PDF or Word (.docx) file.'));return}
@@ -267,13 +282,15 @@ function err(tr,en,el){var E=document.querySelector('form:not(.hide) .errb');E.i
 function upd2(){var e=val('emp');$('q_day2').classList.toggle('hide',!(e==='contract'||e==='both'));$('q_mon2').classList.toggle('hide',!(e==='permanent'||e==='both'))}
 function busy(b,on,tr,en){b.disabled=on;b.innerHTML=on?T('Gönderiliyor…','Submitting…'):'<span class="tr">'+tr+'</span><span class="en">'+en+'</span>'}
 function rvData(){var y=parseInt(($('rv_y')||{}).value,10);return {headline:($('rv_h')||{}).value||'',years:isNaN(y)?null:y,langs:LG}}
-$('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),no=fit==='no';
+$('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),no=fit==='no',cond=val('cond'),cx=Object.keys(CX).filter(function(k){return CX[k]});
+ if(!$('condq').classList.contains('hide')&&!cond)return err('Çalışma koşulları sorusunu yanıtlayın.','Please answer the conditions question.',$('condq'));
+ if(cond==='some'&&!cx.length)return err('Uymayan koşulların etiketine dokunun.','Tap the labels of the conditions that don\'t work for you.',$('jf'));
  if(!fit)return err('Teknik gereksinimler sorusunu yanıtlayın.','Please answer the technical requirements question.',document.querySelector('input[name=fit]').closest('.sec'));
  if(!no&&!val('av'))return err('Ne zaman başlayabileceğinizi seçin.','Please choose when you could start.',document.querySelector('input[name=av]').closest('.q'));
  if(!UP&&!(no&&D.known))return err('Göndermek için CV\'nizi ekleyin.','Please add your CV to submit.',$('dz'));
  if(!$('cons').checked)return err('Devam etmek için onay kutusunu işaretleyin.','Please tick the consent box to continue.',$('cons'));
  var rq={};(D.reqs||[]).forEach(function(r,i){var v=val('r'+i);if(v)rq[i]=v});
- var a={fit:fit,reqs:fit==='part'?rq:{},note:fit==='part'?$('note').value:'',consent:true};
+ var a={fit:fit,reqs:fit==='part'?rq:{},note:fit==='part'?$('note').value:'',cond:cond,cx:cond==='some'?cx:[],cnote:cond==='some'?$('cnote').value:'',consent:true};
  if(!no){a.av=val('av');if(ASK==='day')a.rate=$('rate').value;else{a.sal=$('sal').value;a.sal_cur=$('salc').value}}
  else{a.emp=val('emp');a.modes=vals('mode');a.rl=val('rl');a.wr=vals('wr');if(!$('q_day2').classList.contains('hide'))a.rate=$('rate2').value;if(!$('q_mon2').classList.contains('hide')){a.sal=$('sal2').value;a.sal_cur=$('salc2').value}}
  if(UP){var r=rvData();a.headline=r.headline;a.years=r.years;a.langs=r.langs}
