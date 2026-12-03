@@ -462,10 +462,11 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  var mc=clMain(),la=mc?ctLast(mc):null,ch=mc?(mc.phone?'WhatsApp':mc.linkedin_url?'LinkedIn':mc.email?'E-posta':''):'',ccn=cl.country?((CCS.filter(function(x){return x[0]===cl.country})[0]||[,cl.country])[1]):'';
  var cs2=function(k,L,v,c){return '<select class="chip '+(c||'')+'" data-clm="'+k+'" title="Değiştirmek için tıklayın">'+L.map(function(o){return '<option value="'+o[0]+'"'+(String(v||'')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
  var h='<div class="card dh1"><div class="row" style="flex-wrap:wrap;gap:6px"><a role="button" tabindex="0" class="cl2'+(UI.cl?' on':'')+'" data-ctog="1" title="Muhataplar">'+esc(p0.client||'Müşteri')+'<i>▾</i></a>'
-  +cs2('kind',[['','Tür ?'],['araci','Aracı firma'],['son_musteri','Son müşteri']],cl.kind,cl.kind?'':'unk')
-  +cs2('country',[['','Ülke ?']].concat(CCS.filter(function(x){return x[0]})),cl.country,cl.country?'':'unk')
-  +cs2('b2b',[['','B2B ?'],['evet','B2B: Kabul ediyor'],['hayir','B2B: Kabul etmiyor']],cl.b2b,cl.b2b==='evet'?'ok':cl.b2b==='hayir'?'no':'unk')
-  +(mc?'<a role="button" tabindex="0" class="chip" data-ctog="1">'+esc(mc.name)+(ch?' · '+ch:'')+(la&&due(la)?' <b style="color:#b42318">· Takip</b>':'')+'</a>':'<a role="button" tabindex="0" class="chip unk" data-ctog="1">Muhatap yok</a>')
+  +(function(){var H=[[!!cl.kind,cs2('kind',[['','Tür ?'],['araci','Aracı firma'],['son_musteri','Son müşteri']],cl.kind,cl.kind?'':'unk')],
+    [!!cl.country,cs2('country',[['','Ülke ?']].concat(CCS.filter(function(x){return x[0]})),cl.country,cl.country?'':'unk')],
+    [!!cl.b2b,cs2('b2b',[['','B2B ?'],['evet','B2B: Kabul ediyor'],['hayir','B2B: Kabul etmiyor']],cl.b2b,cl.b2b?'':'unk')],
+    [!!mc,mc?'<a role="button" tabindex="0" class="chip" data-ctog="1">'+esc(mc.name)+(ch?' · '+ch:'')+(la&&due(la)?' <b style="color:#b42318">· Takip</b>':'')+'</a>':'<a role="button" tabindex="0" class="chip unk" data-ctog="1">Muhatap ?</a>']];
+   return H.filter(function(x){return x[0]}).concat(H.filter(function(x){return !x[0]})).map(function(x){return x[1]}).join('')})()
   +'<div class="sp"></div><button class="sec" id="b_new">+ Aksiyon</button></div>'
   +(UI.cl?clPanel():'')
   +'<h2 class="dti2">'+esc(shortRoles(RL())||'Rol yok')+'<span class="dpn">'+esc(d.pno)+'</span><a role="button" tabindex="0" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>';
@@ -478,7 +479,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  // roller: her rolün kendi durum kutuları; kutuya tıklanınca o durumdaki adaylar altında açılır
  h+='<div class="rls">'+RL().map(function(r,ri){var j=J.filter(function(x){return x.title===r})[0],rows=d.procs.filter(function(p){return roleOfRow(p)===r}),own=j?CH[J.indexOf(j)].filter(function(x){return !com[x[0]]&&x[0]!=='src'}):[],RC=stCount(rows);
    var hot=rows.some(function(p){var S=stageOf(p);return S.k==='soruldu'&&S.a&&due(S.a)}),sel=UI.stg&&UI.stg.r===r?UI.stg.k:null;
-   var out='<div class="rl2" style="--rc:'+['#3b6fd8','#8a5cd6','#2f9e8f','#d0812f','#c2477a'][ri%5]+'"><div class="row rlh" style="flex-wrap:wrap;gap:6px"><a role="button" tabindex="0" class="t" data-edr="'+ri+'" title="Düzenle" style="color:inherit;text-decoration:none">'+esc(r)+'</a>'+own.map(function(x){return '<a role="button" tabindex="0" class="chip'+(x[0]==='lang'?' role':'')+'" data-edr="'+ri+'" title="Düzenle">'+esc(x[1])+'</a>'}).join('')
+   var out='<div class="rl2" style="--rc:'+['#3b6fd8','#8a5cd6','#2f9e8f','#d0812f','#c2477a'][ri%5]+'"><div class="row rlh" style="flex-wrap:wrap;gap:6px"><a role="button" tabindex="0" class="t" data-edr="'+ri+'" title="Düzenle" style="color:inherit;text-decoration:none">'+esc(r)+'</a>'+own.map(function(x){return '<a role="button" tabindex="0" class="chip" data-edr="'+ri+'" title="Düzenle">'+esc(x[1])+'</a>'}).join('')
     +'<span class="rll">'+rows.length+' aday '+(j&&j.apply_url?'<a class="mini" href="'+esc(j.apply_url)+'" target="_blank" rel="noopener">İlan ↗</a>':'')+(j&&j.description?'<a role="button" tabindex="0" class="mini" data-jd="'+esc(j.id)+'">İlan metni</a>':'')+(j?'<a role="button" tabindex="0" class="mini" data-jl="'+esc(j.id)+'" title="Kodsuz genel başvuru linkini kopyalar (LinkedIn gönderisi vb.)">Başvuru linki</a>':'')+'</span></div>'
     +'<div class="fun">'+FUN.map(function(f){var n=RC[f[0]]||0;return '<a role="button" tabindex="0" class="fs'+(n?'':' z')+(f[0]==='soruldu'&&hot?' hot':'')+(sel===f[0]?' on':'')+'"'+(n?' data-stg="'+f[0]+'" data-sr="'+ri+'"':'')+'><b>'+n+'</b><span>'+f[1]+'</span></a>'}).join('')+'</div>';
    if(sel&&RC[sel]){var SR=rows.filter(function(p){return stageOf(p).k===sel}).sort(function(a,b){var x=stageOf(a),y=stageOf(b);return ((x.a&&due(x.a))?0:1)-((y.a&&due(y.a))?0:1)||cname(a.candidate_id).localeCompare(cname(b.candidate_id))});
