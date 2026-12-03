@@ -416,11 +416,14 @@ var SEEN0='2026-12-03T12:00:00Z';
 function involves(a,cid){return a.candidate_id===cid||aCids(a).indexOf(cid)>-1}
 function lastOurs(cid){var t='';(CUR.actions||[]).forEach(function(a){if(!involves(a,cid))return;var m=a.meta||{},x='';if(a.sent_at&&a.status!=='oneri')x=a.sent_at;if((a.source==='kerem'||m.bilgi)&&(a.done_at||a.created_at)>x)x=a.done_at||a.created_at;if(x>t)t=x});return t}
 function newReplies(cid){var lo=lastOurs(cid);return (CUR.actions||[]).filter(function(a){var m=a.meta||{},d=a.done_at||a.updated_at||'';return involves(a,cid)&&a.answer&&!m.bilgi&&!m.seen&&!isInv(a)&&!/^davet kabul/i.test(a.answer)&&d>=SEEN0&&d>lo})}
+// adayla yapılabilecek AI işleri: ilk mesaj atılmadan hiçbiri (ilk mesaj rol sayfası linkiyle her şeyi sorar); cevap beklerken yalnız takip
+function aiNow(cid,S){var L=aiFor(cid).filter(function(a){return !answered(a)});if(S.k==='davet'||S.k==='kabul')return [];if(S.k==='soruldu')return L.filter(function(a){return (a.meta||{}).fu});return L}
+function aiOk(ai){return ai.filter(function(a){if(a.side!=='aday'||!a.candidate_id||a.kind==='not')return true;var p=CUR.procs.filter(function(x){return x.candidate_id===a.candidate_id})[0];return !p||aiNow(a.candidate_id,stageOf(p)).indexOf(a)>-1})}
 function dueOf(cid){return (CUR.actions||[]).filter(function(a){return involves(a,cid)&&due(a)})[0]||null}
 function tasksOf(p){var cid=p.candidate_id,S=stageOf(p),T=[];if(S.k==='elendi'||S.k==='kazandi'||S.k==='yeni')return T;
  newReplies(cid).forEach(function(a){T.push({t:a.side==='musteri'?'Müşteri cevap verdi':'Yeni cevap',seen:a.id})});
- var AI=aiFor(cid).filter(function(a){return !answered(a)});
- if(S.k==='kabul'&&!AI.length)T.push({t:'İlk mesaj atılacak'});
+ var AI=aiNow(cid,S);
+ if(S.k==='kabul')T.push({t:'İlk mesaj atılacak'});
  if(dueOf(cid))T.push({t:'Hatırlatma zamanı'});AI.forEach(function(a){T.push({t:a.kind==='cv'?'CV istenecek':a.kind==='soru'?'Soru sorulacak':a.kind==='belge'?'Belge gönderilecek':'Mesaj atılacak'})});
  if(S.k==='eksik'&&!AI.length&&missOf(cid).length)T.push({t:'Eksik bilgi sorulacak'});
  if(S.k==='hazir'&&sug('doc:'+cid+':ozet_pdf'))T.push({t:'Özet gönderilecek'});
@@ -467,7 +470,7 @@ function stageOf(p){var cid=p.candidate_id,A=candActs(cid),o={k:'yeni',a:null,t:
  if(I.length){var v=I[I.length-1];return v.status==='tamam'?{k:'kabul',a:null,t:'Henüz mesaj atılmadı'}:{k:'davet',a:v,t:'Kabul bekleniyor'}}
  return o}
 function stChip(S){var a=S.a,w=a&&a.status==='gonderildi'?' <span class="muted" style="font-size:12px">'+agoD(lastTouch(a))+'</span>':'';return '<span class="st '+STG[S.k][1]+(a&&due(a)?' dueS':'')+'">'+STG[S.k][0]+'</span>'+w}
-function cRow(p,wr){var cid=p.candidate_id,S=stageOf(p),q=aiFor(cid),btn='';
+function cRow(p,wr){var cid=p.candidate_id,S=stageOf(p),q=aiNow(cid,S),btn='';
  var du=dueOf(cid);if(du)btn='<button data-fu="'+du.id+'">Hatırlatma</button>';
  else if(q.length)btn='<button data-ao="'+q[0].id+'">'+(q[0].kind==='soru'?'Sor':q[0].kind==='cv'?'CV iste':'Onayla')+'</button>';
  else if(S.k==='kabul')btn='<button data-fm="'+esc(cid)+'">İlk mesaj</button>';
@@ -519,7 +522,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  h+='</div>';
  // YZ özeti ve şimdi yapılacaklar yan yana
  h+='<div class="card"><div class="row"><b>Şimdi yapılacaklar</b><span class="muted" id="td_n" style="font-size:12.5px"></span><div class="sp"></div><a role="button" tabindex="0" id="td_all" class="hide"></a></div>'
-  +'<div class="ais2"><b>AI Fikir</b> '+(aiSum?esc(codeNames(cap(aiSum.body)))+' <span class="muted" style="font-size:12px">· '+ago(aiSum.created_at)+'</span>':'<span class="muted">Henüz yok. Güncelle\'ye bas.</span>')+'</div><div id="tdbox">'+todoHtml(ai)+'</div></div>';
+  +'<div class="ais2"><b>AI Fikir</b> '+(aiSum?esc(codeNames(cap(aiSum.body)))+' <span class="muted" style="font-size:12px">· '+ago(aiSum.created_at)+'</span>':'<span class="muted">Henüz yok. Güncelle\'ye bas.</span>')+'</div><div id="tdbox">'+todoHtml(aiOk(ai))+'</div></div>';
  h+='<details class="sec2" data-uk="hist"'+(UI.open.hist?' open':'')+'><summary><span class="t">Tüm geçmiş</span><span class="muted" style="font-size:12.5px">'+d.actions.filter(function(a){return a.status==='gonderildi'||a.status==='tamam'}).length+' kayıt</span></summary><div class="bd2">'+doneHtml()+'</div></details>';
  $('det').innerHTML=h;tdLimit()}
 function tdLimit(){var b=$('tdbox');if(!b)return;var top=[].filter.call(b.children,function(x){return x.classList.contains('it')}),n=0,hid=0;
