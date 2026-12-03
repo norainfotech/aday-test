@@ -564,7 +564,7 @@ function contactHtml(id){var c=contacts().filter(function(x){return x.id===id})[
 function candHtml(p){var d=CUR,c=cand(p.candidate_id),pf=c.prefs||{},wr=pf.work_rights,rl=pf.reloc,lg=Array.isArray(pf.langs)?pf.langs:[];
   var oth=(D.procs||[]).filter(function(r){return r.candidate_id===p.candidate_id&&r.process_no!==d.pno});
   var U='<span class="unk-t">Bilinmiyor</span>',kv=function(L){return '<dl class="kvg">'+L.filter(Boolean).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl>'},sec=function(t,h){return h?'<section class="pcs"><h3>'+t+'</h3>'+h+'</section>':''};
-  var top='<div class="pch"><div><div class="pch-t">'+esc(c.headline||'Başlık yok')+'</div><div class="muted">'+esc([c.nora_code,roleOfC(p.candidate_id)].filter(Boolean).join(' · '))+'</div></div><div class="sp"></div>'
+  var top='<div class="pch"><div><div class="pch-t">'+esc(c.headline||roleOfC(p.candidate_id)||'')+'</div><div class="muted">'+esc([c.nora_code,'Rol: '+roleOfC(p.candidate_id)].filter(Boolean).join(' · '))+'</div></div><div class="sp"></div>'
    +'<select data-ps="'+esc(p.id)+'" data-cur="'+esc(p.status)+'" title="Süreç durumu" style="width:auto;padding:5px 8px;font-size:13px">'+Object.keys(STL).map(function(s){return '<option value="'+s+'"'+(s===p.status?' selected':'')+'>'+STL[s]+'</option>'}).join('')+'</select>'
    +'<button class="sec" data-ced="'+esc(p.candidate_id)+'" style="padding:5px 12px;font-size:13px">Düzenle</button><button class="sec" data-cv="'+esc(p.candidate_id)+'" style="padding:5px 12px;font-size:13px">CV</button></div>'
    +(p.loss_reason?'<div class="pcw">Neden: '+esc(p.loss_reason)+'</div>':'');
