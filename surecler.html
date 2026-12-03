@@ -141,9 +141,9 @@ a.mini.mel{color:#b42318;background:#fdf0ef}a.mini.mel:hover{background:#fde2df;
  <div class="muted" id="dc_msg" style="margin-top:6px"></div>
 </dialog>
 
-<dialog id="dfd" style="max-width:440px"><button class="xb" id="dfd_x">Kapat ✕</button><h2>Aday bul</h2><div class="muted" id="dfd_r"></div>
- <label style="margin-top:12px">LinkedIn'de kaç aday bulunsun?</label><div class="row" style="gap:6px;margin-top:6px" id="dfd_n"><button class="sec on" data-fn="10">10</button><button class="sec" data-fn="20">20</button><button class="sec" data-fn="30">30</button></div>
- <div class="row" style="margin-top:14px"><div class="sp"></div><button id="dfd_go">Başlat</button></div><div class="muted" id="dfd_m" style="margin-top:8px"></div></dialog>
+<dialog id="dfd" style="max-width:440px"><button class="xb" id="dfd_x">Kapat ✕</button><h2 id="dfd_h">Aday bul</h2><div class="muted" id="dfd_r"></div>
+ <label style="margin-top:12px" id="dfd_l">LinkedIn'de kaç aday bulunsun?</label><div class="row" style="gap:6px;margin-top:6px" id="dfd_n"></div>
+ <div class="row" style="margin-top:14px"><button class="sec hide" id="dfd_man">Elle ekle</button><div class="sp"></div><button id="dfd_go">Başlat</button></div><div class="muted" id="dfd_m" style="margin-top:8px"></div></dialog>
 <dialog id="dli"><button class="xb" id="dli_x">Kapat ✕</button><h2>LinkedIn eklentisi</h2>
  <div id="dli_st" class="kv"></div>
  <ol style="padding-left:18px;line-height:1.7">
@@ -320,6 +320,7 @@ function clRow(){var X=clStages(),cs=X.cs,S=X.S,C=X.C,B=X.B;
    return '<div style="padding:7px 12px;border-top:1px solid #eef0f3"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="el" style="flex:0 1 auto;min-width:0">'+nm+'</span>'+(function(){var LE=ctActs(k).filter(function(a){return a.status==='acik'&&((a.meta||{}).li||{}).q==='hata'})[0];return LE?'<span class="el" style="flex:1;min-width:0;font-size:12.5px"><span class="dueT">LinkedIn hatası</span> <span class="muted">'+esc(cap(String(((LE.meta||{}).li||{}).err||'')))+'</span></span><button data-op="'+LE.id+'">Aç</button>':'<span class="el muted" style="flex:1;min-width:0;font-size:12.5px">'+esc(cap(st.t||''))+'</span>'+btn})()
     +'<a role="button" tabindex="0" class="mini" data-tl="k:'+esc(k.id)+'">Geçmiş</a><a role="button" tabindex="0" class="mini" data-vct="'+esc(k.id)+'">Profil</a>'
     +(st.k==='elendi'?(/^elendi/i.test(k.note||'')?'<a role="button" tabindex="0" class="mini" data-kel="'+esc(k.id)+'" data-kv="0">Geri al</a>':''):'<a role="button" tabindex="0" class="mini mel" data-kel="'+esc(k.id)+'" data-kv="1">Ele</a>')+'</div><div class="cke hide" id="ke_'+esc(k.id)+'">'+ctForm(k)+'</div></div>'}).join('')+'</div>';
+ var CS=(CUR.srch||[]).filter(function(a){return (a.meta||{}).ct==='1'})[0];if(CS){var cli=(CS.meta||{}).li||{};h+='<div class="muted" style="font-size:12.5px;margin-top:6px">'+(cli.q==='hata'?'LinkedIn muhatap araması yapılamadı: '+esc(cli.err||'')+' · tekrar için Muhatap bul':'LinkedIn muhatap araması sırada · '+esc(cli.n||'')+' muhatap · '+esc((CS.meta||{}).kw||''))+'</div>'}
  return h+'<div class="cke hide" id="ke_new" style="margin-top:8px">'+ctForm({})+'</div>'}
 function due(a){if(a.side==='aday'||(a.meta||{}).merged_into||isInv(a))return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});if(a.side==='musteri'&&CUR&&a.process_no===CUR.pno){var kk0=ctByRec(a.recipient);if(kk0&&ctStage(kk0).k==='elendi')return false;var ld=clLead();if(kk0&&ld&&!ld.stalled&&ld.k!==kk0&&ADV.indexOf(ctStage(kk0).k)<0)return false}return Date.now()>addBD(t,2).getTime()}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
@@ -622,7 +623,7 @@ function renderDetail(){if(CUR&&CUR.pno&&D){var nb0=badgeOf(CUR);if(nb0!==null&&
     [!!cl.b2b,cs2('b2b',[['','B2B ?'],['evet','B2B: Kabul ediyor'],['hayir','B2B: Kabul etmiyor']],cl.b2b,cl.b2b?'':'unk')],
     [!!mc,mc?'':'<a role="button" tabindex="0" class="chip unk" data-knew="1">Muhatap ?</a>']];
    return H.filter(function(x){return x[0]}).concat(H.filter(function(x){return !x[0]})).map(function(x){return x[1]}).join('')})()
-  +'<div class="sp"></div><button class="sec sm" data-knew="1">+ Muhatap</button><button class="sec sm" id="b_new">+ Aksiyon</button></div>'
+  +'<div class="sp"></div><button class="sec sm" data-ctfind="1" title="Bu şirkette LinkedIn\'de muhatap ara">Muhatap bul</button><button class="sec sm" id="b_new">+ Aksiyon</button></div>'
   +clRow()+'</div>'
   +'<div class="card dsr"><div class="slbl">Roller</div><h2 class="dti2">'+esc(shortRoles(RL())||'Rol yok')+'<span class="dpn">'+esc(d.pno)+'</span><a role="button" tabindex="0" id="b_mg" class="ico" title="Birleştir: bu süreci aynı müşterinin başka bir süreciyle birleştir">⇄</a></h2>';
  var live=d.procs,C=stCount(live),J=JB(),CH=J.map(jchips),keys=[],com={};CH.forEach(function(L){L.forEach(function(x){if(keys.indexOf(x[0])<0)keys.push(x[0])})});
@@ -890,6 +891,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
   compose({side:'musteri',kind:'mesaj',to:li?(kc.linkedin_url||kc.name):(kc.email||kc.linkedin_url||kc.name),title:'Mesaj: '+kc.name,body:'Hi '+greet(kc)+',\n'});return}
  if(g('data-nk')){e.preventDefault();nkOpen(g('data-nk'));return}
  if(g('data-find')){e.preventDefault();findOpen(g('data-find'));return}
+ if(g('data-ctfind')){e.preventDefault();findOpen(null,true);return}
  if(g('data-jd')){e.preventDefault();var jj=JB().filter(function(x){return x.id===g('data-jd')})[0];if(jj)showView(jj.title,(jj.apply_url?'<div class="jlink"><a class="mini" href="'+esc(jj.apply_url)+'" target="_blank" rel="noopener">İlan kaynağı ↗</a><span class="muted">'+esc(String(jj.apply_url).replace(/^https?:\/\/(www\.)?/,'').split('/')[0])+'</span></div>':'')+'<div class="jal"><div><b>Başvuru sayfası</b><div class="muted">Herkese açık; LinkedIn gönderisi, grup ya da havuzda olmayan biri için.<br>Gelen başvuru bu sürece düşer.</div></div><div class="row" style="gap:6px;margin-top:6px"><input id="jal_u" readonly placeholder="Hazırlanıyor…" style="flex:1"><button class="sec" id="jal_c" disabled>Kopyala</button></div></div>'+(jj.description?fmtJD(jj.description):'<p class="muted">İlan metni kayıtlı değil.</p>'));if(jj)call({action:'mklink',job_id:jj.id},'apply').then(function(j){var i=$('jal_u'),c=$('jal_c');if(!i)return;if(!j||!j.ok){i.placeholder='Link üretilemedi';return}i.value=applyUrl(j.token);c.disabled=false;c.onclick=function(){copy(i.value);c.textContent='Kopyalandı'}});return}
  if(g('data-knew')){e.preventDefault();$('ke_new').classList.toggle('hide');return}
  if(g('data-ked')){e.preventDefault();$('ke_'+g('data-ked')).classList.toggle('hide');return}
@@ -1185,12 +1187,12 @@ $('dc_li').onclick=function(){liTo();liSig();if(CMP.kind==='belge'){say('LinkedI
 // onaylanan LinkedIn mesajı hemen gönderilir (eklenti 1.0.7+); eski eklentide sırayla gider
 function srchLine(jid){var L=(CUR.srch||[]).filter(function(a){return (a.meta||{}).job_id===jid});if(!L.length)return '';var li=(L[0].meta||{}).li||{};
  return '<div class="muted" style="font-size:12.5px;padding:2px 12px 6px">'+(li.q==='hata'?'LinkedIn araması yapılamadı: '+esc(li.err||'')+' · tekrar için Aday bul':'LinkedIn araması sırada · '+esc(li.n||'')+' aday · '+esc(L[0].recipient||''))+'</div>'}
-var FIND=null;function findOpen(jid){var jj=JB().filter(function(x){return x.id===jid})[0];FIND={jid:jid,n:10};$('dfd_r').textContent=jj?jj.title:'';$('dfd_m').textContent=EXT&&EXT<'1.0.8'?'LinkedIn eklentisini güncelle (1.1.0).':'';
- [].forEach.call($('dfd_n').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.fn==='10')});$('dfd_go').disabled=false;$('dfd').showModal()}
-$('dfd_x').onclick=function(){$('dfd').close()};
+var FIND=null;function findOpen(jid,ct){var jj=ct?null:JB().filter(function(x){return x.id===jid})[0],N=ct?[3,5,10]:[10,20,30],d0=ct?5:10;FIND={jid:jid,n:d0,ct:!!ct};$('dfd_h').textContent=ct?'Muhatap bul':'Aday bul';$('dfd_l').textContent=ct?'LinkedIn\'de kaç muhatap bulunsun?':'LinkedIn\'de kaç aday bulunsun?';$('dfd_n').innerHTML=N.map(function(n){return '<button class="sec" data-fn="'+n+'">'+n+'</button>'}).join('');$('dfd_man').classList.toggle('hide',!ct);$('dfd_r').textContent=ct?(CUR.procs[0].client||'')+' · işe alım, delivery ve hesap yöneticileri':jj?jj.title:'';$('dfd_m').textContent=EXT&&EXT<'1.0.8'?'LinkedIn eklentisini güncelle (1.1.0).':'';
+ [].forEach.call($('dfd_n').querySelectorAll('button'),function(b){b.classList.toggle('on',+b.dataset.fn===d0)});$('dfd_go').disabled=false;$('dfd').showModal()}
+$('dfd_x').onclick=function(){$('dfd').close()};$('dfd_man').onclick=function(){$('dfd').close();var k=$('ke_new');if(k){k.classList.remove('hide');var i=k.querySelector('input');if(i)i.focus()}};
 $('dfd_n').onclick=function(e){var b=e.target.closest('button');if(!b||!FIND)return;FIND.n=+b.dataset.fn;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})};
 $('dfd_go').onclick=function(){if(!FIND)return;var b=this;b.disabled=true;$('dfd_m').textContent='Başlatılıyor…';
- call({action:'find',process_no:CUR.pno,job_id:FIND.jid,n:FIND.n},'li-ext').then(function(j){if(!j||!j.ok){$('dfd_m').textContent='Başlatılamadı: '+((j&&j.error)||'');b.disabled=false;return}
+ call(FIND.ct?{action:'find',ct:true,process_no:CUR.pno,n:FIND.n}:{action:'find',process_no:CUR.pno,job_id:FIND.jid,n:FIND.n},'li-ext').then(function(j){if(!j||!j.ok){$('dfd_m').textContent='Başlatılamadı: '+((j&&j.error)||'');b.disabled=false;return}
   $('dfd_m').textContent=(j.pool?'Havuzdan '+j.pool+' aday eklendi.\n':'')+'LinkedIn araması başladı.';$('dfd_m').style.whiteSpace='pre-line';
   if(EXT&&EXT>='1.0.8')window.postMessage({src:'nora-panel',t:'send'},location.origin);refresh()}).catch(function(){$('dfd_m').textContent='Başlatılamadı';b.disabled=false})};
 function liNow(){if(!EXT)return;if(EXT<'1.0.7'){$('upd_m').textContent='Mesaj sıraya alındı. Hemen gitmesi için LinkedIn eklentisini güncelle (1.0.7).';return}$('upd_m').textContent='LinkedIn mesajı gönderiliyor…';window.postMessage({src:'nora-panel',t:'send'},location.origin)}
