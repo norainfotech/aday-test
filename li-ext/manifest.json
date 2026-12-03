@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Nora LinkedIn",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Nora panelinde onaylanan LinkedIn mesaj ve davetlerini gönderir, rol için aday arar, kabul ve cevapları panele işler.",
   "permissions": [
     "alarms",

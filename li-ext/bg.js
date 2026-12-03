@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.1.0';
+const VER = '1.1.1';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [8, 23];          // sıradaki (toplu) mesajlar yalnız bu saatler arasında gider; onaylanan tek mesaj hemen gider
@@ -217,6 +217,22 @@ function pgSearch() {
 }
 
 // Bağlantılar sayfası (Yeni Eklenen sırasıyla): son kabul edilenlerin profil adresleri
+// Şirket numarası: şirket sayfasındaki "çalışanlar" bağlantısından ya da kişinin deneyim sayfasındaki ilk (şu anki) şirketten
+function pgCompany() {
+  return (async () => {
+    for (let i = 0; i < 30; i++) { if (document.querySelector('main a[href*="/company/"], a[href*="currentCompany"]')) break; await new Promise((r) => setTimeout(r, 500)); }
+    if (/login|checkpoint|authwall/.test(location.href)) return { err: 'LinkedIn oturumu yok' };
+    let cid = null;
+    if (/\/company\//.test(location.pathname)) {
+      for (const a of document.querySelectorAll('a[href*="currentCompany"]')) { const m = decodeURIComponent(a.href).match(/currentCompany=\["(\d+)"\]/); if (m && /COMPANY_PAGE_CANNED_SEARCH/.test(a.href)) { cid = m[1]; break; } }
+    } else {
+      for (const a of document.querySelectorAll('main a[href*="/company/"]')) { const m = a.href.match(/\/company\/(\d+)/); if (m) { cid = m[1]; break; } }
+    }
+    const main = document.querySelector('main') || document.body;
+    return { cid, text: (document.title + ' | ' + (main.innerText || '').slice(0, 400)).replace(/\s+/g, ' ') };
+  })();
+}
+
 function pgConnections() {
   return (async () => {
     for (let i = 0; i < 30; i++) { if (document.querySelector('main a[href*="/in/"]')) break; await new Promise((r) => setTimeout(r, 500)); }
@@ -301,6 +317,14 @@ async function sendNext(force) {
   const q = await api({ action: 'queue' });
   if (!q.item) return q.reason === 'daily_limit' ? 'Günlük sınır doldu' : 'Sıra boş';
   const it = q.item;
+  if (it.mode === 'sirket') {
+    let tab = null, r = null;
+    try { tab = await openTab(it.url); r = await run(tab, pgCompany, []); } catch (e) { r = { err: String(e.message || e).slice(0, 120) }; } finally { if (tab) await closeTab(tab); }
+    if (!r || r.err) { await api({ action: 'result', id: it.id, ok: false, err: (r && r.err) || 'Şirket sayfası okunamadı' }); await log('Şirket sayfası hatası: ' + it.name); return 'Hata'; }
+    const x = await api({ action: 'company', id: it.id, cid: r.cid, text: r.text });
+    await log('Şirket sayfası: ' + it.name + (x && x.filter ? ' bulundu' : ' doğrulanamadı'));
+    return 'Şirket sayfası';
+  }
   if (it.mode === 'ara') {
     const x = await searchRun(it);
     if (!x.ok) await api({ action: 'result', id: it.id, ok: false, err: x.err });
