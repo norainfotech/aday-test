@@ -1197,7 +1197,7 @@ var FIND=null;function findOpen(jid,ct){var jj=ct?null:JB().filter(function(x){r
  [].forEach.call($('dfd_n').querySelectorAll('button'),function(b){b.classList.toggle('on',+b.dataset.fn===d0)});$('dfd_go').disabled=false;$('dfd').showModal()}
 $('dfd_x').onclick=function(){$('dfd').close()};$('dfd_man').onclick=function(){$('dfd').close();var k=$('ke_new');if(k){k.classList.remove('hide');var i=k.querySelector('input');if(i)i.focus()}};
 $('dfd_n').onclick=function(e){var b=e.target.closest('button');if(!b||!FIND)return;FIND.n=+b.dataset.fn;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})};
-$('dfd_go').onclick=function(){if(!FIND)return;var b=this;b.disabled=true;$('dfd_m').textContent='Başlatılıyor…';
+$('dfd_go').onclick=function(){if(!FIND)return;if(FIND.ct&&(CUR.srch||[]).some(function(a){return (a.meta||{}).ct==='1'})){$('dfd_m').textContent='Bu şirket için muhatap araması zaten sırada; eklenti bitirince sonuç burada görünecek.';return}var b=this;b.disabled=true;$('dfd_m').textContent='Başlatılıyor…';
  call(FIND.ct?{action:'find',ct:true,process_no:CUR.pno,n:FIND.n}:{action:'find',process_no:CUR.pno,job_id:FIND.jid,n:FIND.n},'li-ext').then(function(j){if(!j||!j.ok){$('dfd_m').textContent='Başlatılamadı: '+((j&&j.error)||'');b.disabled=false;return}
   $('dfd_m').textContent=(j.pool?'Havuzdan '+j.pool+' aday eklendi.\n':'')+'LinkedIn araması başladı.';$('dfd_m').style.whiteSpace='pre-line';
   if(EXT&&EXT>='1.0.8')window.postMessage({src:'nora-panel',t:'send'},location.origin);refresh()}).catch(function(){$('dfd_m').textContent='Başlatılamadı';b.disabled=false})};
