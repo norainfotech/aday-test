@@ -220,6 +220,7 @@ details.acct .in{padding-top:18px}
 .btn2.sm,.btn.sm{padding:8px 16px;font-size:14px}.jrow{align-items:stretch}.jrow .btn.sm,.sumw .btn2.sm{box-sizing:border-box;padding:0 18px;font:500 14px Inter,system-ui,sans-serif;border:1px solid #153A72;justify-content:center;white-space:nowrap}.sumw .btn2.sm{min-height:38px;padding:0 22px}.jrow .btn.sm{padding:0 22px}
 .pcard{border:1px solid #DDE3EC;border-radius:14px;padding:20px 22px;margin:0 0 16px;background:#fff}
 .ph-t{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.ph-t h3{margin:0;font-size:17px;color:#0E1B2E}
+.cvx{margin-top:4px;border-top:1px solid #E3E8F0;padding-top:14px}.cvx h4{margin:0 0 8px;font-size:15px;color:#0F2B5B}.cvx .xi{padding:8px 0;border-bottom:1px solid #EEF1F6;font-size:14px;color:#3D4859;line-height:1.5}.cvx .xi:last-child{border-bottom:0}.cvx .xt{font-weight:600;color:#1E2A3B}.cvx .xd{color:#8590A2;font-size:13px}.cvx ul{margin:4px 0 0;padding-left:18px}.cvx .xk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cvx .xk span{background:#EEF3FB;color:#153A72;border-radius:8px;padding:1px 8px;font-size:12px}
 .pv{font-size:15px;color:#3D4859;line-height:1.7}.pv div{display:flex;gap:10px}.pv b{flex:none;width:150px;color:#5B6778;font-weight:500}
 .acts.warn{background:#FDF1F0;border:1px solid #F0C9C6;border-radius:12px;padding:14px 16px;margin:0 0 12px}
 .lrow select{padding:9px 10px;font-size:15px}
@@ -267,7 +268,7 @@ details.acct .in{padding-top:18px}
 <p><span class="tr">Dosyayı buraya sürükleyin ya da seçin. PDF, DOC veya DOCX · en çok 10 MB</span><span class="en">Drag the file here or choose it. PDF, DOC or DOCX · max 10 MB</span></p>
 <button type="button" class="btn" id="dz-btn"><span class="tr">CV yükle</span><span class="en">Upload CV</span></button></div>
 <div id="dz-busy" hidden><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.55"/></svg></div>
-<h3><span class="tr">CV'niz okunuyor…</span><span class="en">Reading your CV…</span></h3><p><span class="tr">Bu birkaç saniye sürer.</span><span class="en">This takes a few seconds.</span></p><div class="dzbar"><i></i></div></div>
+<h3><span class="tr">CV'niz okunuyor…</span><span class="en">Reading your CV…</span></h3><p><span class="tr">Bu yarım dakika kadar sürebilir.</span><span class="en">This can take up to half a minute.</span></p><div class="dzbar"><i></i></div></div>
 </div>
 <input type="file" id="dz-file" accept=".pdf,.doc,.docx" hidden>
 <div class="chip-file" id="cvbar" hidden><div class="fn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><a id="cvname" href="#" title="CV" style="color:inherit;text-decoration:underline;cursor:pointer"></a><small id="cvdate"></small></div></div><button type="button" class="btn2" id="cv-change"><span class="tr">CV'yi değiştir</span><span class="en">Replace CV</span></button></div>
@@ -286,6 +287,7 @@ details.acct .in{padding-top:18px}
 <label class="f" data-k="years_experience"><span class="lb"><span><span class="tr">Deneyim (yıl)</span><span class="en">Experience (years)</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><input type="number" name="years_experience" min="0" max="60" inputmode="numeric"><p class="hint"><span class="tr">İş tarihlerinizden hesaplanır; staj ve eğitim sayılmaz. Gerekirse düzeltin.</span><span class="en">Calculated from your job dates; internships and education are not counted. Correct it if needed.</span></p></label>
 <div class="f full" data-k="skills"><span class="lb"><span><span class="tr">Yetkinlikler</span><span class="en">Skills</span></span><em class="ab" hidden><span class="tr">CV'den</span><span class="en">From CV</span></em></span><div class="tags" id="tags"><input type="text" id="tag-in" maxlength="60" aria-label="Skill" placeholder=""></div><p class="hint"><span class="tr">Eklemek için yazıp Enter'a basın.</span><span class="en">Type and press Enter to add.</span></p></div>
 </div>
+<div class="cvx" id="cvx1" hidden></div>
 <div class="row-a"><span></span><button class="btn" type="submit"><span class="tr">Kaydet ve devam et</span><span class="en">Save and continue</span></button></div>
 <p class="msg" id="m-prof" role="status" aria-live="polite"></p>
 </form></div>
@@ -473,11 +475,22 @@ details.acct .in{padding-top:18px}
  // ---- 1. adım: profil
  var FIELDS=['full_name','phone','country','headline','years_experience'];
  function markAuto(k,on){auto[k]=on;var w=document.querySelector('[data-k="'+k+'"]');if(!w)return;w.classList.toggle('auto',!!on);var a=w.querySelector('.ab');if(a)a.hidden=!on}
+ function xp(v){return v==='present'?b('Halen','Present'):esc(v||'')}
+ function cvxHtml(c){var E=c.experience||[],D=c.education||[];if(!E.length&&!D.length)return '';
+  var h='<h4>'+b('CV’nizden okuduklarımız','What we read from your CV')+'</h4><p class="hint" style="margin:0 0 8px">'+b('Bir hata varsa CV’nizi güncelleyip yeniden yükleyin.','If something is wrong, update your CV and upload it again.')+'</p>';
+  if(E.length)h+='<div class="xd" style="font-weight:600;margin-top:6px">'+b('İş deneyimi','Work experience')+'</div>'+E.map(function(x){var d=[x.from,x.to].filter(Boolean).length?xp(x.from)+' – '+xp(x.to):'';
+   return '<div class="xi"><div class="xt">'+esc(x.role||'')+(x.employer?' · '+esc(x.employer):'')+'</div>'+(d||x.sector?'<div class="xd">'+[d,esc(x.sector||'')].filter(Boolean).join(' · ')+'</div>':'')
+    +((x.clients||[]).length?'<div class="xd">'+b('Projeler: ','Projects: ')+esc(x.clients.join(', '))+'</div>':'')
+    +((x.bullets||[]).length?'<ul>'+x.bullets.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'')
+    +((x.tech||[]).length?'<div class="xk">'+x.tech.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')+'</div>'}).join('');
+  if(D.length)h+='<div class="xd" style="font-weight:600;margin-top:10px">'+b('Eğitim','Education')+'</div>'+D.map(function(x){return '<div class="xi"><div class="xt">'+esc(x.school)+'</div><div class="xd">'+[esc(x.degree||''),esc(x.field||''),[x.from,x.to].filter(Boolean).map(esc).join(' – ')].filter(Boolean).join(' · ')+'</div></div>'}).join('');
+  return h}
+ function fillCvx(){var h=cand?cvxHtml(cand):'';$('cvx1').innerHTML=h;$('cvx1').hidden=!h}
  function fillProfile(){
   var f=$('f-prof'),c=cand;
   f.full_name.value=c.full_name||'';f.email.value=c.email||'';f.linkedin_url.value=c.linkedin_url||'';f.phone.value=c.phone||'';f.country.value=c.country||'';
   f.headline.value=c.headline||'';f.years_experience.value=c.years_experience==null?'':c.years_experience;
-  skills=(c.skills||[]).slice();renderTags()}
+  skills=(c.skills||[]).slice();renderTags();fillCvx()}
  FIELDS.forEach(function(k){$('f-prof')[k].addEventListener('input',function(){markAuto(k,false)})});
  function renderTags(){
   var box=$('tags'),inp=$('tag-in');[].slice.call(box.querySelectorAll('.tg2')).forEach(function(n){n.remove()});
@@ -529,12 +542,14 @@ details.acct .in{padding-top:18px}
   var nt=$('note'),t=$('note-t');nt.hidden=false;
   var sub=b('Tüm iş bulma süreçleri bu bilgilerle ilerleyecektir. Bir hata varsa şimdi düzeltin.','All job-matching processes will proceed with this information. If anything is wrong, please correct it now.');
   var h=sub;
+  var ne=(p.experience||[]).length,nd=(p.education||[]).length;
+  if(ne||nd)h+='<br>'+b('CV’nizden '+ne+' iş deneyimi ve '+nd+' eğitim bilgisi okuduk; aşağıda görebilirsiniz.','We read '+ne+' work experiences and '+nd+' education entries from your CV; see below.');
   if(n)h+='<br>'+b('CV’nizden '+n+' alanı doldurduk'+(ns.length?' ('+ns.length+' yeni beceri eklendi)':'')+'.','We filled '+n+' fields from your CV'+(ns.length?' ('+ns.length+' new skills added)':'')+'.');
   if(D.length){h+='<br>'+b('Yeni CV’nizde '+D.length+' bilgi profilinizdekinden farklı. Güncellemek istediklerinizi seçin:','Your new CV differs from your profile in '+D.length+' items. Choose what to update:')
    +'<div class="cvd">'+D.map(function(d,i){return '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-weight:400"><input type="checkbox" data-cvd="'+i+'" checked style="width:auto;margin-top:3px"><span><b>'+b(FL[d.k][0],FL[d.k][1])+':</b> '+esc(d.c)+' → '+esc(d.v)+'</span></label>'}).join('')
    +'<button type="button" class="btn2 sm" id="cvd-ok" style="margin-top:8px">'+b('Seçilenleri forma al','Apply selected')+'</button></div>'}
-  if(!n&&!D.length)h+='<br>'+b('Yeni CV’nizdeki bilgiler profilinizle aynı; değişiklik yok.','The details in your new CV match your profile; nothing changed.');
-  if(!n&&!D.length&&wasNew)h=sub+'<br>'+b('CV’nizi aldık ancak bilgileri otomatik okuyamadık; lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically; please fill in the fields and save.');
+  if(!n&&!D.length&&!ne)h+='<br>'+b('Yeni CV’nizdeki bilgiler profilinizle aynı; değişiklik yok.','The details in your new CV match your profile; nothing changed.');
+  if(!n&&!D.length&&!ne&&wasNew)h=sub+'<br>'+b('CV’nizi aldık ancak bilgileri otomatik okuyamadık; lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically; please fill in the fields and save.');
   t.innerHTML=h;
   var ok=$('cvd-ok');if(ok)ok.addEventListener('click',function(){var m=0;[].forEach.call(t.querySelectorAll('[data-cvd]'),function(c){if(!c.checked)return;var d=D[+c.getAttribute('data-cvd')];f[d.k].value=d.v;markAuto(d.k,true);m++});
    t.querySelector('.cvd').innerHTML=b(m+' bilgi forma alındı; kontrol edip Kaydet’e basın.',m+' items applied; review and press Save.')})}
@@ -824,6 +839,7 @@ var SEL=null,TAB='det',LIST=[];
   if(p.focus)h+=row(b('İlgi alanları','Interests'),esc(p.focus));
   $('pv-2').innerHTML=h||'<span class="hint">'+b('Henüz tercih girilmedi.','No preferences yet.')+'</span>';
   $('pv-cv').innerHTML=cvInfo?row(b('Dosya','File'),esc(cvInfo.original_name))+row(b('Yüklenme','Uploaded'),esc(dt(cvInfo.uploaded_at))):'<span class="hint">'+b('CV yüklenmemiş.','No CV uploaded.')+'</span>';
+  var xh=cvxHtml(c);if(xh)$('pv-cv').innerHTML+='<div class="cvx" style="margin-top:12px">'+xh+'</div>';
   $('pconsent').checked=true;$('delbox').hidden=true}
  $('p-open').addEventListener('click',function(){if(step!==4)lastStep=step||1;go(4)});
  $('p-back').addEventListener('click',function(){var f=flags();go(!f.p1?1:!f.p2?2:(lastStep===4?3:lastStep))});
