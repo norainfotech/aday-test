@@ -237,7 +237,7 @@ function drawHero(){var j=D.job,en=document.documentElement.lang==='en',i=en?1:0
  if(loc||ct)c.push(chip('pin',loc&&ct&&loc.toLowerCase()!==String(ct).toLowerCase()?loc+', '+ct:(loc||ct)));
  var md={remote:['Uzaktan','Remote'],hybrid:['Hibrit','Hybrid'],onsite:['Ofisten','On site']}[j.mode];if(md)c.push(chip('home',md[i]+(j.mode==='hybrid'&&j.office_days?(en?' · '+j.office_days+' day(s)/week on site':' · haftada '+j.office_days+' gün ofis'):'')));
  var lh=+j.load_h||0;if(lh)c.push(chip('clock',lh>=38?(en?'Full-time':'Tam zamanlı'):lh>0?(en?(Math.round(lh/8*2)/2)+' days/week':'Haftada '+(Math.round(lh/8*2)/2)+' gün'):(en?'Part-time':'Yarı zamanlı')));
- if(j.start||j.end)c.push(chip('cal',(j.start?dmy(j.start):'')+(j.end?' – '+dmy(j.end):'')));else if(j.dur_m)c.push(chip('cal',j.dur_m+(en?' months':' ay')));
+ var st=/^\d{4}-/.test(j.start||'')&&j.start<new Date().toISOString().slice(0,10)?'asap':j.start;if(st||j.end)c.push(chip('cal',(st?dmy(st):'')+(j.end?' – '+dmy(j.end):'')));else if(j.dur_m)c.push(chip('cal',j.dur_m+(en?' months':' ay')));
  var ep={contract:['Sözleşmeli','Contract'],permanent:['Kadrolu','Permanent']}[j.emp];if(ep)c.push(chip('bag',ep[i]));
  if(j.langs&&j.langs.length)c.push(chip('lng',j.langs.map(function(l){return LGN[l]?LGN[l][i]:l.toUpperCase()}).join(', ')));
  $('jf').innerHTML=c.join('');$('condq').classList.toggle('hide',!c.length);$('closed').classList.toggle('hide',j.open!==false)}
