@@ -117,7 +117,7 @@ a.mini.mel{color:#b42318;background:#fdf0ef}a.mini.mel:hover{background:#fde2df;
 
 <div id="app" class="hide">
  <div class="row" style="margin-bottom:14px"><div><h1>Nora Yönetim</h1><div class="muted"><span id="who"></span> · <span id="lis">LinkedIn eklentisi: …</span></div></div><div class="sp"></div><div style="text-align:center"><button id="b_upd" class="upd" title="Gelen mailleri ve LinkedIn mesajlarını, davet kabullerini şimdi kontrol et">Güncelle</button><div class="muted" id="upd_m" style="font-size:12px;margin-top:3px;min-height:15px"></div></div><div class="sp"></div>
-  <div class="nav"><a href="admin.html">Eşleşmeler</a><a href="surecler.html" class="on">Süreçler</a></div></div>
+  <span id="nbw"><button class="sec" id="nbell" title="Portal bildirimleri: kayıt, bilgi güncelleme, CV yükleme">🔔<b id="nbn"></b></button><div id="nbp" class="hide"></div></span><div class="nav"><a href="admin.html">Eşleşmeler</a><a href="surecler.html" class="on">Süreçler</a></div></div>
 
  <div class="lay">
   <div class="card lst"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Süreçler</h2><div class="sp"></div><span class="muted" id="sum"></span></div>
@@ -342,7 +342,8 @@ function greet(c){if(!c||!c.name||/@|team|recruit|genel|işe alım|ekip|info|hes
 // ---- liste ----
 var PST={};
 var RKP={};function loadStages(){return ensure().then(function(){if(!sess)return;fetch(SB+'/rest/v1/rpc/rk_pending',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+sess.access_token},body:'{}'}).then(function(r){return r.ok?r.json():[]}).then(function(L){var n={};(L||[]).forEach(function(x){n[x.process_no]=1});var ch=JSON.stringify(n)!==JSON.stringify(RKP);RKP=n;if(ch){try{build();render();loadBadges()}catch(e){}}}).catch(function(){});return fetch(SB+'/rest/v1/rpc/process_stages',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+sess.access_token},body:'{}'}).then(function(r){return r.ok?r.json():[]}).then(function(L){PST={};(L||[]).forEach(function(x){PST[x.process_no]={s:x.stage,d:x.drafts||0}})})}).catch(function(){})}
-function loadList(){return Promise.all([call({action:'list'}),loadStages()]).then(function(r){var j=r[0];if(!j.ok){$('sum').textContent='Yüklenemedi: '+(j.error||j._s);return}D=j;build();fillFilters();render();loadBadges()})}
+window.nbGo=function(x){if(x.process_no){openDetail(x.process_no,true).then(function(){if(CUR&&CUR.procs.some(function(p){return p.candidate_id===x.profile_id}))showCand(x.profile_id)})}else location.href='admin.html?q='+encodeURIComponent(x.name||'')};
+function loadList(){if(window.NB)NB.load();return Promise.all([call({action:'list'}),loadStages()]).then(function(r){var j=r[0];if(!j.ok){$('sum').textContent='Yüklenemedi: '+(j.error||j._s);return}D=j;build();fillFilters();render();loadBadges()})}
 function build(){var by={},jobs={};(D.jobs||[]).forEach(function(x){jobs[x.id]=x});
  (D.procs||[]).forEach(function(p){var k=p.process_no||p.id;var g=by[k]||(by[k]={pno:k,rows:[],client:p.client,role:p.role,job:null,acts:[],last:p.created_at,created:p.created_at});g.rows.push(p);if(p.job_id&&jobs[p.job_id])g.job=jobs[p.job_id];
   [p.updated_at,p.created_at].forEach(function(t){if(t&&t>g.last)g.last=t});if(p.created_at<g.created)g.created=p.created_at});
@@ -1457,4 +1458,5 @@ $('dw_x').onclick=function(){$('dw').close();$('dw_b').innerHTML=''};
   call({action:'status'},'mail-send').then(function(m){MAILOK=!!(m&&m.configured)}).catch(function(){});liStatus();
   loadList().then(function(){var m=location.hash.match(/^#(SR-\d+)/);if(m)openDetail(m[1],false);else if(LASTL.length)openDetail(LASTL[0].pno,false)})}).catch(function(){$('nologin').classList.remove('hide')})})();
 </script>
+<script src="nbell.js"></script>
 </body></html>
