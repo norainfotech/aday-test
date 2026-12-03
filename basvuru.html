@@ -232,7 +232,7 @@ var LGN={en:['İngilizce','English'],de:['Almanca','German'],tr:['Türkçe','Tur
 var LVN={basic:['Temel','Basic'],working:['İyi','Good'],fluent:['Akıcı','Fluent'],native:['Ana dil','Native']};
 var IC={clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',home:'<path d="M3 10l9-6 9 6v10H3z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',bag:'<path d="M4 7h16v12H4zM9 7V5h6v2"/>',lng:'<path d="M4 5h16M9 3v2M6 5c1 5 5 9 10 10M14 5c-1 4-4 8-9 10M13 21l4-9 4 9M14.5 18h5"/>'};
 var CK={pin:'loc',home:'mode',clock:'load',cal:'dates',bag:'emp',lng:'langs'};
-function chip(ic,t){return '<span class="fact'+(CX[CK[ic]]?' x':'')+'" data-c="'+CK[ic]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+IC[ic]+'</svg>'+esc(t)+'</span>'}
+function chip(ic,t,k){k=k||CK[ic];return '<span class="fact'+(CX[k]?' x':'')+'" data-c="'+k+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+IC[ic]+'</svg>'+esc(t)+'</span>'}
 function dmy(d){var en=document.documentElement.lang==='en';if(d==='asap')return en?'Immediate start':'Hemen başlangıç';if(d==='open')return en?'open-ended':'süresiz';var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:String(d||'')}
 function drawHero(){var j=D.job,en=document.documentElement.lang==='en',i=en?1:0,c=[];document.title=j.title+' | Nora Information Technologies';
  $('jt').textContent=j.title;var ct=CTR[j.country]?CTR[j.country][i]:j.country,loc=String(j.location||'').split(',')[0].trim();
@@ -241,7 +241,7 @@ function drawHero(){var j=D.job,en=document.documentElement.lang==='en',i=en?1:0
  var lh=+j.load_h||0;if(lh)c.push(chip('clock',lh>=38?(en?'Full-time':'Tam zamanlı'):lh>0?(en?(Math.round(lh/8*2)/2)+' days/week':'Haftada '+(Math.round(lh/8*2)/2)+' gün'):(en?'Part-time':'Yarı zamanlı')));
  var st=/^\d{4}-/.test(j.start||'')&&j.start<new Date().toISOString().slice(0,10)?'asap':j.start;if(st||j.end)c.push(chip('cal',(st?dmy(st):'')+(j.end?' – '+dmy(j.end):'')));else if(j.dur_m)c.push(chip('cal',j.dur_m+(en?' months':' ay')));
  var ep={contract:['Sözleşmeli','Contract'],permanent:['Kadrolu','Permanent']}[j.emp];if(ep)c.push(chip('bag',ep[i]));
- if(j.langs&&j.langs.length)c.push(chip('lng',j.langs.map(function(l){return LGN[l]?LGN[l][i]:l.toUpperCase()}).join(', ')));
+ (j.langs||[]).forEach(function(l){c.push(chip('lng',LGN[l]?LGN[l][i]:l.toUpperCase(),'lang:'+l))});
  $('jf').innerHTML=c.join('');$('condq').classList.toggle('hide',!c.length);$('closed').classList.toggle('hide',j.open!==false)}
 function setRadio(n,v){var e=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(e){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}}
 function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki kullanın.','This link is not valid. Please use the link you received.');return}
