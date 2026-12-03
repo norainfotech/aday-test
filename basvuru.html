@@ -110,14 +110,14 @@ textarea{min-height:76px;resize:vertical}
   <div class="opts big">
    <label class="opt"><input type="radio" name="fit" value="full"><span><span class="tr">Tamamen</span><span class="en">Fully</span><small class="tr">Tümünü karşılıyorum</small><small class="en">I meet all of them</small></span></label>
    <label class="opt"><input type="radio" name="fit" value="part"><span><span class="tr">Kısmen</span><span class="en">Partly</span><small class="tr">Bazılarını karşılıyorum</small><small class="en">I meet some of them</small></span></label>
-   <label class="opt"><input type="radio" name="fit" value="no"><span><span class="tr">Hayır</span><span class="en">No</span><small class="tr">Bu ilana uymuyorum</small><small class="en">Not a fit for me</small></span></label>
+   <label class="opt"><input type="radio" name="fit" value="no"><span><span class="tr">Hiç</span><span class="en">Not at all</span><small class="tr">Karşılamıyorum</small><small class="en">I don't meet them</small></span></label>
   </div>
   <div id="part" class="hide">
    <div class="q"><div class="ql"><span class="tr">Eklemek istediğiniz not</span><span class="en">Anything to add</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea id="note"></textarea></div>
   </div>
  </section>
 
- <section class="sec" id="s_job">
+ <section class="sec hide" id="s_job">
   <div class="sh"><span class="num">2</span><h2><span class="tr">Bu ilan için</span><span class="en">For this role</span></h2></div>
   <div class="q"><div class="ql"><span class="tr">Ne zaman başlayabilirsiniz?</span><span class="en">When could you start?</span></div><div class="opts">
    <label class="opt"><input type="radio" name="av" value="now"><span><span class="tr">Hemen</span><span class="en">Immediately</span></span></label>
@@ -128,32 +128,9 @@ textarea{min-height:76px;resize:vertical}
   <div class="q hide" id="q_mon"><div class="ql"><span class="tr">Aylık brüt maaş beklentiniz</span><span class="en">Your monthly gross salary expectation</span></div><div class="money"><input type="number" min="0" inputmode="numeric" placeholder="5000" id="sal"><select id="salc"><option>EUR</option><option>TRY</option><option>USD</option><option>GBP</option></select></div></div>
  </section>
 
- <section class="sec" id="cvsec">
-  <div class="sh"><span class="num" id="cvnum">3</span><h2>CV</h2></div>
-  <p class="hint" id="cvh"><span class="tr">Güncel CV'nizi ekleyin (zorunlu); bilgilerinizi CV'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span></p>
-  <label class="dz" id="dz"><input type="file" accept=".pdf,.doc,.docx" class="hide" id="cvf">
-   <b class="tr" id="dzt">CV yükle</b><b class="en" id="dze">Upload CV</b><div class="muted"><span class="tr">PDF ya da Word · sürükleyip bırakabilirsiniz</span><span class="en">PDF or Word · drag and drop</span></div></label>
-  <div id="cvok" class="hide">
-   <div class="file"><div class="ic" id="cvx">PDF</div><div class="nm"><span id="cvn"></span><small><span class="tr">Okundu</span><span class="en">Read</span> ✓</small></div><button type="button" class="lnk" id="cvch"><span class="tr">Değiştir</span><span class="en">Change</span></button></div>
-   <div class="chk" id="rv"></div>
-  </div>
- </section>
-
- <section class="sec">
-  <label class="consent"><input type="checkbox" id="cons"><span class="tr">Bilgilerimin uygun iş fırsatları için Nora Information Technologies tarafından saklanmasını ve kullanılmasını kabul ediyorum. <a href="privacy.html" target="_blank">Gizlilik</a></span><span class="en">I agree that Nora Information Technologies may store and use my details for suitable job opportunities. <a href="privacy.html" target="_blank">Privacy</a></span></label>
-  <div class="note hide errb" style="background:#FDECEA;color:#B3261E"></div><button type="submit" class="btn" id="b1"><span class="tr">Gönder</span><span class="en">Submit</span></button>
- </section>
- </form>
-
- <form id="f2" novalidate class="hide">
- <section class="sec" style="text-align:center">
-  <div style="width:52px;height:52px;border-radius:50%;background:#E3F4EA;color:#17613A;display:flex;align-items:center;justify-content:center;margin:2px auto 10px;font-size:26px">✓</div>
-  <h2 style="margin:0 0 6px" id="t2"></h2>
-  <p style="margin:0;color:#3B4A60"><span class="tr">Başka ilanlar için de size ulaşabilmemiz için birkaç bilgi daha paylaşır mısınız? İsteğe bağlıdır.</span><span class="en">Would you share a few more details so we can also reach you about other roles? This is optional.</span></p>
- </section>
- <div id="cvslot2"></div>
- <section class="sec">
-  <div class="sh"><h2><span class="tr">Çalışma tercihleri</span><span class="en">Work preferences</span></h2></div>
+ <section class="sec hide" id="s_gen">
+  <div class="sh"><span class="num">2</span><h2><span class="tr">Tercihleriniz</span><span class="en">Your preferences</span></h2></div>
+  <p class="hint"><span class="tr">Bu ilan size uymasa da uygun bir ilan çıktığında size ulaşabilmemiz için.</span><span class="en">So we can reach you when a suitable role comes up.</span></p>
   <div class="q"><div class="ql"><span class="tr">Çalışma türü</span><span class="en">Employment type</span></div><div class="opts">
    <label class="opt"><input type="radio" name="emp" value="contract"><span><span class="tr">Sözleşmeli / serbest</span><span class="en">Contract / freelance</span></span></label>
    <label class="opt"><input type="radio" name="emp" value="permanent"><span><span class="tr">Kadrolu</span><span class="en">Permanent</span></span></label>
@@ -175,15 +152,28 @@ textarea{min-height:76px;resize:vertical}
    <label class="opt"><input type="checkbox" name="wr" value="US"><span><span class="tr">ABD</span><span class="en">USA</span></span></label>
    <label class="opt"><input type="checkbox" name="wr" value="GULF"><span><span class="tr">Körfez ülkeleri</span><span class="en">Gulf countries</span></span></label></div></div>
  </section>
- <section class="sec">
-  <div class="note hide errb" style="background:#FDECEA;color:#B3261E"></div><button type="submit" class="btn" id="b2"><span class="tr">Kaydet</span><span class="en">Save</span></button>
-  <div style="text-align:center;margin-top:12px"><button type="button" class="lnk" id="skip"><span class="tr">Şimdilik geç</span><span class="en">Skip for now</span></button></div>
+
+ <section class="sec hide" id="cvsec">
+  <div class="sh"><span class="num" id="cvnum">3</span><h2>CV</h2></div>
+  <p class="hint" id="cvh"><span class="tr">Güncel CV'nizi ekleyin (zorunlu); bilgilerinizi CV'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span></p>
+  <label class="dz" id="dz"><input type="file" accept=".pdf,.doc,.docx" class="hide" id="cvf">
+   <b class="tr" id="dzt">CV yükle</b><b class="en" id="dze">Upload CV</b><div class="muted"><span class="tr">PDF ya da Word · sürükleyip bırakabilirsiniz</span><span class="en">PDF or Word · drag and drop</span></div></label>
+  <div id="cvok" class="hide">
+   <div class="file"><div class="ic" id="cvx">PDF</div><div class="nm"><span id="cvn"></span><small><span class="tr">Okundu</span><span class="en">Read</span> ✓</small></div><button type="button" class="lnk" id="cvch"><span class="tr">Değiştir</span><span class="en">Change</span></button></div>
+   <div class="chk" id="rv"></div>
+  </div>
+ </section>
+
+ <section class="sec hide" id="s_send">
+  <label class="consent"><input type="checkbox" id="cons"><span class="tr">Bilgilerimin uygun iş fırsatları için Nora Information Technologies tarafından saklanmasını ve kullanılmasını kabul ediyorum. <a href="privacy.html" target="_blank">Gizlilik</a></span><span class="en">I agree that Nora Information Technologies may store and use my details for suitable job opportunities. <a href="privacy.html" target="_blank">Privacy</a></span></label>
+  <div class="note hide errb" style="background:#FDECEA;color:#B3261E"></div><button type="submit" class="btn" id="b1"><span class="tr">Gönder</span><span class="en">Submit</span></button>
  </section>
  </form>
+
  <div class="foot">Nora Information Technologies · İstanbul</div>
 </div>
 <script>
-var API='https://fulwkbmmsobyecelmqdj.supabase.co/functions/v1/apply',K=(location.search.match(/[?&]k=([a-z0-9]+)/)||[])[1]||'',D=null,UP=null,LG=[],ASK='day',REF=null,FIT1='',CVSENT=false;
+var API='https://fulwkbmmsobyecelmqdj.supabase.co/functions/v1/apply',K=(location.search.match(/[?&]k=([a-z0-9]+)/)||[])[1]||'',D=null,UP=null,LG=[],ASK='day';
 function $(i){return document.getElementById(i)}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cap(x){x=String(x||'');return x.charAt(0).toLocaleUpperCase('tr')+x.slice(1)}
@@ -239,7 +229,8 @@ function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki k
   if(d.submitted)stat('Bilgilerinizi daha önce gönderdiniz, teşekkürler. Değişiklik varsa formu güncelleyip yeniden gönderebilirsiniz.','You have already submitted your details, thank you. If anything has changed, you can update the form and submit again.');
   $('hero').classList.remove('hide');$('f').classList.remove('hide')}).catch(function(){stat('Bağlantı hatası. Lütfen sayfayı yenileyin.','Connection error. Please reload the page.')})}
 document.addEventListener('change',function(e){var t=e.target;
- if(t.name==='fit'){var no=t.value==='no';$('part').classList.toggle('hide',t.value!=='part');$('reqs').classList.toggle('rate',t.value==='part');$('s_job').classList.toggle('hide',no);$('cvsec').classList.toggle('hide',no);$('b1').innerHTML=no?'<span class="tr">Devam</span><span class="en">Continue</span>':'<span class="tr">Gönder</span><span class="en">Submit</span>'}
+ if(t.name==='fit'){var no=t.value==='no';$('part').classList.toggle('hide',t.value!=='part');$('reqs').classList.toggle('rate',t.value==='part');$('s_job').classList.toggle('hide',no);$('s_gen').classList.toggle('hide',!no);$('cvsec').classList.remove('hide');$('s_send').classList.remove('hide');
+  var opt=no&&D.known;$('cvh').innerHTML=opt?'<span class="tr">Güncel CV\'nizi ekleyebilirsiniz (isteğe bağlı).</span><span class="en">You can add your current CV (optional).</span>':'<span class="tr">Güncel CV\'nizi ekleyin (zorunlu); bilgilerinizi CV\'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span>';upd2()}
  if(t.name==='emp')upd2();
  if(t.id==='cvf'&&t.files.length)upload(t.files[0])});
 function lvlSel(v,i){return '<select data-lv="'+i+'">'+Object.keys(LVN).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+LVN[k][document.documentElement.lang==='en'?1:0]+'</option>'}).join('')+'</select>'}
@@ -270,41 +261,25 @@ function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');retu
 function vals(n){return [].map.call(document.querySelectorAll('input[name="'+n+'"]:checked'),function(e){return e.value})}
 function hideErr(){[].forEach.call(document.querySelectorAll('.errb'),function(x){x.classList.add('hide')})}
 function err(tr,en,el){var E=document.querySelector('form:not(.hide) .errb');E.innerHTML='<span class="tr">'+tr+'</span><span class="en">'+en+'</span>';E.classList.remove('hide');(el||E).scrollIntoView({behavior:'smooth',block:'center'})}
-function upd2(){var e=val('emp');$('q_day2').classList.toggle('hide',!(e==='contract'||e==='both')||(CVSENT&&ASK==='day'));$('q_mon2').classList.toggle('hide',!(e==='permanent'||e==='both')||(CVSENT&&ASK==='mon'))}
-function busy(b,on,tr,en){b.disabled=on;b.innerHTML=on?T('Kaydediliyor…','Saving…'):'<span class="tr">'+tr+'</span><span class="en">'+en+'</span>'}
+function upd2(){var e=val('emp');$('q_day2').classList.toggle('hide',!(e==='contract'||e==='both'));$('q_mon2').classList.toggle('hide',!(e==='permanent'||e==='both'))}
+function busy(b,on,tr,en){b.disabled=on;b.innerHTML=on?T('Gönderiliyor…','Submitting…'):'<span class="tr">'+tr+'</span><span class="en">'+en+'</span>'}
 function rvData(){var y=parseInt(($('rv_y')||{}).value,10);return {headline:($('rv_h')||{}).value||'',years:isNaN(y)?null:y,langs:LG}}
 $('f').onsubmit=function(e){e.preventDefault();var fit=val('fit'),no=fit==='no';
  if(!fit)return err('Teknik gereksinimler sorusunu yanıtlayın.','Please answer the technical requirements question.',document.querySelector('input[name=fit]').closest('.sec'));
  if(!no&&!val('av'))return err('Ne zaman başlayabileceğinizi seçin.','Please choose when you could start.',document.querySelector('input[name=av]').closest('.q'));
- if(!no&&!UP)return err('Göndermek için CV\'nizi ekleyin.','Please add your CV to submit.',$('dz'));
+ if(!UP&&!(no&&D.known))return err('Göndermek için CV\'nizi ekleyin.','Please add your CV to submit.',$('dz'));
  if(!$('cons').checked)return err('Devam etmek için onay kutusunu işaretleyin.','Please tick the consent box to continue.',$('cons'));
  var rq={};(D.reqs||[]).forEach(function(r,i){var v=val('r'+i);if(v)rq[i]=v});
  var a={fit:fit,reqs:fit==='part'?rq:{},note:fit==='part'?$('note').value:'',consent:true};
- if(!no){a.av=val('av');if(ASK==='day')a.rate=$('rate').value;else{a.sal=$('sal').value;a.sal_cur=$('salc').value}var r=rvData();a.headline=r.headline;a.years=r.years;a.langs=r.langs}
+ if(!no){a.av=val('av');if(ASK==='day')a.rate=$('rate').value;else{a.sal=$('sal').value;a.sal_cur=$('salc').value}}
+ else{a.emp=val('emp');a.modes=vals('mode');a.rl=val('rl');a.wr=vals('wr');if(!$('q_day2').classList.contains('hide'))a.rate=$('rate2').value;if(!$('q_mon2').classList.contains('hide')){a.sal=$('sal2').value;a.sal_cur=$('salc2').value}}
+ if(UP){var r=rvData();a.headline=r.headline;a.years=r.years;a.langs=r.langs}
  var b=$('b1');busy(b,true);hideErr();
- api({action:'submit',up:!no&&UP?UP.up:null,a:a}).then(function(j){busy(b,false,no?'Devam':'Gönder',no?'Continue':'Submit');
-  if(!j.ok)return err('Gönderilemedi. Lütfen tekrar deneyin.','Could not submit. Please try again.');
-  REF=j.ref||null;FIT1=fit;CVSENT=!no;step2()})
- .catch(function(){busy(b,false,no?'Devam':'Gönder',no?'Continue':'Submit');err('Bağlantı hatası. Lütfen tekrar deneyin.','Connection error. Please try again.')})};
-function step2(){$('f').classList.add('hide');$('hero').classList.add('hide');$('st').classList.add('hide');
- $('t2').innerHTML=CVSENT?'<span class="tr">Teşekkürler, bilgileriniz iletildi</span><span class="en">Thank you, your details have been sent</span>':'<span class="tr">Teşekkürler</span><span class="en">Thank you</span>';
- if(!CVSENT){$('cvslot2').appendChild($('cvsec'));$('cvsec').classList.remove('hide');$('cvnum').classList.add('hide');
-  $('cvh').innerHTML=D.known?'<span class="tr">Güncel CV\'nizi ekleyebilirsiniz (isteğe bağlı).</span><span class="en">You can add your current CV (optional).</span>':'<span class="tr">Güncel CV\'nizi ekleyin; bilgilerinizi CV\'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV; we read your details from it for you to check.</span>'}
- upd2();$('f2').classList.remove('hide');window.scrollTo(0,0)}
-$('f2').onsubmit=function(e){e.preventDefault();
- var newcv=!CVSENT&&UP;
- if(!CVSENT&&!UP&&!D.known)return err('Kaydetmek için CV\'nizi ekleyin.','Please add your CV to save.',$('dz'));
- var a={emp:val('emp'),modes:vals('mode'),rl:val('rl'),wr:vals('wr'),consent:true};
- if(!$('q_day2').classList.contains('hide'))a.rate=$('rate2').value;
- if(!$('q_mon2').classList.contains('hide')){a.sal=$('sal2').value;a.sal_cur=$('salc2').value}
- if(newcv){var r=rvData();a.headline=r.headline;a.years=r.years;a.langs=r.langs}
- var b=$('b2');busy(b,true);hideErr();
- api({action:'more',ref:REF,up:newcv?UP.up:null,a:a}).then(function(j){busy(b,false,'Kaydet','Save');
-  if(!j.ok)return err('Kaydedilemedi. Lütfen tekrar deneyin.','Could not save. Please try again.');done()})
- .catch(function(){busy(b,false,'Kaydet','Save');err('Bağlantı hatası. Lütfen tekrar deneyin.','Connection error. Please try again.')})};
-$('skip').onclick=done;
-function done(){$('f2').classList.add('hide');window.scrollTo(0,0);
- $('st').innerHTML='<div style="width:56px;height:56px;border-radius:50%;background:#E3F4EA;color:#17613A;display:flex;align-items:center;justify-content:center;margin:6px auto 10px;font-size:28px">✓</div><h2 style="margin:0 0 6px"><span class="tr">Teşekkürler</span><span class="en">Thank you</span></h2><p style="margin:0;color:#3B4A60"><span class="tr">'+(CVSENT?'Bu ilanla ilgili sizinle iletişime geçeceğiz.':'Size uygun bir pozisyon olduğunda sizinle iletişime geçeceğiz.')+'</span><span class="en">'+(CVSENT?'We will be in touch about this role.':'We will contact you when a suitable role comes up.')+'</span></p>';$('st').classList.remove('hide')}
+ api({action:'submit',up:UP?UP.up:null,a:a}).then(function(j){busy(b,false,'Gönder','Submit');
+  if(!j.ok)return err('Gönderilemedi. Lütfen tekrar deneyin.','Could not submit. Please try again.');done(no)})
+ .catch(function(){busy(b,false,'Gönder','Submit');err('Bağlantı hatası. Lütfen tekrar deneyin.','Connection error. Please try again.')})};
+function done(no){$('f').classList.add('hide');$('hero').classList.add('hide');window.scrollTo(0,0);
+ $('st').innerHTML='<div style="width:56px;height:56px;border-radius:50%;background:#E3F4EA;color:#17613A;display:flex;align-items:center;justify-content:center;margin:6px auto 10px;font-size:28px">✓</div><h2 style="margin:0 0 6px"><span class="tr">Teşekkürler</span><span class="en">Thank you</span></h2><p style="margin:0;color:#3B4A60"><span class="tr">'+(no?'Size uygun bir pozisyon olduğunda sizinle iletişime geçeceğiz.':'Bu ilanla ilgili sizinle iletişime geçeceğiz.')+'</span><span class="en">'+(no?'We will contact you when a suitable role comes up.':'We will be in touch about this role.')+'</span></p>';$('st').classList.remove('hide')}
 init();
 </script>
 </body>
