@@ -431,7 +431,9 @@ function aiFor(cid){return (CUR.actions||[]).filter(function(a){return a.source=
 function firstLine(b){var L=String(b||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);if(L.length>1&&/^(hi|hello|dear|merhaba|selam)\b/i.test(L[0]))L.shift();return (L[0]||'').slice(0,140)}
 // adayın eksik bilgileri: AI sorularındaki açık maddeler + kural kontrolündeki bilinmeyenler (Kerem'in gereksiz dedikleri hariç)
 function skipped(cid){var S={};(CUR.actions||[]).forEach(function(a){if(a.kind==='not'&&a.candidate_id===cid&&/^Gereksiz soru: /.test(a.title||''))S[a.title.slice(15).toLocaleLowerCase('tr')]=1});return S}
-function missOf(cid){var sk=skipped(cid),L=[],has=function(l){l=l.toLocaleLowerCase('tr');return !!sk[l]||L.some(function(x){return x.l.toLocaleLowerCase('tr')===l})};
+// ilan konuşmasına olumsuz demeden katılan aday hemen başlayabilir sayılır (koşullarda anlaşılırsa); müsaitlik sorulmaz, eksik sayılmaz
+function engaged(cid){return candActs(cid).some(function(a){return a.answer&&!/^davet kabul/i.test(a.answer)&&!/müsait değil|uygun değil|ilgilenmiyor|ilgilenmedi|not available|not interested|başka bir (iş|proje)/i.test(a.answer)})}
+function missOf(cid){var sk=skipped(cid),L=[],en=engaged(cid),has=function(l){l=l.toLocaleLowerCase('tr');return !!sk[l]||(en&&/müsait/.test(l))||L.some(function(x){return x.l.toLocaleLowerCase('tr')===l})};
  aiFor(cid).filter(function(a){return a.kind==='soru'||a.kind==='cv'}).forEach(function(a){var m=a.meta||{},ql=qLeft(a),left=ql?ql.left:null;
   (m.fields||[]).forEach(function(f){var l=FLBL[f]||f;if((!left||left.indexOf(l)>-1)&&!has(l))L.push({l:l,qx:a.id+'|fields|'+f})});
   (m.topics||[]).forEach(function(t){if((!left||left.indexOf(t)>-1)&&!has(t))L.push({l:cap(t),qx:a.id+'|topics|'+t})});
@@ -440,7 +442,7 @@ function missOf(cid){var sk=skipped(cid),L=[],has=function(l){l=l.toLocaleLowerC
  return L}
 // sunuma hazır adayın role tam uymayan yanları: kural kontrolündeki kısmi uyumlar, cevaptaki olumsuz ifadeler, Kerem'in sorulmasın dedikleri
 function aiFit(cid){var s0=(CUR.actions||[]).filter(function(a){return a.source==='ai'&&a.status==='oneri'&&a.kind==='not'})[0];return s0&&s0.meta&&s0.meta.fit?s0.meta.fit[cid]||null:null}
-function gapsOf(cid){var F0=aiFit(cid);if(F0)return F0.f==='full'?[]:(F0.g.length?F0.g:['Uyum belirsiz']);var G=[],add=function(x){x=String(x||'').trim().replace(/\.$/,'');if(x&&!G.some(function(y){return y.toLocaleLowerCase('tr')===x.toLocaleLowerCase('tr')}))G.push(cap(x))},cr=(CUR.crit||{})[cid];
+function gapsOf(cid){var F0=aiFit(cid);if(F0){var g0=engaged(cid)?F0.g.filter(function(x){return !/müsait/i.test(x)}):F0.g;return F0.f==='full'?[]:(g0.length?g0:F0.g.length?[]:['Uyum belirsiz'])}var G=[],add=function(x){x=String(x||'').trim().replace(/\.$/,'');if(x&&!G.some(function(y){return y.toLocaleLowerCase('tr')===x.toLocaleLowerCase('tr')}))G.push(cap(x))},cr=(CUR.crit||{})[cid];
  if(cr)['tech','loc','lang','kind'].forEach(function(x){var c=cr[x];if(c&&c.s==='part')String(c.t).split(' · ').forEach(function(t){if(!/^(İlan becerilerinin %\d+'i adayda:|Metinde geçen beceriler)/.test(t))add(t)})});
  var R=candActs(cid).filter(function(a){return a.answer}),r=R[R.length-1];
  if(r)String(r.answer).split(/[;\n]/).forEach(function(x){x=x.replace(/^[^:]{0,40}:\s*/,'');if(/yok\b|değil|olmayabilir|koşul|istiyor|sordu|sınırlı|bilmiyor|zayıf|etmiyor|eksik|temel düzey/i.test(x))add(x)});
