@@ -236,7 +236,44 @@ function agoD(t){var d=Math.floor((new Date(new Date().toDateString())-new Date(
 function agoR(g){var D=g.map(function(x){return Math.max(0,Math.floor((new Date(new Date().toDateString())-new Date(new Date(lastTouch(x)).toDateString()))/864e5))}),lo=Math.min.apply(0,D),hi=Math.max.apply(0,D);return lo===hi?agoD(lastTouch(g[0])):(lo||'0')+'–'+hi+' gün önce'}
 function plainSent(a,g){var d=document.createElement('div');d.innerHTML=sentTitle(a);var t=d.textContent.replace(/\s+/g,' ').trim(),w=g?agoR(g):agoD(lastTouch(a)),r=/\s(gönderildi|atıldı|yazıldı|iletildi|soruldu|istendi|paylaşıldı)(?!.*\s(gönderildi|atıldı|yazıldı|iletildi|soruldu|istendi|paylaşıldı))/;return r.test(t)?t.replace(r,' '+w+' $1'):t+' ('+w+')'}
 function isInv(a){return ((a.meta||{}).li||{}).mode==='davet'}
-function due(a){if(a.side==='aday'||(a.meta||{}).merged_into||isInv(a))return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});return (Date.now()-new Date(t))>48*3600e3}
+// iş günü ekler (Cumartesi ve Pazar sayılmaz)
+function addBD(t,n){var d=new Date(t),k=0;while(k<n){d=new Date(d.getTime()+864e5);var w=d.getDay();if(w!==0&&w!==6)k++}return d}
+// müşteri muhatabının aşaması: kayıtlı mesaj, davet, kabul ve belgelerden (notlar yedek)
+function ctActs(k){var u=String(k.linkedin_url||'').toLowerCase().replace(/\/+$/,''),e=String(k.email||'').toLowerCase();
+ return ((CUR&&CUR.actions)||[]).filter(function(a){if(a.side!=='musteri')return false;var r=String(a.recipient||'').toLowerCase(),lu=String(((a.meta||{}).li||{}).url||'').toLowerCase().replace(/\/+$/,'');return (u&&(lu===u||r.indexOf(u)>-1))||(e&&r.indexOf(e)>-1)||(r&&ctByRec(a.recipient)===k)})}
+var CTS={at:null,m:{}};
+function ctStage(k){if(CTS.at!==CUR)CTS={at:CUR,m:{}};if(k.id&&CTS.m[k.id])return CTS.m[k.id];var A=ctActs(k),nt=String(k.note||''),
+ M=A.filter(function(a){return !isInv(a)&&a.kind!=='durum'&&a.kind!=='not'&&a.kind!=='belge'&&a.sent_at&&(a.status==='gonderildi'||a.status==='tamam')}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))}),
+ R=A.filter(function(a){return a.answer&&!/^davet kabul/i.test(a.answer)}),noteRep=/cevap:|cevap verdi|cevap geldi|\d{2}\.\d{2}: /i.test(nt)&&!/cevap yok/i.test(nt),
+ D=A.filter(function(a){return a.kind==='belge'&&(a.status==='gonderildi'||a.status==='tamam')}).map(function(a){return (a.meta||{}).doc}),
+ nNote=M.length?0:(/(e-?posta|mesaj(ı)?|inmail|ilk temas|takip|özet)\s*(\d|gönder|gitti|:)|mevcut kayıt için gönderildi|e-?posta gönderildi|yanıt bekleniyor/i.test(nt)?1:0)+(/takip/i.test(nt)?1:0),
+ sent=M.length+nNote,last=M.length?M[M.length-1].sent_at:null,lastR=R.map(function(a){return a.done_at||a.updated_at||''}).sort().pop()||'',
+ ourLast=A.filter(function(a){return a.sent_at}).map(function(a){return a.sent_at}).sort().pop()||'',ball=!!lastR&&lastR>ourLast,v;
+ if(/^elendi/i.test(nt))v={k:'elendi',t:nt.replace(/^elendi[:\s·-]*/i,'')||'Elendi'};
+ else if(D.length&&CUR.procs.some(function(p){return p.status==='won'}))v={k:'kazandi',t:'Aday kabul edildi'};
+ else if(D.indexOf('cv')>-1||D.indexOf('anonim_cv')>-1||D.indexOf('ozet_pdf')>-1){var dk=D.indexOf('cv')>-1?'cv':D.indexOf('anonim_cv')>-1?'anonim':'ozet';v={k:dk,hot:ball,t:ball?'Cevap geldi; revize ya da yanıt bekliyor':'Belge gönderildi'}}
+ else if(R.length||noteRep)v={k:cliOk()?'onayli':'gorusme',hot:ball,live:R.length>0,t:ball?'Cevap geldi; sıra bizde':R.length?'Cevap bekleniyor':cap(nt.slice(0,90))};
+ else if(sent){var over=last?Date.now()>addBD(last,2).getTime():true;v=sent>=2&&(over||!last)?{k:'elendi',t:'İki mesaja cevap gelmedi'}:{k:'mesaj',hot:!!over,a:M[M.length-1]||null,t:(last?dm(last)+' gönderildi':cap(nt.slice(0,80)))+(over?' · 2 iş günü doldu':'')}}
+ else if(A.some(function(a){return isInv(a)&&a.status==='tamam'})||/bağlantı kabul|kabul \d|1\. derece/i.test(nt))v={k:'baglandi',t:'Bağlantı var, mesaj atılmadı'};
+ else if(A.some(function(a){return isInv(a)&&(a.status==='gonderildi'||a.status==='acik')})||/davet bekliyor|bağlantı isteği|davet gönderildi/i.test(nt))v={k:'davet',t:'Davet kabul bekleniyor'};
+ else v={k:'yok',t:''};
+ if(k.id)CTS.m[k.id]=v;return v}
+var CFUN=[['elendi','Elendi'],['davet','Davet'],['baglandi','Bağlantı'],['mesaj','Mesaj'],['gorusme','Görüşülüyor'],['onayli','Onaylı'],['ozet','Özet'],['anonim','Anonim CV'],['cv','CV'],['kazandi','Kabul']];
+function clRow(){var cs=contacts();if(!cs.length)return '';var S={},C={},B={};cs.forEach(function(k){var st=ctStage(k);S[k.id]=st;(C[st.k]=C[st.k]||[]).push(k)});
+ // tek muhatap: bekleyen (süresi dolmamış) mesaj ya da süren görüşme yoksa sıradaki bağlantıya rozet
+ var busy=cs.some(function(k){var x=S[k.id];return (x.k==='mesaj'&&!x.hot)||((x.k==='gorusme'||x.k==='onayli')&&x.live)});
+ (C.baglandi||[]).forEach(function(k,i){S[k.id].hot=!busy&&i===0});
+ cs.forEach(function(k){if(S[k.id].hot)B[S[k.id].k]=(B[S[k.id].k]||0)+1});
+ var sel=UI.cst||null,h='<div class="rl2" style="--rc:#667085"><div class="row rlh" style="flex-wrap:wrap;gap:6px"><span class="t">Müşteri · '+esc(CUR.procs[0].client||'')+'</span><span class="rll">'+cs.filter(function(k){return S[k.id].k!=='yok'}).length+' muhatap</span></div>'
+  +'<div class="fun">'+CFUN.map(function(f){var n=(C[f[0]]||[]).length;return '<a role="button" tabindex="0" class="fs'+(n?'':' z')+(f[0]==='elendi'?' el':f[0]==='kazandi'?' kb':'')+(sel===f[0]?' on':'')+'"'+(n?' data-cst="'+f[0]+'"':'')+'>'+(B[f[0]]?'<i class="bdg" title="Bizde bekleyen iş">'+B[f[0]]+'</i>':'')+'<span>'+f[1]+'</span><b>'+n+'</b></a>'}).join('')+'</div>';
+ if(sel&&C[sel])h+='<div class="stl">'+C[sel].map(function(k){var st=S[k.id],btn='';
+   if(st.hot&&st.k==='baglandi')btn='<button data-nk="'+esc(k.id)+'">Mesaj yaz</button>';
+   else if(st.hot&&st.k==='mesaj')btn=st.a?'<button data-fu="'+st.a.id+'">Hatırlatma</button>':'<button data-nk="'+esc(k.id)+'">Hatırlatma</button>';
+   else if(st.hot)btn='<button data-kcv="'+esc(k.id)+'">Cevap yaz</button>';
+   return '<div class="row" style="padding:7px 12px;gap:8px;border-top:1px solid #eef0f3"><div style="flex:1;min-width:0"><b>'+esc(k.name)+'</b>'+(k.title?' <span class="muted">· '+esc(k.title)+'</span>':'')+'<div class="muted" style="font-size:12.5px">'+esc(cap(st.t||''))+'</div></div>'+btn
+    +(st.k==='elendi'?(/^elendi/i.test(k.note||'')?'<a role="button" tabindex="0" class="mini" data-kel="'+esc(k.id)+'" data-kv="0">Geri al</a>':''):'<a role="button" tabindex="0" class="mini mel" data-kel="'+esc(k.id)+'" data-kv="1">Elendi</a>')+'</div>'}).join('')+'</div>';
+ return h+'</div>'}
+function due(a){if(a.side==='aday'||(a.meta||{}).merged_into||isInv(a))return false;if(a.status!=='gonderildi'||!a.sent_at||newer(a).length)return false;var t=lastTouch(a);if(a.side==='musteri')(a._L||(CUR&&CUR.actions)||[]).forEach(function(b){if(b.side==='musteri'&&b.sent_at&&b.sent_at>t)t=b.sent_at});if(a.side==='musteri'){var kk0=ctByRec(a.recipient);if(kk0&&ctStage(kk0).k==='elendi')return false}return Date.now()>addBD(t,2).getTime()}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 // adaya hitap: yabancıya yalnız adı; Türk adaylarda önceki mesajlardaki "Ad Bey/Hanım" korunur, yoksa addan tahmin edilir, emin olunamazsa adsız "Merhaba,"
 function nrm(x){return String(x||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')}
@@ -379,7 +416,7 @@ function nextContact(){var A=CUR.actions||[],d=A.filter(function(a){return a.sid
  var sent=A.filter(function(a){return a.side==='musteri'&&a.sent_at&&a.kind!=='durum'}),rc=sent.map(function(a){return String(a.recipient||'').toLocaleLowerCase('tr')}).join(' | ');
  var done=function(k){var n=String(k.name||'').toLocaleLowerCase('tr'),u=String(k.linkedin_url||'').toLowerCase(),e=String(k.email||'').toLowerCase();return (n&&rc.indexOf(n)>-1)||(u&&rc.indexOf(u.replace(/\/$/,''))>-1)||(e&&rc.indexOf(e)>-1)||/(e-?posta|mesaj(ı)?|inmail|ilk temas|takip|özet)\s*(\d|gönder|gitti|:)|mevcut kayıt için gönderildi|e-?posta gönderildi|cevap(:| yok| geldi| verdi)|yanıt bekleniyor/i.test(k.note||'')};
  var con=function(k){return /bağlantı kabul|kabul \d|1\. derece/i.test(k.note||'')};
- var L=contacts().filter(function(k){return k.name&&!done(k)&&(k.linkedin_url||k.email)}).sort(function(a,b){var r=function(x){return con(x)&&x.linkedin_url?2:x.email?1:0};return r(b)-r(a)});
+ var L=contacts().filter(function(k){return k.name&&!done(k)&&(k.linkedin_url||k.email)&&ctStage(k).k!=='elendi'}).sort(function(a,b){var r=function(x){return con(x)&&x.linkedin_url?2:x.email?1:0};return r(b)-r(a)});
  var k=L.filter(function(x){return (con(x)&&x.linkedin_url)||x.email})[0];
  if(!k)return {side:'musteri',hot:1,html:'Başka muhatap yok <span class="src">Kural</span><div class="muted">'+esc(cap(d.recipient||'Muhatap'))+' 48 saattir cevap vermedi; şirkette mesaj atılabilecek başka bağlantı yok. Davet bekleyenler kabul edince burada önerilir.</div>',btn:''};
  return {side:'musteri',hot:1,html:'Başka muhatap: '+esc(k.name)+(k.title?' <span class="muted">· '+esc(k.title)+'</span>':'')+' <span class="src">Kural</span><div class="muted">'+esc(cap(d.recipient||'Muhatap'))+' 48 saattir cevap vermedi'+(con(k)&&k.linkedin_url?'; '+esc(first(k.name))+' ile LinkedIn bağlantımız var.':'; LinkedIn bağlantımız yok, e-posta ile.')+'</div>',btn:'<button data-nk="'+esc(k.id)+'">Mesaj yaz</button>'}}
@@ -411,7 +448,7 @@ function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side=
 // Şimdi yapılabilecekler üstte; bir adıma bağlı olanlar onun altında içeride ve koşuluyla durur
 function todoHtml(ai){var it=todoItems(ai),h='';
  if(!it.length){var w=CUR.actions.filter(function(a){return a.side==='musteri'&&a.status==='gonderildi'&&a.sent_at}).sort(function(a,b){return String(lastTouch(a)).localeCompare(String(lastTouch(b)))})[0];
-  if(w){var tz=new Date(new Date(lastTouch(w)).getTime()+48*3600e3);return '<p class="muted">Cevap bekleniyor. Gelmezse '+dm(tz)+' saat '+hm(tz)+'\'den sonra takip mesajı at.</p>'}
+  if(w){var tz=addBD(lastTouch(w),2);return '<p class="muted">Cevap bekleniyor. Gelmezse '+dm(tz)+' saat '+hm(tz)+'\'den sonra takip mesajı at.</p>'}
   return '<p class="muted">Bekleyen iş ya da öneri yok.</p>'}
  var K={},kids={},top=[],seen={};it.forEach(function(x){if(x.k)K[x.k]=x});
  it.forEach(function(x){if(x.after&&K[x.after]&&x.after!==x.k)(kids[x.after]=kids[x.after]||[]).push(x);else top.push(x)});
@@ -536,7 +573,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  h+='<div class="pcond">'+keys.filter(function(k){return com[k]}).map(function(k){return '<a role="button" tabindex="0" class="chip" data-edc="1" title="Düzenle">'+esc(com[k])+'</a>'}).join('')+M.map(function(m){return m.k?'<a role="button" tabindex="0" class="chip unk" data-miss="'+m.k+'">'+esc(m.l)+' ?</a>':'<span class="chip unk">'+esc(m.l)+'</span>'}).join('')+'</div>'
   +(pinfo()?'<div class="pc-note" style="margin-top:2px">'+esc(pinfoNoSrc()||pinfo())+'</div>':'');
  // roller: her rolün kendi durum kutuları; kutuya tıklanınca o durumdaki adaylar altında açılır
- h+='<div class="rls">'+RL().map(function(r,ri){var j=J.filter(function(x){return x.title===r})[0],rows=d.procs.filter(function(p){return roleOfRow(p)===r}),own=j?CH[J.indexOf(j)].filter(function(x){return !com[x[0]]&&x[0]!=='src'}):[],RC=stCount(rows);
+ h+='<div class="rls">'+clRow()+RL().map(function(r,ri){var j=J.filter(function(x){return x.title===r})[0],rows=d.procs.filter(function(p){return roleOfRow(p)===r}),own=j?CH[J.indexOf(j)].filter(function(x){return !com[x[0]]&&x[0]!=='src'}):[],RC=stCount(rows);
    var sel=UI.stg&&UI.stg.r===r?UI.stg.k:null,TB={},TK={},tot=0;rows.forEach(function(p){var n=tasksOf(p).length,k=grp(stageOf(p).k);TK[p.candidate_id]=n;TB[k]=(TB[k]||0)+n;tot+=n});
    var out='<div class="rl2" style="--rc:'+['#3b6fd8','#8a5cd6','#2f9e8f','#d0812f','#c2477a'][ri%5]+'">'+'<div class="row rlh" style="flex-wrap:wrap;gap:6px"><a role="button" tabindex="0" class="t" data-edr="'+ri+'" title="Düzenle" style="color:inherit;text-decoration:none">'+esc(r)+'</a>'+own.map(function(x){return '<a role="button" tabindex="0" class="chip" data-edr="'+ri+'" title="Düzenle">'+esc(x[1])+'</a>'}).join('')
     +'<span class="rll">'+rows.length+' aday '+(j?'<a role="button" tabindex="0" class="mini" data-jd="'+esc(j.id)+'">İlan</a><a role="button" tabindex="0" class="mini'+((RC.hazir||0)<2?' lo':'')+'" data-find="'+esc(j.id)+'" title="'+((RC.hazir||0)<2?'Hazır aday az':'LinkedIn\'de aday ara')+'">Aday bul</a>':'')+'</span></div>'+(j?srchLine(j.id):'')
@@ -721,6 +758,11 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button,a')
    compose({side:'aday',kind:'mesaj',cids:[fc],to:candTo(fc),title:"LinkedIn'den ilk mesaj gönderildi",body:fixHitap(fmMsg(fc,u),fc)})});return}
  if(g('data-jl')){e.preventDefault();call({action:'mklink',job_id:g('data-jl')},'apply').then(function(j){if(!j||!j.ok){say('Link üretilemedi.');return}var u=applyUrl(j.token);ask('Bu rolün herkese açık başvuru sayfası.\nLinkedIn gönderisi, grup ya da havuzda olmayan birine göndermek için.\nGelen başvuru bu sürece ve aday havuzuna düşer.',{input:u,ok:'Kopyala',no:'Kapat'}).then(function(v){if(v){copy(u);$('upd_m').textContent='Başvuru linki kopyalandı.'}})});return}
  if(g('data-go')){e.preventDefault();openDetail(g('data-go'),true);return}
+ if(g('data-cst')){e.preventDefault();var cs0=g('data-cst');UI.cst=UI.cst===cs0?null:cs0;renderDetail();return}
+ if(g('data-kel')){e.preventDefault();var kx=contacts().filter(function(x){return x.id===g('data-kel')})[0];if(!kx)return;var on=g('data-kv')==='1',nn=on?('Elendi · '+(kx.note||'')).slice(0,300):String(kx.note||'').replace(/^elendi[:\s·-]*/i,'');
+  call({action:'contact_save',id:kx.id,note:nn}).then(function(){kx.note=nn;CTS.at=null;renderDetail()});return}
+ if(g('data-kcv')){e.preventDefault();var kc=contacts().filter(function(x){return x.id===g('data-kcv')})[0];if(!kc)return;var lr=ctActs(kc).filter(function(a){return a.answer}).pop(),li=lr&&lr.channel==='linkedin';
+  compose({side:'musteri',kind:'mesaj',to:li?(kc.linkedin_url||kc.name):(kc.email||kc.linkedin_url||kc.name),title:'Mesaj: '+kc.name,body:'Hi '+greet(kc)+',\n'});return}
  if(g('data-nk')){e.preventDefault();nkOpen(g('data-nk'));return}
  if(g('data-find')){e.preventDefault();findOpen(g('data-find'));return}
  if(g('data-jd')){e.preventDefault();var jj=JB().filter(function(x){return x.id===g('data-jd')})[0];if(jj)showView(jj.title,(jj.apply_url?'<div class="jlink"><a href="'+esc(jj.apply_url)+'" target="_blank" rel="noopener">İlanı kaynağında aç ↗</a><span class="muted">'+esc(String(jj.apply_url).replace(/^https?:\/\/(www\.)?/,'').split('/')[0])+'</span></div>':'')+'<div class="jal"><div><b>Başvuru sayfası</b><div class="muted">Herkese açık; LinkedIn gönderisi, grup ya da havuzda olmayan biri için.<br>Gelen başvuru bu sürece düşer.</div></div><div class="row" style="gap:6px;margin-top:6px"><input id="jal_u" readonly placeholder="Hazırlanıyor…" style="flex:1"><button class="sec" id="jal_c" disabled>Kopyala</button></div></div>'+(jj.description?fmtJD(jj.description):'<p class="muted">İlan metni kayıtlı değil.</p>'));if(jj)call({action:'mklink',job_id:jj.id},'apply').then(function(j){var i=$('jal_u'),c=$('jal_c');if(!i)return;if(!j||!j.ok){i.placeholder='Link üretilemedi';return}i.value=applyUrl(j.token);c.disabled=false;c.onclick=function(){copy(i.value);c.textContent='Kopyalandı'}});return}
@@ -892,6 +934,9 @@ function compose(o){var a=o.action;CMP={id:a?a.id:null,a:a,side:a?a.side:o.side|
  if(a&&a.source==='ai'&&a.side==='aday'&&a.status!=='gonderildi'&&ctOf(a.candidate_id)){var cc=cand(a.candidate_id)||{},bd=String(a.body||'');if(!(cc.nora_code&&bd.indexOf(cc.nora_code)>-1)&&nrm(bd).indexOf(nrm(first(cc.full_name)))<0)$('dc_why').textContent='Dikkat: bu taslak adaya hitaben yazılmış, ama mail kontak kişisine gidecek. AI Analiz\'i yeniden çalıştırın ya da metni düzenleyin.'}
  $('dc_to').value=to;$('dc_ch').value=a&&a.status==='gonderildi'?a.channel||'mail':/linkedin\.com/i.test(to)?'linkedin':/@/.test(to)?'mail':(a&&a.channel)||'mail';
  if(!(a&&a.status==='gonderildi')&&CMP.side==='musteri'){var fsrc=CMP.fu?act(CMP.fu):null,wl=fsrc?fsrc.channel==='linkedin':/linkedin/i.test(CMP.title||'');
+  var fk=fsrc?ctByRec(fsrc.recipient)||(((fsrc.meta||{}).li||{}).url?contacts().filter(function(k){return k.linkedin_url&&String(k.linkedin_url).toLowerCase().replace(/\/+$/,'')===String(fsrc.meta.li.url).toLowerCase().replace(/\/+$/,'')})[0]:null):null,fcon=fk&&/bağlantı kabul|kabul \d|1\. derece/i.test(fk.note||'');
+  if(fsrc&&fk&&fsrc.channel==='linkedin'&&fk.email){$('dc_ch').value='mail';$('dc_to').value=fk.email;$('dc_body').value=String($('dc_body').value).replace(/^(\s*(Hi|Hello|Dear)\s+)[^,\n!]+/i,'$1'+greet(fk));liSig();wl=false}
+  else if(fsrc&&fk&&fsrc.channel==='mail'){wl=!!(fcon&&fk.linkedin_url);if(!wl){$('dc_ch').value='mail';$('dc_to').value=fk.email||$('dc_to').value;liSig()}}
   if(wl){var kk=ctByRec((fsrc&&fsrc.recipient)||to)||(a&&a.source==='ai'?contacts().filter(function(k){return k.name&&String(a.title||'').toLocaleLowerCase('tr').indexOf(String(k.name).toLocaleLowerCase('tr').split(' ')[0])>-1})[0]:null);
    $('dc_ch').value='linkedin';if(kk&&kk.linkedin_url)$('dc_to').value=kk.linkedin_url;else $('dc_why').textContent=(kk?kk.name:'Bu kişi')+' için LinkedIn adresi kayıtlı değil; şirket kartına ekle.';
    if(kk)$('dc_body').value=String($('dc_body').value).replace(/^(\s*(Hi|Hello|Dear)\s+)[^,\n!]+/i,'$1'+greet(kk));liSig()}}$('dc_sub').value=a?a.subject||'':o.subject||'';$('dc_body').value=body;liSig();
