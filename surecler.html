@@ -1154,7 +1154,7 @@ var SIGL=/^(kerem( uzlu)?|nora information technologies|saygılarımla|saygılar
 function stripSig(b){var L=String(b||'').replace(/\s+$/,'').split('\n');while(L.length&&(SIGL.test(L[L.length-1].trim())||!L[L.length-1].trim()))L.pop();return L.join('\n')}
 function liBefore(){if(!CMP||!CUR)return false;var cid=CMP.cids&&CMP.cids.length===1?CMP.cids[0]:null,u=liNorm($('dc_to').value.trim());
  return CUR.actions.some(function(a){if(!a.sent_at||a.channel!=='linkedin'||(CMP.a&&a.id===CMP.a.id))return false;var li=(a.meta||{}).li||{};if(li.mode==='davet')return false;return CMP.side==='aday'?(cid&&a.candidate_id===cid):(u&&(liNorm(a.recipient||'')===u||liNorm(li.url||'')===u))})}
-function liSig(){if($('dc_ch').value!=='linkedin'||(CMP.a&&CMP.a.status==='gonderildi')||!liBefore())return;var b=$('dc_body').value,n=stripSig(b);if(n!==b)$('dc_body').value=n}
+function liSig(){if($('dc_ch').value!=='linkedin'||RKT.test(CMP.title||'')||(CMP.a&&CMP.a.status==='gonderildi')||!liBefore())return;var b=$('dc_body').value,n=stripSig(b);if(n!==b)$('dc_body').value=n}
 $('dc_ch').addEventListener('change',function(){liTo();liSig()});
 // ---- LinkedIn: panelde onaylanan mesajı Chrome eklentisi gönderir ----
 var LIS=null;
