@@ -247,16 +247,15 @@ function ctActs(k){var u=String(k.linkedin_url||'').toLowerCase().replace(/\/+$/
  return ((CUR&&CUR.actions)||[]).filter(function(a){if(a.side!=='musteri')return false;var r=String(a.recipient||'').toLowerCase(),lu=String(((a.meta||{}).li||{}).url||'').toLowerCase().replace(/\/+$/,'');return (u&&(lu===u||r.indexOf(u)>-1))||(e&&r.indexOf(e)>-1)||(r&&ctByRec(a.recipient)===k)})}
 var CTS={at:null,m:{}};
 function ctStage(k){if(CTS.at!==CUR)CTS={at:CUR,m:{}};if(k.id&&CTS.m[k.id])return CTS.m[k.id];var A=ctActs(k),nt=String(k.note||''),
- M=A.filter(function(a){return !isInv(a)&&a.kind!=='durum'&&a.kind!=='not'&&a.kind!=='belge'&&a.sent_at&&(a.status==='gonderildi'||a.status==='tamam')}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))}),
+ M=A.filter(function(a){return !isInv(a)&&a.kind!=='durum'&&a.kind!=='not'&&a.sent_at&&(a.status==='gonderildi'||a.status==='tamam')}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))}),
  R=A.filter(function(a){return a.answer&&!/^davet kabul/i.test(a.answer)}),noteRep=/cevap:|cevap verdi|cevap geldi|\d{2}\.\d{2}: /i.test(nt)&&!/cevap yok/i.test(nt),
  D=A.filter(function(a){return a.kind==='belge'&&(a.status==='gonderildi'||a.status==='tamam')}).map(function(a){return (a.meta||{}).doc}),
  nNote=M.length?0:(/(e-?posta|mesaj(ı)?|inmail|ilk temas|takip|özet)\s*(\d|gönder|gitti|:)|mevcut kayıt için gönderildi|e-?posta gönderildi|yanıt bekleniyor/i.test(nt)?1:0)+(/takip/i.test(nt)?1:0),
  sent=M.length+nNote,last=M.length?M[M.length-1].sent_at:null,lastR=R.map(function(a){return a.done_at||a.updated_at||''}).sort().pop()||'',
  ourLast=A.filter(function(a){return a.sent_at}).map(function(a){return a.sent_at}).sort().pop()||'',ball=!!lastR&&lastR>ourLast,v;
  if(/^elendi/i.test(nt))v={k:'elendi',t:nt.replace(/^elendi[:\s·-]*/i,'')||'Elendi'};
- else if(D.length&&CUR.procs.some(function(p){return p.status==='won'}))v={k:'kazandi',t:'Aday kabul edildi'};
- else if(D.length){v={k:'gorusme',hot:ball,live:true,t:ball?'Cevap geldi; sıra bizde':'Belge gönderildi'}}
- else if(R.length||noteRep)v={k:'gorusme',hot:ball,live:R.length>0,t:ball?'Cevap geldi; sıra bizde':R.length?'Cevap bekleniyor':cap(nt.slice(0,90))};
+ else if((R.length||noteRep)&&D.length&&CUR.procs.some(function(p){return p.status==='won'}))v={k:'kazandi',t:'Aday kabul edildi'};
+ else if(R.length||noteRep){var lr=R.slice().sort(function(a,b){return String(a.done_at||a.updated_at||'').localeCompare(String(b.done_at||b.updated_at||''))}).pop();v={k:'gorusme',hot:ball,live:R.length>0,t:lr?(ball?'Cevap: ':'Son cevap: ')+String(lr.answer).replace(/\s+/g,' ').slice(0,140):cap(nt.slice(0,90))}}
  else if(sent){var over=last?Date.now()>addBD(last,2).getTime():true;v=sent>=2&&(over||!last)?{k:'elendi',t:'İki mesaja cevap gelmedi'}:{k:'mesaj',hot:!!over,a:M[M.length-1]||null,t:(last?dm(last)+' gönderildi':cap(nt.slice(0,80)))+(over?' · 2 iş günü doldu':'')}}
  else if(A.some(function(a){return isInv(a)&&a.status==='tamam'})||/bağlantı kabul|kabul \d|1\. derece/i.test(nt))v={k:'baglandi',t:'Bağlantı var, mesaj atılmadı'};
  else if(A.some(function(a){return isInv(a)&&(a.status==='gonderildi'||a.status==='acik')})||/davet bekliyor|bağlantı isteği|davet gönderildi/i.test(nt))v={k:'davet',t:'Davet kabul bekleniyor'};
@@ -295,8 +294,8 @@ function docStat(x,X){var a=x.a,m=a.meta||{};if(m.dnote)return m.dnote;var L=[];
 function docList(sel,X){var kind=DKEY_R[sel],L=X.DV[sel]||[],h='<div class="stl"><div class="row" style="padding:8px 12px;gap:8px"><b>'+DOCL[kind]+' · '+L.length+' sürüm</b><div class="sp"></div><button data-drev="'+kind+'">Revize</button></div>';
  if(X.top===sel)h+=X.RR.map(function(a){return '<div class="row" style="padding:8px 12px;gap:8px;border-top:1px solid #eef0f3;background:#fff8f0"><div style="flex:1;min-width:0"><b>Ücretle ilgili cevap</b> <span class="muted">· '+esc(a.recipient||'')+'</span><div style="font-size:13px">'+esc(cap(String(a.answer).slice(0,240)))+'</div></div><button class="sec" data-seen="'+a.id+'">Okudum</button></div>'}).join('');
  h+=L.map(function(x){var a=x.a,m=a.meta||{},ids=aCids(a);
-   return '<div style="padding:8px 12px;border-top:1px solid #eef0f3"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>v'+x.v+'</b> <span class="muted">· '+dm(a.sent_at)+' · '+esc(cap(a.recipient||''))+'</span><div style="font-size:12.5px">'+esc(ids.map(cname).join(', '))+'</div>'+'<a role="button" tabindex="0" class="lk" data-dnt="'+a.id+'" title="Düzenlemek için tıklayın" style="display:block;font-size:12.5px;color:#8a5a00;text-decoration:none">'+esc(docStat(x,X)||'Durum ekle')+'</a></div>'
-    +'<a role="button" tabindex="0" class="mini" data-dsum="'+a.id+'">Özet</a><a role="button" tabindex="0" class="mini" data-dopen="'+a.id+'">Belge</a></div>'
+   return '<div style="padding:8px 12px;border-top:1px solid #eef0f3"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:center"><div style="flex:0 1 340px;min-width:0"><b>v'+x.v+'</b> <span class="muted">· '+dm(a.sent_at)+' · '+esc(cap(a.recipient||''))+'</span><div style="font-size:12.5px">'+esc(ids.map(cname).join(', '))+'</div></div><div style="flex:1;min-width:0">'+'<a role="button" tabindex="0" class="lk" data-dnt="'+a.id+'" title="Düzenlemek için tıklayın" style="display:block;font-size:12.5px;color:#8a5a00;text-decoration:none">'+esc(docStat(x,X)||'Durum ekle')+'</a></div>'
+    +'<span style="white-space:nowrap"><a role="button" tabindex="0" class="mini" data-dsum="'+a.id+'">Özet</a><a role="button" tabindex="0" class="mini" data-dopen="'+a.id+'">Belge</a></span></div>'
     +'<div class="row hide" id="dn_'+a.id+'" style="gap:6px;margin-top:6px"><input id="dni_'+a.id+'" value="'+esc(docStat(x,X))+'" style="flex:1"><button class="sec" data-dnsv="'+a.id+'">Kaydet</button></div></div>'}).join('');
  return h+'</div>'}
 function clRow(){var X=clStages(),cs=X.cs,S=X.S,C=X.C,B=X.B;
@@ -517,7 +516,7 @@ function newReplies(cid){var lo=lastOurs(cid);return (CUR.actions||[]).filter(fu
 function aiNow(cid,S){var L=aiFor(cid).filter(function(a){return !answered(a)});if(S.k==='davet'||S.k==='kabul')return [];if(S.k==='soruldu')return L.filter(function(a){return (a.meta||{}).fu});return L}
 function aiOk(ai){return ai.filter(function(a){if(a.side!=='aday'||!a.candidate_id||a.kind==='not')return true;var p=CUR.procs.filter(function(x){return x.candidate_id===a.candidate_id})[0];return !p||aiNow(a.candidate_id,stageOf(p)).indexOf(a)>-1})}
 // müşteri olumlu sinyal vermeden (şirket Türkiye'den aracı B2B'yi kabul etmeden) adaylara mesaj yok; adaylar davetle hazırda tutulur
-function cliOk(){return !!CUR&&contacts().some(function(k){var x=ctStage(k).k;return x==='gorusme'||x==='kazandi'})}
+function cliOk(){return !!CUR&&(contacts().some(function(k){var x=ctStage(k).k;return x==='gorusme'||x==='kazandi'})||(CUR.actions||[]).some(function(a){return a.kind==='belge'&&a.sent_at&&(a.status==='gonderildi'||a.status==='tamam')}))}
 function dueOf(cid){return (CUR.actions||[]).filter(function(a){return involves(a,cid)&&due(a)})[0]||null}
 function heldTasks(p){var h=p.hold;p.hold=null;try{return tasksOf(p)}finally{p.hold=h}}
 function tasksOf(p){var cid=p.candidate_id,S=stageOf(p),T=[];if(!cliOk()||p.hold)return T;if(S.k==='elendi'||S.k==='kazandi'||S.k==='yeni')return T;
