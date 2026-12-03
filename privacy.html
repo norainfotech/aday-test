@@ -141,6 +141,7 @@ footer span{display:flex;flex-wrap:wrap;gap:24px}
  var d=document.documentElement,K='nora-lang',l=null;
  try{l=localStorage.getItem(K)}catch(e){}
  if(l!=='tr'&&l!=='en'){l=((navigator.language||'tr').toLowerCase().indexOf('tr')===0)?'tr':'en'}
+ var q=(location.search.match(/[?&]lang=(tr|en)/)||[])[1];if(q)l=q;
  function set(v,save){d.setAttribute('lang',v);
   [].forEach.call(document.querySelectorAll('.tg button'),function(x){x.setAttribute('aria-pressed',x.getAttribute('data-l')===v)});
   var t=document.documentElement.getAttribute('data-t-'+v);if(t)document.title=t;
