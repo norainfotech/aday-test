@@ -220,6 +220,7 @@ details.acct .in{padding-top:18px}
 .btn2.sm,.btn.sm{padding:8px 16px;font-size:14px}.jrow{align-items:stretch}.jrow .btn.sm,.sumw .btn2.sm{box-sizing:border-box;padding:0 18px;font:500 14px Inter,system-ui,sans-serif;border:1px solid #153A72;justify-content:center;white-space:nowrap}.sumw .btn2.sm{min-height:38px;padding:0 22px}.jrow .btn.sm{padding:0 22px}
 .pcard{border:1px solid #DDE3EC;border-radius:14px;padding:20px 22px;margin:0 0 16px;background:#fff}
 .ph-t{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.ph-t h3{margin:0;font-size:17px;color:#0E1B2E}
+.trw{margin-top:10px;background:#FFF6E5;border:1px solid #F2D9A6;color:#7A4B00;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
 .cvx{margin-top:4px;border-top:1px solid #E3E8F0;padding-top:14px}.cvx h4{margin:0 0 8px;font-size:15px;color:#0F2B5B}.cvx .xi{padding:8px 0;border-bottom:1px solid #EEF1F6;font-size:14px;color:#3D4859;line-height:1.5}.cvx .xi:last-child{border-bottom:0}.cvx .xt{font-weight:600;color:#1E2A3B}.cvx .xd{color:#8590A2;font-size:13px}.cvx ul{margin:4px 0 0;padding-left:18px}.cvx .xt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cvx .xa{margin-left:auto;display:inline-flex;gap:6px}.cvx .xb{background:none;border:1px solid #DDE3EC;border-radius:999px;padding:2px 10px;font:500 12.5px Inter,system-ui,sans-serif;color:#153A72;cursor:pointer}.cvx .xb.red{border-color:#C0392B;color:#C0392B}.cvx .xb.pri{background:#153A72;color:#fff;border-color:#153A72}.cvx .xedit{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.cvx .xedit .xa{grid-column:1/-1;margin-left:0}.cvx .xedit .f{margin:0}@media (max-width:600px){.cvx .xedit{grid-template-columns:1fr}}.cvx .xk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cvx .xk span{background:#EEF3FB;color:#153A72;border-radius:8px;padding:1px 8px;font-size:12px}
 .pv{font-size:15px;color:#3D4859;line-height:1.7}.pv div{display:flex;gap:10px}.pv b{flex:none;width:150px;color:#5B6778;font-weight:500}
 .acts.warn{background:#FDF1F0;border:1px solid #F0C9C6;border-radius:12px;padding:14px 16px;margin:0 0 12px}
@@ -473,7 +474,7 @@ details.acct .in{padding-top:18px}
   if(cur){$('cvname').textContent=cur.original_name;$('cvdate').textContent=dt(cur.uploaded_at);$('sum-cvn').textContent=cur.original_name;$('sum-cv').hidden=false}else{$('sum-cv').hidden=true}})}
 
  // ---- 1. adım: profil
- var FIELDS=['full_name','phone','country','headline','years_experience'];
+ var FIELDS=['full_name','phone','linkedin_url','country','headline','years_experience'];
  function markAuto(k,on){auto[k]=on;var w=document.querySelector('[data-k="'+k+'"]');if(!w)return;w.classList.toggle('auto',!!on);var a=w.querySelector('.ab');if(a)a.hidden=!on}
  function xp(v){return v==='present'?b('Halen','Present'):esc(v||'')}
  var xEd=null,xDel=null;
@@ -554,12 +555,14 @@ details.acct .in{padding-top:18px}
     replacing=false;var wasNew=!!x.j.is_new,p=x.j.parsed||{};
     return load(true).then(function(){step=1;applyParsed(p,wasNew);render()})})
    .catch(function(){setBusy(false);say('m-up','network')})}
+ function trWarn(){return '<div class="trw">'+b('CV’niz Türkçe.','Your CV is in Turkish.')+'<br>'+b('Yurt dışı ve İngilizce ilanlarda işverenler İngilizce CV istiyor.','Employers for international and English-language roles ask for an English CV.')+'<br>'+b('Daha fazla ilana önerilebilmeniz için İngilizce CV’nizi de yüklemenizi öneririz.','To be put forward for more roles, we recommend also uploading your English CV.')+'</div>'}
  function applyParsed(p,wasNew){
-  var f=$('f-prof'),n=0,D=[],FL={full_name:['Ad soyad','Full name'],phone:['Telefon','Phone'],country:['Ülke','Country'],headline:['Başlık','Headline'],years_experience:['Deneyim (yıl)','Experience (years)']};
+  var f=$('f-prof'),n=0,D=[],FL={full_name:['Ad soyad','Full name'],phone:['Telefon','Phone'],country:['Ülke','Country'],headline:['Başlık','Headline'],years_experience:['Deneyim (yıl)','Experience (years)'],linkedin_url:['LinkedIn','LinkedIn']};
+  var nv=function(k,x){x=String(x).trim().toLocaleLowerCase('tr');return k==='linkedin_url'?x.replace(/^https?:\/\/([a-z]+\.)?/,'').replace(/\/+$/,''):x};
   FIELDS.forEach(function(k){var v=p[k];if(v==null||v==='')return;var cur=String(f[k].value).trim();
    if(wasNew){if(cur===String(v)){markAuto(k,true);n++}}
    else if(cur===''){f[k].value=v;markAuto(k,true);n++}
-   else if(cur.toLocaleLowerCase('tr')!==String(v).trim().toLocaleLowerCase('tr'))D.push({k:k,v:String(v),c:cur})});
+   else if(nv(k,cur)!==nv(k,v))D.push({k:k,v:String(v),c:cur})});
   // yeni CV'de olup profilde olmayan beceriler eklenir
   var ns=[];if(p.skills&&p.skills.length){
    if(wasNew){markAuto('skills',true);n++}
@@ -575,6 +578,7 @@ details.acct .in{padding-top:18px}
    +'<button type="button" class="btn2 sm" id="cvd-ok" style="margin-top:8px">'+b('Seçilenleri forma al','Apply selected')+'</button></div>'}
   if(!n&&!D.length&&!ne)h+='<br>'+b('Yeni CV’nizdeki bilgiler profilinizle aynı; değişiklik yok.','The details in your new CV match your profile; nothing changed.');
   if(!n&&!D.length&&!ne&&wasNew)h=sub+'<br>'+b('CV’nizi aldık ancak bilgileri otomatik okuyamadık; lütfen alanları doldurup kaydedin.','We received your CV but could not read the details automatically; please fill in the fields and save.');
+  if(p.cv_lang==='tr')h+=trWarn();
   t.innerHTML=h;
   var ok=$('cvd-ok');if(ok)ok.addEventListener('click',function(){var m=0;[].forEach.call(t.querySelectorAll('[data-cvd]'),function(c){if(!c.checked)return;var d=D[+c.getAttribute('data-cvd')];f[d.k].value=d.v;markAuto(d.k,true);m++});
    t.querySelector('.cvd').innerHTML=b(m+' bilgi forma alındı; kontrol edip Kaydet’e basın.',m+' items applied; review and press Save.')})}
@@ -865,6 +869,7 @@ var SEL=null,TAB='det',LIST=[];
   if(p.focus)h+=row(b('İlgi alanları','Interests'),esc(p.focus));
   $('pv-2').innerHTML=h||'<span class="hint">'+b('Henüz tercih girilmedi.','No preferences yet.')+'</span>';
   $('pv-cv').innerHTML=cvInfo?row(b('Dosya','File'),esc(cvInfo.original_name))+row(b('Yüklenme','Uploaded'),esc(dt(cvInfo.uploaded_at))):'<span class="hint">'+b('CV yüklenmemiş.','No CV uploaded.')+'</span>';
+  if(cvInfo&&c.prefs&&c.prefs.cv_lang==='tr')$('pv-cv').innerHTML+=trWarn();
   var xh=cvxHtml(c,false);if(xh)$('pv-cv').innerHTML+='<div class="cvx" style="margin-top:12px">'+xh+'</div>';
   $('pconsent').checked=true;$('delbox').hidden=true}
  $('p-open').addEventListener('click',function(){if(step!==4)lastStep=step||1;go(4)});
