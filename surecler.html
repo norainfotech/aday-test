@@ -377,16 +377,18 @@ function answered(a){var q=qLeft(a);return !!q&&!q.left.length}
 // 48 saat kuralı: şirketteki muhatap cevap vermediyse aynı şirketten henüz mesaj atılmamış, tercihen bağlantımız olan bir kişi önerilir (YZ gerekmez)
 function nextContact(){var A=CUR.actions||[],d=A.filter(function(a){return a.side==='musteri'&&due(a)})[0];if(!d)return null;
  var sent=A.filter(function(a){return a.side==='musteri'&&a.sent_at&&a.kind!=='durum'}),rc=sent.map(function(a){return String(a.recipient||'').toLocaleLowerCase('tr')}).join(' | ');
- var done=function(k){var n=String(k.name||'').toLocaleLowerCase('tr'),u=String(k.linkedin_url||'').toLowerCase(),e=String(k.email||'').toLowerCase();return (n&&rc.indexOf(n)>-1)||(u&&rc.indexOf(u.replace(/\/$/,''))>-1)||(e&&rc.indexOf(e)>-1)||/(mesaj(ı)?\s*\d|e-?posta|inmail|ilk temas|cevap|özet \d)/i.test(k.note||'')};
+ var done=function(k){var n=String(k.name||'').toLocaleLowerCase('tr'),u=String(k.linkedin_url||'').toLowerCase(),e=String(k.email||'').toLowerCase();return (n&&rc.indexOf(n)>-1)||(u&&rc.indexOf(u.replace(/\/$/,''))>-1)||(e&&rc.indexOf(e)>-1)||/(e-?posta|mesaj(ı)?|inmail|ilk temas|takip|özet)\s*(\d|gönder|gitti|:)|mevcut kayıt için gönderildi|e-?posta gönderildi|cevap(:| yok| geldi| verdi)|yanıt bekleniyor/i.test(k.note||'')};
  var con=function(k){return /bağlantı kabul|kabul \d|1\. derece/i.test(k.note||'')};
- var L=contacts().filter(function(k){return k.name&&!done(k)&&(k.linkedin_url||k.email)}).sort(function(a,b){return (con(b)?1:0)-(con(a)?1:0)});
- var k=L.filter(function(x){return con(x)||x.email})[0];
+ var L=contacts().filter(function(k){return k.name&&!done(k)&&(k.linkedin_url||k.email)}).sort(function(a,b){var r=function(x){return con(x)&&x.linkedin_url?2:x.email?1:0};return r(b)-r(a)});
+ var k=L.filter(function(x){return (con(x)&&x.linkedin_url)||x.email})[0];
  if(!k)return {side:'musteri',hot:1,html:'Başka muhatap yok <span class="src">Kural</span><div class="muted">'+esc(cap(d.recipient||'Muhatap'))+' 48 saattir cevap vermedi; şirkette mesaj atılabilecek başka bağlantı yok. Davet bekleyenler kabul edince burada önerilir.</div>',btn:''};
- return {side:'musteri',hot:1,html:'Başka muhatap: '+esc(k.name)+(k.title?' <span class="muted">· '+esc(k.title)+'</span>':'')+' <span class="src">Kural</span><div class="muted">'+esc(cap(d.recipient||'Muhatap'))+' 48 saattir cevap vermedi'+(con(k)?'; '+esc(first(k.name))+' ile bağlantımız var.':'.')+'</div>',btn:'<button data-nk="'+esc(k.id)+'">Mesaj yaz</button>'}}
+ return {side:'musteri',hot:1,html:'Başka muhatap: '+esc(k.name)+(k.title?' <span class="muted">· '+esc(k.title)+'</span>':'')+' <span class="src">Kural</span><div class="muted">'+esc(cap(d.recipient||'Muhatap'))+' 48 saattir cevap vermedi'+(con(k)&&k.linkedin_url?'; '+esc(first(k.name))+' ile LinkedIn bağlantımız var.':'; LinkedIn bağlantımız yok, e-posta ile.')+'</div>',btn:'<button data-nk="'+esc(k.id)+'">Mesaj yaz</button>'}}
 function nkOpen(id){var k=contacts().filter(function(x){return x.id===id})[0];if(!k)return;
- var m=(CUR.actions||[]).filter(function(a){return a.side==='musteri'&&a.kind==='mesaj'&&a.sent_at&&a.body&&!(a.meta||{}).fu}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))})[0];
- var b=m?String(m.body).replace(/^(\s*(Hi|Hello|Dear|Merhaba|Sayın)\s+)[^,\n!]+/i,'$1'+greet(k)):'';
- compose({side:'musteri',kind:'mesaj',to:k.linkedin_url||k.email||k.name,title:'Mesaj: '+k.name,body:b})}
+ var con=/bağlantı kabul|kabul \d|1\. derece/i.test(k.note||'');
+ var m=(CUR.actions||[]).filter(function(a){return a.side==='musteri'&&a.kind==='mesaj'&&a.sent_at&&/^\s*(Hi|Hello|Dear|Merhaba|Sayın)\b/i.test(a.body||'')&&!(a.meta||{}).fu&&!/follow up|takip/i.test(a.body)}).sort(function(a,b){return String(a.sent_at).localeCompare(String(b.sent_at))})[0];
+ var b=m?String(m.body).replace(/^(\s*(Hi|Hello|Dear|Merhaba|Sayın)\s+)[^,\n!]+/i,'$1'+greet(k))
+  :'Hi '+greet(k)+',\nI\'m reaching out about your '+shortRoles(RL())+' '+(RL().length>1?'roles':'role')+'.\nWe have consultants available who could be a good fit.\nIs the role still open, and do you work with partner companies on a B2B basis?\nKind regards,\nKerem';
+ compose({side:'musteri',kind:'mesaj',to:(con&&k.linkedin_url)||k.email||k.linkedin_url||k.name,title:'Mesaj: '+k.name,body:b})}
 function todoItems(ai){var d=CUR,A=d.actions,it=[],sr=function(x){return x.side==='musteri'?0:1},fuIds={};
  ai.forEach(function(a){var m=a.meta||{};if(m.fu)fuIds[m.fu]=1});
  var KB=function(kind){return kind==='soru'||kind==='cv'};
