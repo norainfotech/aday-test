@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.7';
+const VER = '1.0.8';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [8, 23];          // sıradaki (toplu) mesajlar yalnız bu saatler arasında gider; onaylanan tek mesaj hemen gider
@@ -186,6 +186,36 @@ function pgInbox(people) {
   })();
 }
 
+// Kişi araması sonuç sayfası: profil linki, isim, unvan, konum, derece
+function pgSearch() {
+  return (async () => {
+    for (let i = 0; i < 30; i++) { if (document.querySelector('main a[href*="/in/"]')) break; await new Promise((r) => setTimeout(r, 500)); }
+    for (let y = 0; y < 6; y++) { window.scrollBy(0, 900); await new Promise((r) => setTimeout(r, 400)); }
+    if (/login|checkpoint|authwall/.test(location.href)) return { err: 'LinkedIn oturumu yok' };
+    const SKIP = /^(connect|message|follow|pending|bağlantı kur|bağlan|mesaj|takip et|beklemede|view .*profile|.*profilini görüntüle|status is (online|offline|reachable)|current:|past:|summary:|mevcut:|geçmiş:|özet:|\d+ (mutual|ortak).*|.*(mutual connection|ortak bağlantı).*|provides services.*|hizmet sunuyor.*)$/i;
+    const out = new Map();
+    for (const a of document.querySelectorAll('main a[href*="/in/"]')) {
+      const m = a.href.match(/linkedin\.com\/in\/([^/?#]+)/); if (!m) continue;
+      const url = 'https://www.linkedin.com/in/' + m[1] + '/';
+      if (out.has(url)) continue;
+      let box = a; for (let i = 0; i < 8 && box.parentElement; i++) { box = box.parentElement; if (box.tagName === 'LI' || (box.innerText || '').split('\n').filter((x) => x.trim()).length >= 4) break; }
+      const span = a.querySelector('span[aria-hidden="true"]');
+      const name = ((span && span.innerText) || a.innerText || '').split('\n')[0].replace(/\s+/g, ' ').trim();
+      if (!name || name.length < 2) continue;
+      const raw = (box.innerText || '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      if (!raw.slice(0, 3).includes(name)) continue; // kartın içindeki ortak bağlantı linkleri atlanır
+      const dn = name.match(/\s*•\s*(1|2|3)(st|nd|rd|\.)?\+?\s*$/i);
+      const lines = (box.innerText || '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter((x) => x && x !== name && x !== '•' && !SKIP.test(x));
+      let deg = 0; const di = lines.findIndex((x) => /^(•\s*)?(1st|2nd|3rd\+?|1\.|2\.|3\.\+?)(\s|$)|degree connection|derece bağlantı/i.test(x));
+      if (di > -1) { const d = lines[di].match(/(1|2|3)/); deg = d ? +d[1] : 0; lines.splice(di, 1); }
+      if (dn) deg = +dn[1];
+      const rest = lines.filter((x) => !/^(1st|2nd|3rd|1\.|2\.|3\.)/i.test(x) && x.length > 1);
+      out.set(url, { url, name: dn ? name.slice(0, dn.index).trim() : name, headline: rest[0] || '', loc: rest[1] || '', deg });
+    }
+    return { people: [...out.values()] };
+  })();
+}
+
 // ---------- işler ----------
 async function sendOne(item) {
   let tab = null;
@@ -216,6 +246,27 @@ async function sendOne(item) {
   } finally { if (tab) await closeTab(tab); }
 }
 
+async function searchRun(item) {
+  // rol için kişi araması: istenen sayının ~3 katı profil toplanır, eleme ve davet sunucuda yapılır
+  let tab = null; const people = []; let pages = 0;
+  try {
+    const want = (item.n || 10) * 3, max = Math.min(9, Math.ceil(want / 10) + 1);
+    for (let p = item.page || 1; pages < max && people.length < want; p++) {
+      const u = item.url + '&page=' + p;
+      if (!tab) tab = await openTab(u); else await go(tab, u);
+      const r = await run(tab, pgSearch, []);
+      pages++;
+      if (!r || r.err) { if (!people.length) return { ok: false, err: (r && r.err) || 'Arama sayfası okunamadı' }; break; }
+      if (!r.people.length) break;
+      people.push(...r.people);
+      await sleep(rnd(4, 9) * 1000);
+    }
+  } catch (e) { if (!people.length) return { ok: false, err: 'Eklenti hatası: ' + String(e.message || e).slice(0, 120) }; }
+  finally { if (tab) await closeTab(tab); }
+  const r = await api({ action: 'found', id: item.id, people, pages });
+  return { ok: true, msg: 'Arama: ' + people.length + ' profil, ' + (r.added || 0) + ' aday eklendi' };
+}
+
 async function lock(fn) {
   const l = await st('lock');
   if (l && Date.now() - l < 10 * 60e3) return 'busy';
@@ -232,6 +283,12 @@ async function sendNext(force) {
   const q = await api({ action: 'queue' });
   if (!q.item) return q.reason === 'daily_limit' ? 'Günlük sınır doldu' : 'Sıra boş';
   const it = q.item;
+  if (it.mode === 'ara') {
+    const x = await searchRun(it);
+    if (!x.ok) await api({ action: 'result', id: it.id, ok: false, err: x.err });
+    await log(x.ok ? x.msg : 'Arama hatası: ' + x.err);
+    return x.ok ? x.msg : 'Hata: ' + x.err;
+  }
   const r = await sendOne(it);
   await api({ action: 'result', id: it.id, ok: r.ok, mode: r.mode, err: r.err });
   await put({ nextAt: Date.now() + rnd(GAP[0], GAP[1]) * 1000 });
