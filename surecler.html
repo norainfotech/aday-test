@@ -514,10 +514,10 @@ function todoHtml(ai){var it=todoItems(ai),h='';
 function codeNames(t){((CUR&&CUR.candidates)||[]).forEach(function(c){if(c.nora_code)t=t.split(c.nora_code).join(c.full_name||c.nora_code)});return t}
 // ---- yeni süreç ekranı: özetten detaya (şirket → koşullar → roller → adaylar) ----
 var UI={cl:0,todo:0,open:{}};
-var STG={yeni:['Yeni','s1'],davet:['Davet','s1'],gorusme:['Görüşülüyor','s2'],kabul:['Davet kabul edildi','s3'],soruldu:['İlk mesaj','s2'],dondu:['Döndü','s3'],eksik:['Eksik bilgi','s4'],hazir:['Sunuma hazır','s3'],ozet:['Özet gönderildi','s5'],anonim:['Anonim CV gönderildi','s5'],cv:['CV gönderildi','s5'],kazandi:['Kabul','s3'],elendi:['Elendi','s0']};
-var FUN=[['elendi','Elendi'],['davet','Davet'],['gorusme','Görüşülüyor'],['hazir','Hazır'],['ozet','Özet'],['anonim','Anonim CV'],['cv','CV'],['kazandi','Kabul']];
+var STG={mesaj:['Mesaj gönderildi','s2'],yeni:['Yeni','s1'],davet:['Davet','s1'],gorusme:['Görüşülüyor','s2'],kabul:['Davet kabul edildi','s3'],soruldu:['İlk mesaj','s2'],dondu:['Döndü','s3'],eksik:['Eksik bilgi','s4'],hazir:['Sunuma hazır','s3'],ozet:['Özet gönderildi','s5'],anonim:['Anonim CV gönderildi','s5'],cv:['CV gönderildi','s5'],kazandi:['Kabul','s3'],elendi:['Elendi','s0']};
+var FUN=[['elendi','Elendi'],['davet','Davet'],['mesaj','Mesaj'],['gorusme','Görüşülüyor'],['hazir','Hazır'],['ozet','Özet'],['anonim','Anonim CV'],['cv','CV'],['kazandi','Kabul']];
 // kutular: davete kabul edenler Davet'te, ilk mesaj ve eksik bilgi Görüşülüyor'da
-function grp(k){return k==='kabul'?'davet':k==='soruldu'||k==='eksik'||k==='dondu'?'gorusme':k}
+function grp(k){return k==='kabul'?'davet':k==='soruldu'?'mesaj':k==='eksik'||k==='dondu'?'gorusme':k}
 // top bizde: adayla ilgili bizim yapmamız gereken işler (kutu ve rol rozetleri bunları sayar)
 var SEEN0='2026-12-03T12:00:00Z';
 function involves(a,cid){return a.candidate_id===cid||aCids(a).indexOf(cid)>-1}
