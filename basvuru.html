@@ -42,6 +42,7 @@ details.jd[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 h2{font-size:18px;margin:0}
 .hint{color:#5B6B82;font-size:14px;margin:2px 0 14px 40px}
 .q{margin-top:18px}.q:first-of-type{margin-top:6px}
+#s_gen .q:not(.hide)~.q:not(.hide),#s_job .q:not(.hide)~.q:not(.hide){margin-top:18px;padding-top:18px;border-top:1px solid #EEF0F4}
 .ql{font-weight:600;font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .kn{font-weight:500;font-size:12px;color:#17613A;background:#E3F4EA;border-radius:999px;padding:1px 8px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -113,6 +114,8 @@ textarea{min-height:76px;resize:vertical}
    <label class="opt"><input type="radio" name="fit" value="no"><span><span class="tr">Hiç</span><span class="en">Not at all</span><small class="tr">Karşılamıyorum</small><small class="en">I don't meet them</small></span></label>
   </div>
   <div id="part" class="hide">
+   <p class="ql" style="margin:18px 0 8px"><span class="tr">Her madde için düzeyinizi seçin:</span><span class="en">Choose your level for each item:</span></p>
+   <div id="rslot"></div>
    <div class="q"><div class="ql"><span class="tr">Eklemek istediğiniz not</span><span class="en">Anything to add</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(isteğe bağlı)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(optional)</span></div><textarea id="note"></textarea></div>
   </div>
  </section>
@@ -135,13 +138,11 @@ textarea{min-height:76px;resize:vertical}
    <label class="opt"><input type="radio" name="emp" value="contract"><span><span class="tr">Sözleşmeli / serbest</span><span class="en">Contract / freelance</span></span></label>
    <label class="opt"><input type="radio" name="emp" value="permanent"><span><span class="tr">Kadrolu</span><span class="en">Permanent</span></span></label>
    <label class="opt"><input type="radio" name="emp" value="both"><span><span class="tr">İkisi de olur</span><span class="en">Either</span></span></label></div></div>
-  <div class="q hide" id="q_day2"><div class="ql"><span class="tr">Günlük ücret beklentiniz (sözleşmeli)</span><span class="en">Daily rate expectation (contract)</span></div><div class="cur"><input type="number" min="0" inputmode="numeric" placeholder="350" id="rate2"><b>EUR / <span class="tr">gün</span><span class="en">day</span></b></div></div>
-  <div class="q hide" id="q_mon2"><div class="ql"><span class="tr">Aylık brüt maaş beklentiniz (kadrolu)</span><span class="en">Monthly gross salary expectation (permanent)</span></div><div class="money"><input type="number" min="0" inputmode="numeric" placeholder="5000" id="sal2"><select id="salc2"><option>EUR</option><option>TRY</option><option>USD</option><option>GBP</option></select></div></div>
-  <div class="q"><div class="ql"><span class="tr">Çalışma şekli</span><span class="en">Work mode</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(birden fazla seçilebilir)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(select all that apply)</span></div><div class="opts">
+  <div class="q"><div class="ql"><span class="tr">Çalışma şekli</span><span class="en">Work mode</span> <span style="font-weight:400;color:#8592A6;font-size:13px" class="tr">(birden fazla)</span><span style="font-weight:400;color:#8592A6;font-size:13px" class="en">(any)</span></div><div class="opts">
    <label class="opt"><input type="checkbox" name="mode" value="remote"><span><span class="tr">Uzaktan</span><span class="en">Remote</span></span></label>
    <label class="opt"><input type="checkbox" name="mode" value="hybrid"><span><span class="tr">Hibrit</span><span class="en">Hybrid</span></span></label>
    <label class="opt"><input type="checkbox" name="mode" value="onsite"><span><span class="tr">Ofiste</span><span class="en">On site</span></span></label></div></div>
-  <div class="q"><div class="ql"><span class="tr">Yurt dışında yerinde çalışma ya da taşınma</span><span class="en">On-site work abroad or relocation</span></div><div class="opts">
+  <div class="q"><div class="ql"><span class="tr">Yurt dışında çalışma</span><span class="en">Working abroad</span></div><div class="opts">
    <label class="opt"><input type="radio" name="rl" value="yes"><span><span class="tr">Açığım</span><span class="en">Open to it</span></span></label>
    <label class="opt"><input type="radio" name="rl" value="travel"><span><span class="tr">Sadece seyahat</span><span class="en">Travel only</span></span></label>
    <label class="opt"><input type="radio" name="rl" value="no"><span><span class="tr">Hayır</span><span class="en">No</span></span></label></div></div>
@@ -151,6 +152,8 @@ textarea{min-height:76px;resize:vertical}
    <label class="opt"><input type="checkbox" name="wr" value="GB"><span><span class="tr">Birleşik Krallık</span><span class="en">United Kingdom</span></span></label>
    <label class="opt"><input type="checkbox" name="wr" value="US"><span><span class="tr">ABD</span><span class="en">USA</span></span></label>
    <label class="opt"><input type="checkbox" name="wr" value="GULF"><span><span class="tr">Körfez ülkeleri</span><span class="en">Gulf countries</span></span></label></div></div>
+  <div class="q hide" id="q_day2"><div class="ql"><span class="tr">Günlük ücret beklentiniz (sözleşmeli)</span><span class="en">Daily rate expectation (contract)</span></div><div class="cur"><input type="number" min="0" inputmode="numeric" placeholder="350" id="rate2"><b>EUR / <span class="tr">gün</span><span class="en">day</span></b></div></div>
+  <div class="q hide" id="q_mon2"><div class="ql"><span class="tr">Aylık brüt maaş beklentiniz (kadrolu)</span><span class="en">Monthly gross salary expectation (permanent)</span></div><div class="money"><input type="number" min="0" inputmode="numeric" placeholder="5000" id="sal2"><select id="salc2"><option>EUR</option><option>TRY</option><option>USD</option><option>GBP</option></select></div></div>
  </section>
 
  <section class="sec hide" id="cvsec">
@@ -229,7 +232,7 @@ function init(){if(!K){stat('Bu link geçersiz. Lütfen size gönderilen linki k
   if(d.submitted)stat('Bilgilerinizi daha önce gönderdiniz, teşekkürler. Değişiklik varsa formu güncelleyip yeniden gönderebilirsiniz.','You have already submitted your details, thank you. If anything has changed, you can update the form and submit again.');
   $('hero').classList.remove('hide');$('f').classList.remove('hide')}).catch(function(){stat('Bağlantı hatası. Lütfen sayfayı yenileyin.','Connection error. Please reload the page.')})}
 document.addEventListener('change',function(e){var t=e.target;
- if(t.name==='fit'){var no=t.value==='no';$('part').classList.toggle('hide',t.value!=='part');$('reqs').classList.toggle('rate',t.value==='part');$('s_job').classList.toggle('hide',no);$('s_gen').classList.toggle('hide',!no);$('cvsec').classList.remove('hide');$('s_send').classList.remove('hide');
+ if(t.name==='fit'){var no=t.value==='no',pt=t.value==='part',ob=document.querySelector('.opts.big'),y0=ob.getBoundingClientRect().top;$('part').classList.toggle('hide',!pt);$('reqs').classList.toggle('rate',pt);if(pt)$('rslot').appendChild($('reqs'));else ob.parentNode.insertBefore($('reqs'),$('qh'));window.scrollBy(0,ob.getBoundingClientRect().top-y0);$('s_job').classList.toggle('hide',no);$('s_gen').classList.toggle('hide',!no);$('cvsec').classList.remove('hide');$('s_send').classList.remove('hide');
   var opt=no&&D.known;$('cvh').innerHTML=opt?'<span class="tr">Güncel CV\'nizi ekleyebilirsiniz (isteğe bağlı).</span><span class="en">You can add your current CV (optional).</span>':'<span class="tr">Güncel CV\'nizi ekleyin (zorunlu); bilgilerinizi CV\'den okuyup kontrolünüze sunarız.</span><span class="en">Add your current CV (required); we read your details from it for you to check.</span>';upd2()}
  if(t.name==='emp')upd2();
  if(t.id==='cvf'&&t.files.length)upload(t.files[0])});
