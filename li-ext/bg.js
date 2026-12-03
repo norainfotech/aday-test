@@ -1,5 +1,5 @@
 // Nora LinkedIn eklentisi: panelde onaylanan LinkedIn işlerini gönderir, günde bir kez kabul ve cevapları kontrol eder.
-const VER = '1.0.8';
+const VER = '1.0.9';
 const SB = 'https://fulwkbmmsobyecelmqdj.supabase.co';
 const KEY = 'sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m';
 const HOURS = [8, 23];          // sıradaki (toplu) mesajlar yalnız bu saatler arasında gider; onaylanan tek mesaj hemen gider
@@ -225,6 +225,8 @@ async function sendOne(item) {
     if (!p || p.err) return { ok: false, err: (p && p.err) || 'Profil okunamadı' };
     if (!p.nameOk) return { ok: false, err: 'Profildeki isim uyuşmuyor: ' + p.name };
     const text = String(item.body || '').trim();
+    // notsuz davet: zaten bağlantıysa ya da davet beklemedeyse iş yapılmış sayılır (kabul kontrolü sonra yakalar)
+    if (!text && (p.degree1 || p.pending)) return { ok: true, mode: 'davet' };
     if (p.degree1 || (item.inmail && !p.connect && p.msgHref) || (item.inmail && p.pending && p.msgHref)) {
       if (!p.msgHref) return { ok: false, err: 'Mesaj butonu bulunamadı' };
       if (!text) return { ok: false, err: 'Mesaj metni boş' };
