@@ -439,10 +439,13 @@ function missOf(cid){var sk=skipped(cid),L=[],en=engaged(cid),has=function(l){l=
   (m.topics||[]).forEach(function(t){if((!left||left.indexOf(t)>-1)&&!has(t))L.push({l:cap(t),qx:a.id+'|topics|'+t})});
   (m.ptopics||[]).forEach(function(t){if(!has(t))L.push({l:cap(t),qx:a.id+'|ptopics|'+t})})});
  var cr=(CUR.crit||{})[cid];if(cr)['tech','loc','lang','kind'].forEach(function(x){var c=cr[x];if(!c)return;(c.qs||[c]).forEach(function(i){if(i.q&&i.s!=='ok'&&i.who!=='job'){var l=FLBL[i.q]||(i.q==='depth'?'CV\'de proje deneyimi':'');if(l&&!has(l))L.push({l:l,rq:i.q})}})});
- return L}
+ return home(cid)?L.filter(function(x){return !HOMEX.test(x.l)}):L}
 // sunuma hazır adayın role tam uymayan yanları: kural kontrolündeki kısmi uyumlar, cevaptaki olumsuz ifadeler, Kerem'in sorulmasın dedikleri
+// aday rolün ülkesinde yaşıyorsa çalışma izni ve taşınma konusu yok
+function home(cid){var c=cand(cid)||{},p=(CUR.procs||[]).filter(function(x){return x.candidate_id===cid})[0],j=p&&JB().filter(function(x){return x.id===p.job_id})[0];if(!j||!c.country)return false;var cc=(j.facts&&j.facts.cc)||j.country||'',n=String(c.country).trim().toLocaleLowerCase('tr'),tr=((CCS.filter(function(x){return x[0]===cc})[0]||[])[1]||'').toLocaleLowerCase('tr'),en=String(CEN[cc]||'').replace(/^the /,'').toLowerCase();return !!cc&&(n===cc.toLowerCase()||n===tr||n===en)}
+var HOMEX=/izni|izin|taşın|relocat|permit/i;
 function aiFit(cid){var s0=(CUR.actions||[]).filter(function(a){return a.source==='ai'&&a.status==='oneri'&&a.kind==='not'})[0];return s0&&s0.meta&&s0.meta.fit?s0.meta.fit[cid]||null:null}
-function gapsOf(cid){var F0=aiFit(cid);if(F0){var g0=engaged(cid)?F0.g.filter(function(x){return !/müsait/i.test(x)}):F0.g;return F0.f==='full'?[]:(g0.length?g0:F0.g.length?[]:['Uyum belirsiz'])}var G=[],add=function(x){x=String(x||'').trim().replace(/\.$/,'');if(x&&!G.some(function(y){return y.toLocaleLowerCase('tr')===x.toLocaleLowerCase('tr')}))G.push(cap(x))},cr=(CUR.crit||{})[cid];
+function gapsOf(cid){var F0=aiFit(cid);if(F0){var hm=home(cid),g0=F0.g.filter(function(x){return !(engaged(cid)&&/müsait/i.test(x))&&!(hm&&HOMEX.test(x))});return F0.f==='full'?[]:(g0.length?g0:F0.g.length?[]:['Uyum belirsiz'])}var G=[],add=function(x){x=String(x||'').trim().replace(/\.$/,'');if(x&&!G.some(function(y){return y.toLocaleLowerCase('tr')===x.toLocaleLowerCase('tr')}))G.push(cap(x))},cr=(CUR.crit||{})[cid];
  if(cr)['tech','loc','lang','kind'].forEach(function(x){var c=cr[x];if(c&&c.s==='part')String(c.t).split(' · ').forEach(function(t){if(!/^(İlan becerilerinin %\d+'i adayda:|Metinde geçen beceriler)/.test(t))add(t)})});
  var R=candActs(cid).filter(function(a){return a.answer}),r=R[R.length-1];
  if(r)String(r.answer).split(/[;\n]/).forEach(function(x){x=x.replace(/^[^:]{0,40}:\s*/,'');if(/yok\b|değil|olmayabilir|koşul|istiyor|sordu|sınırlı|bilmiyor|zayıf|etmiyor|eksik|temel düzey/i.test(x))add(x)});
