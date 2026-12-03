@@ -762,10 +762,17 @@ function docMail(doc,cids){var c=contacts()[0],codes=cids.map(function(id){retur
 function ctOf(cid){var c=cand(cid)||{};return String(((c.prefs||{}).contact_email)||'').toLowerCase()}
 function candTo(cid){var c=cand(cid)||{},ct=ctOf(cid);return ct||c.email||c.linkedin_url||''}
 function toFor(side,cid){if(side==='aday')return candTo(cid);var k=contacts()[0];return k?(k.email||k.linkedin_url||k.name):''}
+// adaya eksik bilgi: soru listesi yerine rol sayfasının linki (aday bilgileri orada tamamlar)
+var FEN={permit:'work permit',reloc:'relocation',lang_cand:'languages',kind_cand:'contract or permanent preference',years:'years of experience',clear:'security clearance',avail:'availability',depth:'project experience'};
+function linkMsg(cid,items){var en=isForeign(cid),R=roleOfC(cid)||'';
+ return call({action:'mklink',process_no:CUR.pno,candidate_id:cid},'apply').then(function(j){var u=j&&j.ok?applyUrl(j.token):'';if(!u)throw {error:j&&j.error==='no_job'?'bu adayın satırına ilan bağlı değil':'başvuru linki üretilemedi'};
+  var L=items.map(function(x){return en?FEN[x.k]||'':x.l.toLocaleLowerCase('tr')}).filter(Boolean),ls=L.length?(L.length>1?L.slice(0,-1).join(', ')+(en?' and ':' ve ')+L[L.length-1]:L[0]):'';
+  return en?{subject:R,body:'Hi {AD},\n\nA few details are still missing for the '+R+' role'+(ls?': '+ls:'')+'.\nCould you please complete them on the page below?\n'+u+'\n\nThanks,\n'+SIG}
+   :{subject:R,body:'Merhaba {AD},\n\n'+R+' rolü için birkaç bilginiz eksik'+(ls?': '+ls:'')+'.\nAşağıdaki sayfadan tamamlayabilir misiniz?\n'+u+'\n\nTeşekkürler,\n'+SIG}})}
 function askMiss(cid){var MS=missOf(cid),K=MS.filter(function(x){return x.rq&&sug('c:'+cid+':'+x.rq)}).map(function(x){return 'c:'+cid+':'+x.rq});
- if(K.length&&K.length===MS.length){fromRules(K);return}
- var en=isForeign(cid),L=MS.map(function(x){var k=x.rq||(x.qx&&x.qx.split('|')[1]==='fields'?x.qx.split('|')[2]:'');return QA[k]?QA[k][en?1:0]:x.l}),m=candMail(cid,L);
- compose({side:'aday',kind:'soru',cids:[cid],title:'Eksik bilgi: '+MS.map(function(x){return x.l}).join(', '),subject:m.subject,body:m.body,to:toFor('aday',cid),keys:K,source:'kerem'})}
+ $('upd_m').textContent='Rol sayfası linki hazırlanıyor…';
+ linkMsg(cid,MS.map(function(x){return {l:x.l,k:x.rq||(x.qx&&x.qx.split('|')[1]==='fields'?x.qx.split('|')[2]:'')}})).then(function(m){$('upd_m').textContent='';
+  compose({side:'aday',kind:'soru',cids:[cid],title:'Eksik bilgi: '+MS.map(function(x){return x.l}).join(', '),subject:m.subject,body:fixHitap(m.body,cid),to:toFor('aday',cid),keys:K,source:'kerem'})},function(e){$('upd_m').textContent='';say('Mesaj hazırlanamadı: '+((e&&e.error)||'bağlantı'))})}
 function fromRules(keys){var ss=keys.map(sug).filter(Boolean);if(!ss.length)return;var s0=ss[0];
  if(ss.some(function(s){return s.kind==='belge'})){var docs=ss.filter(function(s){return s.kind==='belge'});var dk=docs[0].doc,cids=docs.filter(function(s){return s.doc===dk}).map(function(s){return s.candidate_id});
   var m=docMail(dk,cids);compose({side:'musteri',kind:'belge',doc:dk,cids:cids,title:DOCL[dk]+' gönder: '+cids.map(cname).join(', '),subject:m.subject,body:m.body,to:toFor('musteri'),keys:docs.filter(function(s){return s.doc===dk}).map(function(s){return s.key}),source:'kural'});return}
@@ -814,9 +821,11 @@ function approve(L){L=L.filter(Boolean);var ai=L.filter(function(a){return a.sou
  return call({action:'fresh',process_no:CUR.pno}).then(function(j){
   if(j&&j.stale)return ask('Son AI güncellemesinden sonra yeni bilgi geldi; bu öneri eski bilgiye dayanıyor olabilir.\n\nÖnce AI Fikir\'i güncelleyeyim mi?',{ok:'Güncelle'}).then(function(y){if(!y)return false;$('upd_m').textContent='AI Fikir güncelleniyor…';
     return call({action:'plan',process_no:CUR.pno,v:2}).then(function(r){$('upd_m').textContent=r&&r.ok?'AI Fikir güncellendi. Önerileri yeniden kontrol et.':'AI Fikir güncellenemedi';return refresh()}).then(function(){return false})});
-  var need=ai.filter(function(a){return !a.body});
-  return need.reduce(function(p,a){return p.then(function(){var t=tplFor(a);if(t){a.subject=a.subject||t.subject;a.body=t.body;return}
-   $('upd_m').textContent='Taslak yazılıyor…';return call({action:'draft',id:a.id,lang:a.side==='aday'&&isForeign(a.candidate_id)?'en':'tr'}).then(function(r){if(!r||!r.ok)throw r;a.subject=r.subject;a.body=r.body;$('upd_m').textContent=''})})},Promise.resolve()).then(function(){return true},function(r){$('upd_m').textContent='';say('Taslak yazılamadı: '+((r&&(r.error||r._s))||'bağlantı'));return false})})}
+  var need=ai.filter(function(a){return !a.body||(a.side==='aday'&&a.kind==='soru')});
+  return need.reduce(function(p,a){return p.then(function(){if(a.side==='aday'&&a.kind==='soru'&&a.candidate_id){var m=a.meta||{};$('upd_m').textContent='Rol sayfası linki hazırlanıyor…';
+    return linkMsg(a.candidate_id,(m.fields||[]).map(function(f){return {l:FLBL[f]||f,k:f}}).concat((m.topics||[]).concat(m.ptopics||[]).map(function(t){return {l:t,k:''}}))).then(function(t){a.subject=t.subject;a.body=t.body;$('upd_m').textContent=''})}
+   var t=tplFor(a);if(t){a.subject=a.subject||t.subject;a.body=t.body;return}
+   $('upd_m').textContent='Taslak yazılıyor…';return call({action:'draft',id:a.id,lang:a.side==='aday'&&isForeign(a.candidate_id)?'en':'tr'}).then(function(r){if(!r||!r.ok)throw r;a.subject=r.subject;a.body=r.body;$('upd_m').textContent=''})})},Promise.resolve()).then(function(){return true},function(r){$('upd_m').textContent='';say('Mesaj hazırlanamadı: '+((r&&(r.error||r._s))||'bağlantı'));return false})})}
 function mergeCompose(a){var L=sameTo(a);if(L.length<2){compose({action:a});return}
  var to=candTo(a.candidate_id).toLowerCase(),own=CUR.candidates.filter(function(c){return String(c.email||'').toLowerCase()===to})[0],n=0,parts=[],names=[];
  L.forEach(function(b){var c=cand(b.candidate_id),isOwn=own&&own.id===c.id,body=fixHitap(b.body||'',b.candidate_id),q=[];
