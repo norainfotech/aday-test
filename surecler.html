@@ -143,7 +143,6 @@ a.mini.mel{color:#b42318;background:#fdf0ef}a.mini.mel:hover{background:#fde2df;
 
 <dialog id="dfd" style="max-width:440px"><button class="xb" id="dfd_x">Kapat ✕</button><h2>Aday bul</h2><div class="muted" id="dfd_r"></div>
  <label style="margin-top:12px">LinkedIn'de kaç aday bulunsun?</label><div class="row" style="gap:6px;margin-top:6px" id="dfd_n"><button class="sec on" data-fn="10">10</button><button class="sec" data-fn="20">20</button><button class="sec" data-fn="30">30</button></div>
- <div class="muted" style="margin-top:10px">Önce havuzdaki uygun adaylar role eklenir.<br>Sonra LinkedIn'de arama yapılır; uygun profillere bağlantı daveti kendiliğinden gider.<br>Davet kabul edilince rol mesajı onayına düşer.</div>
  <div class="row" style="margin-top:14px"><div class="sp"></div><button id="dfd_go">Başlat</button></div><div class="muted" id="dfd_m" style="margin-top:8px"></div></dialog>
 <dialog id="dli"><button class="xb" id="dli_x">Kapat ✕</button><h2>LinkedIn eklentisi</h2>
  <div id="dli_st" class="kv"></div>
@@ -472,6 +471,9 @@ function stageOf(p){var cid=p.candidate_id,A=candActs(cid),o={k:'yeni',a:null,t:
   var k=!MS.length&&cr&&cr.status!=='elendi'?'hazir':'eksik';if(k==='eksik'&&cr&&cr.status==='elendi'&&!ql)ql='kural uyumu ('+(cr.tech&&cr.tech.s==='no'?'teknik':cr.loc&&cr.loc.s==='no'?'konum':cr.lang&&cr.lang.s==='no'?'dil':'tür')+')';
   if(k==='hazir'){var GP=gapsOf(cid);return {k:k,a:null,fit:GP.length?'kismi':'tam',t:GP.length?GP.join('; '):'Tam uygun'}}
   return {k:k,a:null,t:k==='eksik'?(ql?cap(ql):'Eksik bilgi belirsiz: AI Fikir\'i güncelle'):(r.answer&&!/^cevap geldi$/i.test(r.answer)?cap(r.answer):'Cevap geldi')}}
+ // havuzdan gelen (henüz temas yok): eksik yoksa doğrudan Hazır, varsa sorulacak
+ if(!M.length&&!I.length){var cr0=(CUR.crit||{})[cid],MS0=missOf(cid);if(!MS0.length&&cr0&&cr0.status!=='elendi'){var GP0=gapsOf(cid);return {k:'hazir',a:null,fit:GP0.length?'kismi':'tam',t:GP0.length?GP0.join('; '):'Tam uygun'}}
+  return {k:'eksik',a:null,t:MS0.length?cap(andList(MS0.map(function(x){return x.l}))):'Havuzdan eklendi'}}
  if(M.length){var m=M[M.length-1],mm=m.meta||{};return {k:'soruldu',a:m,t:mm.ozet||firstLine(m.body)||cap(m.title)}}
  if(I.length){var v=I[I.length-1];return v.status==='tamam'?{k:'kabul',a:null,t:'Henüz mesaj atılmadı'}:{k:'davet',a:v,t:'Kabul bekleniyor'}}
  return o}
@@ -520,7 +522,7 @@ function renderDetail(){var d=CUR,p0=d.procs[0],cl=d.client||{};
  h+='<div class="rls">'+RL().map(function(r,ri){var j=J.filter(function(x){return x.title===r})[0],rows=d.procs.filter(function(p){return roleOfRow(p)===r}),own=j?CH[J.indexOf(j)].filter(function(x){return !com[x[0]]&&x[0]!=='src'}):[],RC=stCount(rows);
    var sel=UI.stg&&UI.stg.r===r?UI.stg.k:null,TB={},TK={},tot=0;rows.forEach(function(p){var n=tasksOf(p).length,k=grp(stageOf(p).k);TK[p.candidate_id]=n;TB[k]=(TB[k]||0)+n;tot+=n});
    var out='<div class="rl2" style="--rc:'+['#3b6fd8','#8a5cd6','#2f9e8f','#d0812f','#c2477a'][ri%5]+'">'+'<div class="row rlh" style="flex-wrap:wrap;gap:6px"><a role="button" tabindex="0" class="t" data-edr="'+ri+'" title="Düzenle" style="color:inherit;text-decoration:none">'+esc(r)+'</a>'+own.map(function(x){return '<a role="button" tabindex="0" class="chip" data-edr="'+ri+'" title="Düzenle">'+esc(x[1])+'</a>'}).join('')
-    +'<span class="rll">'+rows.length+' aday '+(j?'<a role="button" tabindex="0" class="mini" data-jd="'+esc(j.id)+'">İlan</a><a role="button" tabindex="0" class="mini'+((RC.hazir||0)<2?' lo':'')+'" data-find="'+esc(j.id)+'" title="'+((RC.hazir||0)<2?'Hazır aday az. ':'')+'Havuzdan ve LinkedIn\'den aday bul">Aday bul</a>':'')+'</span></div>'+(j?srchLine(j.id):'')
+    +'<span class="rll">'+rows.length+' aday '+(j?'<a role="button" tabindex="0" class="mini" data-jd="'+esc(j.id)+'">İlan</a><a role="button" tabindex="0" class="mini'+((RC.hazir||0)<2?' lo':'')+'" data-find="'+esc(j.id)+'" title="'+((RC.hazir||0)<2?'Hazır aday az':'LinkedIn\'de aday ara')+'">Aday bul</a>':'')+'</span></div>'+(j?srchLine(j.id):'')
     +'<div class="fun">'+FUN.map(function(f){var n=RC[f[0]]||0;return '<a role="button" tabindex="0" class="fs'+(n?'':' z')+(f[0]==='elendi'?' el':f[0]==='kazandi'?' kb':'')+(sel===f[0]?' on':'')+'"'+(n?' data-stg="'+f[0]+'" data-sr="'+ri+'"':'')+'>'+(TB[f[0]]?'<i class="bdg" title="Bizde bekleyen iş">'+TB[f[0]]+'</i>':'')+'<b>'+n+'</b><span>'+f[1]+'</span></a>'}).join('')+'</div>';
    if(sel&&RC[sel]){var SR=rows.filter(function(p){return grp(stageOf(p).k)===sel}).sort(function(a,b){return (TK[b.candidate_id]||0)-(TK[a.candidate_id]||0)||cname(a.candidate_id).localeCompare(cname(b.candidate_id))});
     out+='<div class="stl"><div class="row" style="padding:8px 12px"><b>'+STG[sel][0]+' · '+SR.length+' aday</b></div>'+(sel==='hazir'?[['tam','Tam uygun'],['kismi','Kısmen uygun']].map(function(g){var L=SR.filter(function(p){return stageOf(p).fit===g[0]});return L.length?'<div class="stg-h">'+g[1]+' · '+L.length+'</div>'+L.map(function(p){return cRow(p)}).join(''):''}).join(''):SR.map(function(p){return cRow(p)}).join(''))+'</div>'}
@@ -987,7 +989,7 @@ $('dfd_x').onclick=function(){$('dfd').close()};
 $('dfd_n').onclick=function(e){var b=e.target.closest('button');if(!b||!FIND)return;FIND.n=+b.dataset.fn;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})};
 $('dfd_go').onclick=function(){if(!FIND)return;var b=this;b.disabled=true;$('dfd_m').textContent='Başlatılıyor…';
  call({action:'find',process_no:CUR.pno,job_id:FIND.jid,n:FIND.n},'li-ext').then(function(j){if(!j||!j.ok){$('dfd_m').textContent='Başlatılamadı: '+((j&&j.error)||'');b.disabled=false;return}
-  $('dfd_m').textContent=(j.pool?'Havuzdan '+j.pool+' aday eklendi.\n':'Havuzda bu role uygun yeni aday yok.\n')+'LinkedIn araması sıraya alındı ("'+j.kw+'").';$('dfd_m').style.whiteSpace='pre-line';
+  $('dfd_m').textContent=(j.pool?'Havuzdan '+j.pool+' aday eklendi.\n':'')+'LinkedIn araması başladı.';$('dfd_m').style.whiteSpace='pre-line';
   if(EXT&&EXT>='1.0.8')window.postMessage({src:'nora-panel',t:'send'},location.origin);refresh()}).catch(function(){$('dfd_m').textContent='Başlatılamadı';b.disabled=false})};
 function liNow(){if(!EXT)return;if(EXT<'1.0.7'){$('upd_m').textContent='Mesaj sıraya alındı. Hemen gitmesi için LinkedIn eklentisini güncelle (1.0.7).';return}$('upd_m').textContent='LinkedIn mesajı gönderiliyor…';window.postMessage({src:'nora-panel',t:'send'},location.origin)}
 window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window||d.src!=='nora-ext'||d.t!=='sent')return;$('upd_m').textContent='LinkedIn: '+(d.err||d.msg||'tamam');if(CUR)refresh()});
