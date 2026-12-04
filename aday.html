@@ -726,24 +726,26 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
  function cname(c){for(var i=0;i<CTRY.length;i++){if(CTRY[i][0]===c)return L()?CTRY[i][2]:CTRY[i][1]}return c}
  function lname(c){for(var i=0;i<LANG.length;i++){if(LANG[i][0]===c)return L()?LANG[i][2]:LANG[i][1]}return String(c).toUpperCase()}
  // filtreler: ilanda bilgi yoksa ilan gösterilir; yalnız açıkça seçimin dışında kalan ilan gizlenir
- var F0={sc:0,mode:[],emp:[],lang:[],yrs:0,ctry:[],days:0,sort:'score'},F;
+ var F0={sc:0,mode:[],emp:[],lang:[],yrs:[],ctry:[],days:0,sort:'score'},F;
  try{F=Object.assign({},F0,JSON.parse(localStorage.getItem('nora_f')||'{}'))}catch(e){F=Object.assign({},F0)}
+ if(!Array.isArray(F.yrs))F.yrs=[];
  function fSave(){try{localStorage.setItem('nora_f',JSON.stringify(F))}catch(e){}}
  var FOPEN=null;
  function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
- function fDefs(){var all=JOBS.concat(EXTRA),cy=cand&&cand.years_experience;
+ function fDefs(){var all=JOBS.concat(EXTRA);
   var langs=uniq([].concat.apply([],all.map(function(j){return j.langs||[]})).concat(F.lang));
   var ctr=uniq(all.map(function(j){return j.country}).concat(F.ctry));
-  var yo=[[0,'Tümü','All']];if(cy)yo.push([cy,'Benim deneyimim ('+cy+' yıl)','My experience ('+cy+' yrs)']);[3,5,8,10,15].forEach(function(v){if(v!==cy)yo.push([v,v+' yıl',v+' yrs'])});
   return [
    {k:'sc',t:['Uyum','Match'],one:1,o:[[0,'Tümü','All'],[50,'%50 ve üzeri','50% and above'],[70,'%70 ve üzeri','70% and above']]},
-   {k:'mode',t:['Çalışma şekli','Work mode'],o:[['remote','Uzaktan','Remote'],['hybrid','Hibrit','Hybrid'],['onsite','Ofiste','On-site']],h:['Çalışma şekli yazmayan ilanlar her zaman gösterilir.','Roles without a stated mode are always shown.']},
-   {k:'emp',t:['Tür','Type'],o:[['contract','Sözleşmeli','Contract'],['permanent','Kadrolu','Permanent']],h:['Türü yazmayan ilanlar her zaman gösterilir.','Roles without a stated type are always shown.']},
-   {k:'lang',t:['Dil','Language'],o:langs.map(function(c){return [c,lname(c),lname(c)]}),h:['Seçmediğiniz bir dili isteyen ilanlar gizlenir. Dil belirtmeyenler gösterilir.','Roles that require a language you did not select are hidden. Roles without a language are shown.']},
-   {k:'yrs',t:['Deneyim','Experience'],one:1,o:yo,h:['Seçtiğinizden fazla yıl isteyen ilanlar gizlenir. Yıl belirtmeyenler gösterilir.','Roles asking for more years than selected are hidden. Roles without a figure are shown.']},
-   {k:'ctry',t:['Ülke','Country'],o:ctr.map(function(c){return [c,cname(c),cname(c)]}),h:['Ülkesi belli olmayan ilanlar gösterilir.','Roles without a country are shown.']},
+   {k:'mode',t:['Çalışma şekli','Work mode'],o:[['remote','Uzaktan','Remote'],['hybrid','Hibrit','Hybrid'],['onsite','Ofiste','On-site']]},
+   {k:'emp',t:['Tür','Type'],o:[['contract','Sözleşmeli','Contract'],['permanent','Kadrolu','Permanent']]},
+   {k:'lang',t:['Dil','Language'],o:langs.map(function(c){return [c,lname(c),lname(c)]})},
+   {k:'yrs',t:['Deneyim','Experience'],o:YR.map(function(r){return [r[0],r[0]+' yıl',r[0]+' yrs']})},
+   {k:'ctry',t:['Ülke','Country'],o:ctr.map(function(c){return [c,cname(c),cname(c)]})},
    {k:'days',t:['Tarih','Date'],one:1,o:[[0,'Tümü','All'],[3,'Son 3 gün','Last 3 days'],[7,'Son 7 gün','Last 7 days'],[14,'Son 14 gün','Last 14 days']]},
    {k:'sort',t:['Sıralama','Sort'],one:1,o:[['score','Uyuma göre','By match'],['new','En yeni','Newest']]}]}
+ // deneyim aralıkları: ilanın istediği yıl [alt, üst) aralığına düşer
+ var YR=[['0-2',0,2],['2-5',2,5],['5-10',5,10],['10+',10,99]];
  function fOn(d){var v=F[d.k];return d.one?(d.k==='sort'?v!=='score':!!v):v.length>0}
  function fLabel(d){var v=F[d.k];if(!fOn(d))return b(d.t[0],d.t[1]);
   if(d.one){var o=d.o.filter(function(x){return x[0]===v})[0];return b(d.t[0]+': ',d.t[1]+': ')+(o?b(o[1],o[2]):esc(v))}
@@ -751,7 +753,7 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
  function drawBar(){var D=fDefs(),any=false,h='';
   D.forEach(function(d){if(!d.o.length&&!fOn(d))return;if(fOn(d)&&d.k!=='sort')any=true;
    h+='<span class="fw"><button type="button" class="fc'+(fOn(d)?' on':'')+'" data-f="'+d.k+'" aria-expanded="'+(FOPEN===d.k)+'">'+fLabel(d)+' ▾</button>';
-   if(FOPEN===d.k)h+='<div class="fpop">'+(d.h?'<div class="fh">'+b(d.h[0],d.h[1])+'</div>':'')+d.o.map(function(o){var on=d.one?F[d.k]===o[0]:F[d.k].indexOf(o[0])>-1;return '<button type="button" class="fo'+(d.one?' r':'')+(on?' on':'')+'" data-fk="'+d.k+'" data-fv="'+esc(String(o[0]))+'"><i>'+(on?'✓':'')+'</i>'+b(o[1],o[2])+'</button>'}).join('')+'</div>';
+   if(FOPEN===d.k)h+='<div class="fpop">'+d.o.map(function(o){var on=d.one?F[d.k]===o[0]:F[d.k].indexOf(o[0])>-1;return '<button type="button" class="fo'+(d.one?' r':'')+(on?' on':'')+'" data-fk="'+d.k+'" data-fv="'+esc(String(o[0]))+'"><i>'+(on?'✓':'')+'</i>'+b(o[1],o[2])+'</button>'}).join('')+'</div>';
    h+='</span>'});
   if(any)h+='<button type="button" class="fc clr" data-fclr="1">'+b('Temizle','Clear')+'</button>';
   $('fbar').innerHTML=h}
@@ -760,12 +762,12 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
   if(F.mode.length&&j.mode&&F.mode.indexOf(j.mode)<0)return false;
   if(F.emp.length&&j.emp&&F.emp.indexOf(j.emp)<0)return false;
   if(F.lang.length&&(j.langs||[]).some(function(l){return F.lang.indexOf(l)<0}))return false;
-  if(F.yrs&&j.req_years&&j.req_years>F.yrs)return false;
+  if(F.yrs.length&&j.req_years&&!YR.some(function(r){return F.yrs.indexOf(r[0])>-1&&j.req_years>=r[1]&&j.req_years<r[2]}))return false;
   if(F.ctry.length&&j.country&&F.ctry.indexOf(j.country)<0)return false;
   if(F.days&&j.posted_at&&Date.now()-Date.parse(j.posted_at)>F.days*864e5)return false;
   return true}
  $('fbar').addEventListener('click',function(e){
-  var c=e.target.closest('[data-fclr]');if(c){var so=F.sort;F=Object.assign({},F0,{sort:so,mode:[],emp:[],lang:[],ctry:[]});FOPEN=null;fSave();drawJobs();return}
+  var c=e.target.closest('[data-fclr]');if(c){var so=F.sort;F=Object.assign({},F0,{sort:so,mode:[],emp:[],lang:[],yrs:[],ctry:[]});FOPEN=null;fSave();drawJobs();return}
   var o=e.target.closest('[data-fk]');if(o){var k=o.getAttribute('data-fk'),d=fDefs().filter(function(x){return x.k===k})[0],raw=o.getAttribute('data-fv'),v=d.o.filter(function(x){return String(x[0])===raw})[0][0];
    if(d.one){F[k]=v;FOPEN=null}else{var a=F[k].slice(),i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);F[k]=a}fSave();drawJobs();return}
   var t=e.target.closest('[data-f]');if(t){var k2=t.getAttribute('data-f');FOPEN=FOPEN===k2?null:k2;drawBar()}});
