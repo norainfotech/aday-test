@@ -317,7 +317,7 @@ function clRow(){var X=clStages(),cs=X.cs,S=X.S,C=X.C,B=X.B;
    if(st.hot&&st.k==='baglandi')btn='<button data-nk="'+esc(k.id)+'">Mesaj yaz</button>';
    else if(st.hot&&st.k==='mesaj')btn=st.a?'<button data-fu="'+st.a.id+'">Hatırlatma</button>':'<button data-nk="'+esc(k.id)+'">Hatırlatma</button>';
    else if(st.hot)btn='<button data-kcv="'+esc(k.id)+'">Cevap yaz</button>';
-   var nm='<b title="'+esc(k.title||'')+'">'+esc(k.name)+'</b>';
+   var nm='<b title="'+esc(k.title||'')+'">'+esc(k.name)+'</b>'+(k.general?' <span class="muted">· genel adres (kişi muhatap yok)</span>':'');
    return '<div style="padding:7px 12px;border-top:1px solid #eef0f3"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="el" style="flex:0 1 auto;min-width:0">'+nm+'</span>'+(function(){var LE=ctActs(k).filter(function(a){return a.status==='acik'&&((a.meta||{}).li||{}).q==='hata'})[0];return LE?'<span class="el" style="flex:1;min-width:0;font-size:12.5px"><span class="dueT">LinkedIn hatası</span> <span class="muted">'+esc(cap(String(((LE.meta||{}).li||{}).err||'')))+'</span></span><button data-op="'+LE.id+'">Aç</button>':'<span class="el muted" style="flex:1;min-width:0;font-size:12.5px">'+esc(cap(st.t||''))+'</span>'+btn})()
     +'<a role="button" tabindex="0" class="mini" data-tl="k:'+esc(k.id)+'">Geçmiş</a><a role="button" tabindex="0" class="mini" data-vct="'+esc(k.id)+'">Profil</a>'
     +(st.k==='elendi'?(/^elendi/i.test(k.note||'')?'<a role="button" tabindex="0" class="mini" data-kel="'+esc(k.id)+'" data-kv="0">Geri al</a>':''):'<a role="button" tabindex="0" class="mini mel" data-kel="'+esc(k.id)+'" data-kv="1">Ele</a>')+'</div><div class="cke hide" id="ke_'+esc(k.id)+'">'+ctForm(k)+'</div></div>'}).join('')+'</div>';
@@ -377,7 +377,8 @@ function openDetail(pno,scroll){SEL={};if(!CUR||CUR.pno!==pno){TAB='is';$('det')
   j.pno=pno;j.srch=(j.actions||[]).filter(function(a){return a.kind==='ara'&&a.status==='acik'});j.actions=(j.actions||[]).filter(function(a){return !(a.kind==='ara'&&a.status==='acik')});CUR=j;renderDetail();render();rpcS('admin_process_partials',{p_no:pno}).then(function(x){if(CUR&&CUR.pno===pno&&Array.isArray(x)){CUR.part=x;renderDetail()}}).catch(function(){});if(scroll&&window.innerWidth<=900)window.scrollTo({top:$('det').offsetTop-12,behavior:'smooth'})})}
 function cand(id){return (CUR.candidates||[]).filter(function(c){return c.id===id})[0]||{}}
 function cname(id){return cand(id).full_name||'?'}
-function contacts(){return (CUR&&CUR.client&&CUR.client.client_contacts)||[]}
+// şirketin genel adresi (info@, jobs@ ...) muhatap sayılmaz; şirkette kişi muhatap yoksa yedek olarak görünür
+function contacts(){var a=(CUR&&CUR.client&&CUR.client.client_contacts)||[],p=a.filter(function(k){return !k.general});return p.length?p:a}
 function sentKinds(cid){var row=CUR.procs.filter(function(p){return p.candidate_id===cid})[0];var k=(CUR.sent||[]).filter(function(s){return row&&s.process_id===row.id}).map(function(s){return s.kind});
  (CUR.actions||[]).forEach(function(a){var m=a.meta||{};if(a.kind==='belge'&&(a.status==='gonderildi'||a.status==='tamam')&&m.doc&&((m.candidate_ids||[]).indexOf(cid)>-1||a.candidate_id===cid)&&k.indexOf(m.doc)<0)k.push(m.doc)});return k}
 function critChips(c){if(!c)return '';var L=[['tech','Teknik'],['loc','Konum'],['lang','Dil'],['kind','Tür']];return L.map(function(x){var v=c[x[0]]||{};return '<span class="cr s-'+(v.s||'unk')+'" title="'+esc(v.t||'')+'">'+x[1]+'</span>'}).join('')}
