@@ -78,7 +78,7 @@ dialog.ask{border:0;border-radius:14px;padding:22px 22px 16px;width:min(420px,92
   
  </div>
 
- <div class="card"><h2>Aday / İlan ara</h2>
+ <div class="card"><h2>Aday / İlan ara <span class="muted" id="jst" style="font-weight:400"></span></h2><div class="muted" id="jsrc" style="margin:-4px 0 10px"></div>
   <div class="fb"><input id="q" placeholder="Aday / ilan ara…" title="Aday adı, başlık, beceri veya ilan başlığı / şirket" style="flex:1;min-width:200px;max-width:420px">
    <select id="st" title="Dört kritere (Teknik, Konum, Dil, Tür) göre durum"><option value="tumu">Tümü (elenmeyenler)</option><option value="dogrulanmali">Doğrulanmalı (bilinmeyen var)</option><option value="kismen">Kısmen uygun</option><option value="hazir" selected>Hazır (4/4 uygun)</option><option value="elendi">Elendi (uymayan var)</option></select>
    <select id="emp" title="Yalnız süzgeç; iş türü belli olmayanlar her iki seçimde de görünür"><option value="any">Tüm iş türleri</option><option value="contract">Sözleşmeli</option><option value="permanent">Kadrolu</option></select>
@@ -155,8 +155,13 @@ $('out').onclick=function(){save(null);show(false);$('s2').classList.add('hide')
 function start(){call({action:'ping'}).then(function(j){
  if(j._s===403){save(null);show(false);lm('Bu hesabın yönetim yetkisi yok.',1);return}
  if(!j.ok){save(null);show(false);lm('Oturum geçersiz, tekrar giriş yap.',1);return}
- $('who').textContent=j.email;show(true);load().then(function(){folderSync(false)})}).catch(function(){save(null);show(false)})}
+ $('who').textContent=j.email;show(true);loadStats();load().then(function(){folderSync(false)})}).catch(function(){save(null);show(false)})}
 
+// ilan sayıları: açık, son 7 günde yeni ve kaynak kaynak son 24 saat çekimi (sıfır gelen kaynak kırmızı)
+var SRCN={linkedin:'LinkedIn',adzuna:'Adzuna',jooble:'Jooble',jsearch:'JSearch',freelancermap:'Freelancermap',arbeitnow:'Arbeitnow',remotive:'Remotive',kariyer:'Kariyer.net',linkedin_manual:'LinkedIn (elle)',careerjet:'Careerjet'};
+function loadStats(){rpc('job_stats').then(function(x){if(!x||x.open==null)return;var f=function(n){return Number(n).toLocaleString('tr-TR')};
+ $('jst').textContent='· '+f(x.open)+' açık ilan · son 7 günde '+f(x.new7)+' yeni';
+ $('jsrc').innerHTML='Son 24 saat: '+(x.src||[]).map(function(r){return '<span'+(r.n?'':' class="err"')+'>'+esc(SRCN[r.s]||r.s)+' '+f(r.n)+'</span>'}).join(' · ')}).catch(function(){})}
 function chips(a){return (a||[]).slice(0,12).map(function(s){return '<span class="chip">'+esc(s)+'</span>'}).join('')}
 var CACHE=null,RC={},AN={},HO={},HOP={},SEL={},GAN={},GRP=null,RUN=0,PAGE=1,NC=[],PS=20;
 var CN={TR:'Türkiye',DE:'Almanya',GB:'Birleşik Krallık',FR:'Fransa',CH:'İsviçre',NL:'Hollanda',AT:'Avusturya',BE:'Belçika',ES:'İspanya',IT:'İtalya',PL:'Polonya',IE:'İrlanda',SE:'İsveç',DK:'Danimarka',NO:'Norveç',FI:'Finlandiya',PT:'Portekiz',LU:'Lüksemburg',CZ:'Çekya',US:'ABD',AE:'BAE',SA:'Suudi Arabistan',QA:'Katar',CA:'Kanada'};
