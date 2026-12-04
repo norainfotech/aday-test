@@ -160,7 +160,7 @@ function start(){call({action:'ping'}).then(function(j){
 // ilan sayıları: açık, son 7 günde yeni ve kaynak kaynak son 24 saat çekimi (sıfır gelen kaynak kırmızı)
 var SRCN={linkedin:'LinkedIn',adzuna:'Adzuna',jooble:'Jooble',jsearch:'JSearch',freelancermap:'Freelancermap',arbeitnow:'Arbeitnow',remotive:'Remotive',kariyer:'Kariyer.net',linkedin_manual:'LinkedIn (elle)',careerjet:'Careerjet'};
 function loadStats(){rpc('job_stats').then(function(x){if(!x||x.open==null)return;var f=function(n){return Number(n).toLocaleString('tr-TR')};
- $('jst').textContent='· '+f(x.open)+' açık ilan · son 7 günde '+f(x.new7)+' yeni';
+ var ln=x.lanes||{};$('jst').textContent='· Sitede '+f(x.open)+' ilan (öncelikli '+f(ln.oncelikli||0)+', vize '+f(ln.vize||0)+', Türkiye '+f(ln.tr||0)+') · gizli '+f(ln.gizli||0)+' · son 7 günde '+f(x.new7)+' yeni';
  $('jsrc').innerHTML='Son 24 saat: '+(x.src||[]).map(function(r){return '<span'+(r.n?'':' class="err"')+'>'+esc(SRCN[r.s]||r.s)+' '+f(r.n)+'</span>'}).join(' · ')}).catch(function(){})}
 function chips(a){return (a||[]).slice(0,12).map(function(s){return '<span class="chip">'+esc(s)+'</span>'}).join('')}
 var CACHE=null,RC={},AN={},HO={},HOP={},SEL={},GAN={},GRP=null,RUN=0,PAGE=1,NC=[],PS=20;
