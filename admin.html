@@ -269,7 +269,8 @@ async function loadCache(run){
  for(var t=0;t<8&&c.states&&c.states.length<CVS.length&&run===RUN;t++){$('sm').textContent='Eşleşmeler hesaplanıyor ('+c.states.length+'/'+CVS.length+')…';var r=await call({action:'refresh'});if(!r.ok||!r.remaining)break;c=await call({action:'cache'})}
  if(c.states&&c.states.length<CVS.length&&run===RUN){await call({action:'refresh'});c=await call({action:'cache'})}
  var by={};(c.rows||[]).forEach(function(x){(by[x.candidate_id]=by[x.candidate_id]||[]).push(x.job)});
- CACHE={by:by,total:c.total_jobs||0,states:c.states||[]};return CACHE}
+ var tj=null;try{tj=await rpc('admin_scan_count',{})}catch(e){}
+ CACHE={by:by,total:typeof tj==='number'?tj:(c.total_jobs||0),states:c.states||[]};return CACHE}
 async function liveElendi(list,run){var out={},q=list.slice(),done=0;
  async function w(){while(q.length&&run===RUN){var c=q.shift();try{var j=await call({action:'match',id:c.id,status:'elendi'});out[c.id]=j.jobs||[]}catch(e){out[c.id]=[]}done++;$('sm').textContent='Elenenler taranıyor '+done+'/'+(done+q.length)+'…'}}
  await Promise.all([w(),w(),w()]);return out}
@@ -290,7 +291,7 @@ async function search(){if(MODE==='u')return searchUnm();var run=++RUN;if(DIRTY)
    var jm=!q||[j.title,j.company,j.location,CN[String(j.country||'').toUpperCase()]||j.country].join(' ').toLowerCase().indexOf(q)>-1;if(!cm&&!jm)return;
    var g=G[j.id]||(G[j.id]={job:j,items:[]});g.items.push({cv:c,m:j});n++;cnt++});
   if(q&&cm)NCs.push({cv:c,n:cnt})});
- GRP=G;PAGE=1;NC=NCs;$('rt').textContent='— '+Object.keys(G).length+' ilan, '+n+' eşleşme ('+({tumu:'elenmeyenlerin hepsi'}[st]||ST[st])+')'+(CACHE&&st!=='elendi'?' · Taranan ilan: '+CACHE.total:'');
+ GRP=G;PAGE=1;NC=NCs;$('rt').textContent='— '+Object.keys(G).length+' ilan, '+n+' eşleşme ('+({tumu:'elenmeyenlerin hepsi'}[st]||ST[st])+')'+(CACHE&&st!=='elendi'?' · Taranan ilan (panel + süreç): '+CACHE.total:'');
  renderRes()}
 
 // ---- Eşleşmesiz ilanlar: aday havuzunda neye ihtiyaç var? ----
