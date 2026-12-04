@@ -267,7 +267,9 @@ function ctStage(k){if(CTS.at!==CUR)CTS={at:CUR,m:{}};if(k.id&&CTS.m[k.id])retur
  else if(R.length||noteRep){var lr=R.slice().sort(function(a,b){return String(a.done_at||a.updated_at||'').localeCompare(String(b.done_at||b.updated_at||''))}).pop();v={k:'gorusme',hot:ball,live:R.length>0,t:lr?(ball?'Cevap: ':'Son cevap: ')+String(lr.answer).replace(/\s+/g,' ').slice(0,140):cap(nt.slice(0,90))}}
  else if(sent){var over=last?Date.now()>addBD(last,2).getTime():true;v=sent>=2&&(over||!last)?{k:'elendi',t:'İki mesaja cevap gelmedi'}:{k:'mesaj',hot:!!over,a:M[M.length-1]||null,t:(last?dm(last)+' gönderildi':cap(nt.slice(0,80)))+(over?' · 2 iş günü doldu':'')}}
  else if(A.some(function(a){return isInv(a)&&a.status==='tamam'})||/bağlantı kabul|kabul \d|1\. derece/i.test(nt))v={k:'baglandi',t:'Bağlantı var, mesaj atılmadı'};
- else if(A.some(function(a){return isInv(a)&&(a.status==='gonderildi'||a.status==='acik')})||/davet bekliyor|bağlantı isteği|davet gönderildi/i.test(nt))v={k:'davet',t:'Davet kabul bekleniyor'};
+ else if(A.some(function(a){return isInv(a)&&(a.status==='gonderildi'||(a.status==='acik'&&a.sent_at))})||/davet bekliyor|bağlantı isteği|davet gönderildi/i.test(nt))v={k:'davet',t:'Davet kabul bekleniyor'};
+ // sırada bekleyen davet henüz gitmedi: eklenti 08:00–23:00 arası, aralıklı gönderir
+ else if(A.some(function(a){return isInv(a)&&a.status==='acik'}))v={k:'davet',t:'Davet sırada; eklenti 08:00–23:00 arası gönderecek'};
  else v={k:'yok',t:''};
  if(k.id)CTS.m[k.id]=v;return v}
 // muhatap önceliği (YZ'siz): unvanında şirket adı geçen ve işe alımı yürüten (delivery, recruitment) önce; genel müdür ve ilgisiz unvan sonra
