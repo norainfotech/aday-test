@@ -374,7 +374,7 @@ $('tb').onclick=function(e){var tr=e.target.closest('[data-p]');if(tr)openDetail
 // ---- detay ----
 function openDetail(pno,scroll){SEL={};if(!CUR||CUR.pno!==pno){TAB='is';$('det').innerHTML='<p class="muted">Yükleniyor…</p>'}
  return call({action:'detail',process_no:pno}).then(function(j){if(!j.ok){$('det').innerHTML='<p class="err">Açılamadı: '+esc(j.error||j._s)+'</p>';return}
-  j.pno=pno;j.srch=(j.actions||[]).filter(function(a){return a.kind==='ara'&&a.status==='acik'});j.actions=(j.actions||[]).filter(function(a){return !(a.kind==='ara'&&a.status==='acik')});CUR=j;renderDetail();render();rpcS('admin_process_partials',{p_no:pno}).then(function(x){if(CUR&&CUR.pno===pno&&Array.isArray(x)){CUR.part=x;renderDetail()}}).catch(function(){});if(scroll&&window.innerWidth<=900)window.scrollTo({top:$('det').offsetTop-12,behavior:'smooth'})})}
+  j.pno=pno;j.srch=(j.actions||[]).filter(function(a){return a.kind==='ara'&&a.status==='acik'});j.actions=(j.actions||[]).filter(function(a){return !(a.kind==='ara'&&a.status==='acik')});CUR=j;renderDetail();render();rpcS('admin_process_partials',{p_no:pno}).then(function(x){if(CUR&&CUR.pno===pno&&Array.isArray(x)){CUR.part=x;renderDetail()}}).catch(function(){});rpcS('admin_process_ai',{p_no:pno}).then(function(x){if(CUR&&CUR.pno===pno&&Array.isArray(x)&&x.length){aiCrit(x);renderDetail()}}).catch(function(){});if(scroll&&window.innerWidth<=900)window.scrollTo({top:$('det').offsetTop-12,behavior:'smooth'})})}
 function cand(id){return (CUR.candidates||[]).filter(function(c){return c.id===id})[0]||{}}
 function cname(id){return cand(id).full_name||'?'}
 // şirketin genel adresi (info@, jobs@ ...) muhatap sayılmaz; şirkette kişi muhatap yoksa yedek olarak görünür
@@ -561,6 +561,10 @@ function missOf(cid){var sk=skipped(cid),L=[],en=engaged(cid),has=function(l){l=
  return home(cid)?L.filter(function(x){return !HOMEX.test(x.l)}):L}
 // sunuma hazır adayın role tam uymayan yanları: kural kontrolündeki kısmi uyumlar, cevaptaki olumsuz ifadeler, Kerem'in sorulmasın dedikleri
 // aday rolün ülkesinde yaşıyorsa çalışma izni ve taşınma konusu yok
+// teknik uyumda yapay zekâ kararı geçerli (eşleşme sayfasıyla aynı); kurallar yalnız konum, dil ve türde karar verir
+function aiCrit(x){var C=CUR.crit=CUR.crit||{};(CUR.procs||[]).forEach(function(p){var a=x.filter(function(r){return r.candidate_id===p.candidate_id&&r.job_id===p.job_id})[0],cr=C[p.candidate_id];if(!a||!cr||!cr.tech)return;
+ cr.tech={s:a.verdict==='hazir'?'ok':a.verdict==='kismen'?'part':'no',t:'Yapay zekâ: '+String(a.reason||'').replace(/\.$/,'')};
+ var S=['tech','loc','lang','kind'].map(function(k){return (cr[k]||{}).s});cr.status=S.indexOf('no')>-1?'elendi':S.indexOf('unk')>-1?'dogrulanmali':S.indexOf('part')>-1?'kismen':'hazir'})}
 function home(cid){var c=cand(cid)||{},p=(CUR.procs||[]).filter(function(x){return x.candidate_id===cid})[0],j=p&&JB().filter(function(x){return x.id===p.job_id})[0];if(!j||!c.country)return false;var cc=(j.facts&&j.facts.cc)||j.country||'',n=String(c.country).trim().toLocaleLowerCase('tr'),tr=((CCS.filter(function(x){return x[0]===cc})[0]||[])[1]||'').toLocaleLowerCase('tr'),en=String(CEN[cc]||'').replace(/^the /,'').toLowerCase();return !!cc&&(n===cc.toLowerCase()||n===tr||n===en)}
 var HOMEX=/izni|izin|taşın|relocat|permit/i;
 function aiFit(cid){var s0=(CUR.actions||[]).filter(function(a){return a.source==='ai'&&a.status==='oneri'&&a.kind==='not'})[0];return s0&&s0.meta&&s0.meta.fit?s0.meta.fit[cid]||null:null}
