@@ -198,6 +198,7 @@ function ask(msg,o){o=o||{};return new Promise(function(res){var d=document.crea
  if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();done(true)}});
  document.body.appendChild(d);d.showModal();(inp||d.querySelector('[data-r="1"]')).focus()})}
 function say(msg){return ask(msg,{no:null})}
+function rpcS(n,b){return ensure().then(function(){if(!sess)throw new Error('auth');return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+sess.access_token},body:JSON.stringify(b||{})})}).then(function(r){return r.json()})}
 function call(body,fn){return ensure().then(function(){if(!sess)throw new Error('auth');return fetch(SB+'/functions/v1/'+(fn||'process-api'),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+sess.access_token},body:JSON.stringify(body)})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 
 var STL={new:'Yeni',active:'Devam ediyor',won:'Kazanıldı',lost:'Kaybedildi',cancelled:'İptal'},OPEN=['new','active'];
@@ -373,7 +374,7 @@ $('tb').onclick=function(e){var tr=e.target.closest('[data-p]');if(tr)openDetail
 // ---- detay ----
 function openDetail(pno,scroll){SEL={};if(!CUR||CUR.pno!==pno){TAB='is';$('det').innerHTML='<p class="muted">Yükleniyor…</p>'}
  return call({action:'detail',process_no:pno}).then(function(j){if(!j.ok){$('det').innerHTML='<p class="err">Açılamadı: '+esc(j.error||j._s)+'</p>';return}
-  j.pno=pno;j.srch=(j.actions||[]).filter(function(a){return a.kind==='ara'&&a.status==='acik'});j.actions=(j.actions||[]).filter(function(a){return !(a.kind==='ara'&&a.status==='acik')});CUR=j;renderDetail();render();if(scroll&&window.innerWidth<=900)window.scrollTo({top:$('det').offsetTop-12,behavior:'smooth'})})}
+  j.pno=pno;j.srch=(j.actions||[]).filter(function(a){return a.kind==='ara'&&a.status==='acik'});j.actions=(j.actions||[]).filter(function(a){return !(a.kind==='ara'&&a.status==='acik')});CUR=j;renderDetail();render();rpcS('admin_process_partials',{p_no:pno}).then(function(x){if(CUR&&CUR.pno===pno&&Array.isArray(x)){CUR.part=x;renderDetail()}}).catch(function(){});if(scroll&&window.innerWidth<=900)window.scrollTo({top:$('det').offsetTop-12,behavior:'smooth'})})}
 function cand(id){return (CUR.candidates||[]).filter(function(c){return c.id===id})[0]||{}}
 function cname(id){return cand(id).full_name||'?'}
 function contacts(){return (CUR&&CUR.client&&CUR.client.client_contacts)||[]}
@@ -644,6 +645,8 @@ function renderDetail(){if(CUR&&CUR.pno&&D){var nb0=badgeOf(CUR);if(nb0!==null&&
    if(sel&&RC[sel]){var SR=rows.filter(function(p){return grp(stageOf(p).k)===sel}).sort(function(a,b){return (TK[b.candidate_id]||0)-(TK[a.candidate_id]||0)||cname(a.candidate_id).localeCompare(cname(b.candidate_id))});
     var OZ=sel==='hazir'&&cliOk()?SR.filter(function(p){return !p.hold&&!rcl(p)&&sug('doc:'+p.candidate_id+':ozet_pdf')}).map(function(p){return 'doc:'+p.candidate_id+':ozet_pdf'}):[];
     out+='<div class="stl"><div class="row" style="padding:8px 12px"><b>'+STG[sel][0]+' · '+SR.length+' aday</b><div class="sp"></div>'+(OZ.length>1?'<button data-ozall="'+esc(OZ.join(','))+'" style="padding:4px 12px;font-size:12.5px">Birlikte özet gönder ('+OZ.length+')</button>':'')+'</div>'+(sel==='hazir'?[['tam','Tam uygun'],['kismi','Kısmen uygun']].map(function(g){var L=SR.filter(function(p){return stageOf(p).fit===g[0]});return L.length?'<div class="stg-h">'+g[1]+' · '+L.length+'</div>'+L.map(function(p){return cRow(p)}).join(''):''}).join(''):SR.map(function(p){return cRow(p)}).join(''))+'</div>'}
+   var PT=j&&!cl0?(CUR.part||[]).filter(function(x){return x.job_id===j.id}):[];
+   if(PT.length)out+='<div class="ptl" style="padding:6px 12px;font-size:13px;border-top:1px dashed #e3e6ec"><span class="muted">Kısmen uyan adaylar ('+PT.length+'):</span> '+PT.slice(0,UI['pt'+j.id]?99:5).map(function(x){return '<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0" title="'+esc(x.reason||'')+'">'+esc(x.name||'?')+' <span class="muted">'+(x.score!=null?x.score:'')+'</span><a role="button" tabindex="0" class="mini" data-padd="'+esc(j.id+'|'+x.candidate_id)+'">Sürece al</a></span>'}).join('')+(PT.length>5&&!UI['pt'+j.id]?'<a role="button" tabindex="0" class="mini" data-ptall="'+esc(j.id)+'">+'+(PT.length-5)+' daha</a>':'')+'</div>';
    return out+'</div>'}).join('')+'</div>';
  h+='</div>';
  $('det').innerHTML=h;tdLimit()}
@@ -1467,5 +1470,6 @@ $('dw_x').onclick=function(){$('dw').close();$('dw_b').innerHTML=''};
   call({action:'status'},'mail-send').then(function(m){MAILOK=!!(m&&m.configured)}).catch(function(){});liStatus();
   loadList().then(function(){var m=location.hash.match(/^#(SR-\d+)/);if(m)openDetail(m[1],false);else if(LASTL.length)openDetail(LASTL[0].pno,false)})}).catch(function(){$('nologin').classList.remove('hide')})})();
 </script>
+<script>document.addEventListener('click',function(e){var m=e.target.closest&&e.target.closest('[data-ptall]');if(m){UI['pt'+m.getAttribute('data-ptall')]=1;renderDetail();return}var a=e.target.closest&&e.target.closest('[data-padd]');if(!a||!CUR)return;e.preventDefault();var v=a.getAttribute('data-padd').split('|'),pno=CUR.pno;a.textContent='…';rpcS('admin_add_to_process',{p_no:pno,p_job:v[0],p_cand:v[1]}).then(function(){openDetail(pno)}).catch(function(){a.textContent='Hata'})});</script>
 <script src="nbell.js"></script>
 </body></html>
