@@ -313,6 +313,7 @@ details.acct .in{padding-top:18px}
 <label class="ch"><input type="radio" name="availability" value="3m"><span><span class="tr">2–3 ay içinde</span><span class="en">Within 2–3 months</span></span></label>
 <label class="ch"><input type="radio" name="availability" value="later"><span><span class="tr">Daha sonra</span><span class="en">Later</span></span></label></div></div>
 <div class="q" role="group"><div class="qt"><span class="tr">Çalışmak istediğiniz ülkeler</span><span class="en">Countries you would work in</span></div><div class="chs" id="ctry"></div></div>
+<div class="q" role="group"><div class="qt"><span class="tr">Çalışma izniniz olan ülkeler</span><span class="en">Countries where you have the right to work</span></div><div class="chs" id="prmt"></div></div>
 <div id="rate-box" hidden class="q rb"><label class="f" style="margin:0"><span class="lb"><span id="rate-lb"></span></span>
 <span class="rate"><input type="number" name="rate_amount" min="0" step="any" inputmode="decimal" placeholder="0"><select name="rate_cur" aria-label="Currency"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="TRY">TRY ₺</option><option value="GBP">GBP £</option></select></span></label>
 <p class="hint"><span class="tr">İsteğe bağlı; yalnızca eşleştirmede kullanılır.</span><span class="en">Optional; used for matching only.</span></p></div>
@@ -597,13 +598,15 @@ details.acct .in{padding-top:18px}
  // ---- 2. adım: tercihler
  var CTRY=[['TR','Türkiye','Türkiye'],['DE','Almanya','Germany'],['NL','Hollanda','Netherlands'],['GB','Birleşik Krallık','United Kingdom'],['CH','İsviçre','Switzerland'],['AT','Avusturya','Austria'],['FR','Fransa','France'],['BE','Belçika','Belgium'],['OTHER','Diğer','Other'],['AE','BAE','UAE','h'],['SA','Suudi Arabistan','Saudi Arabia','h'],['US','ABD','USA','h'],['CA','Kanada','Canada','h'],['ANY','Fark etmez','Anywhere','h']];
  var LANG=[['tr','Türkçe','Turkish'],['en','İngilizce','English'],['de','Almanca','German'],['nl','Felemenkçe','Dutch'],['fr','Fransızca','French'],['ar','Arapça','Arabic'],['ru','Rusça','Russian'],['es','İspanyolca','Spanish'],['it','İtalyanca','Italian'],['other','Diğer','Other']];
+ var PRMT=[['TR','Türkiye','Türkiye'],['EU','AB ülkeleri','EU countries'],['GB','Birleşik Krallık','United Kingdom'],['CH','İsviçre','Switzerland'],['US','ABD','USA'],['CA','Kanada','Canada'],['AE','BAE','UAE'],['SA','Suudi Arabistan','Saudi Arabia']];
  var LV=['A1','A2','B1','B2','C1','C2','N'];
  function lvn(v){return v==='N'?b('Anadil','Native'):esc(v)}
  var TF={week_days:['Haftada birkaç gün','A few days a week'],month_days:['Ayda birkaç gün','A few days a month'],urgent:['Yalnızca acil durumlarda','Only in urgent cases']};
  var CUR={EUR:'€',USD:'$',TRY:'₺',GBP:'£'};
  function nm(list,code){var r=list.filter(function(x){return x[0]===code})[0];return r?b(r[1],r[2]):esc(code)}
   (function build(){
-  $('ctry').innerHTML=CTRY.filter(function(c){return c[3]!=='h'}).map(function(c){return '<label class="ch"><input type="checkbox" name="countries" value="'+c[0]+'"><span>'+b(c[1],c[2])+'</span></label>'}).join('')})();
+  $('ctry').innerHTML=CTRY.filter(function(c){return c[3]!=='h'}).map(function(c){return '<label class="ch"><input type="checkbox" name="countries" value="'+c[0]+'"><span>'+b(c[1],c[2])+'</span></label>'}).join('');
+  $('prmt').innerHTML=PRMT.map(function(c){return '<label class="ch"><input type="checkbox" name="permits" value="'+c[0]+'"><span>'+b(c[1],c[2])+'</span></label>'}).join('')})();
  function lvOpts(sel){return '<option value="">'+(L()?'Level':'Seviye')+'</option>'+LV.map(function(v){return '<option value="'+v+'"'+(v===sel?' selected':'')+'>'+(v==='N'?(L()?'Native':'Anadil'):v)+'</option>'}).join('')}
  function addLang(d){d=d||{};var r=document.createElement('div');r.className='lrow';
   r.innerHTML='<label><span class="tr">Dil</span><span class="en">Language</span><select class="lg" aria-label="Language"><option value="">'+(L()?'Select':'Dil seçin')+'</option>'+LANG.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===d.l?' selected':'')+'>'+(L()?l[2]:l[1])+'</option>'}).join('')+'</select></label>'
@@ -634,6 +637,8 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
   [].forEach.call(f.querySelectorAll('input[name=work]'),function(i){i.checked=(p.modes||p.work||[]).indexOf(i.value)>-1});
   var cs=Array.isArray(p.countries)?p.countries:[];
   [].forEach.call(f.querySelectorAll('input[name=countries]'),function(i){i.checked=cs.indexOf(i.value)>-1});
+  var pm=Array.isArray(p.permits)?p.permits:[];
+  [].forEach.call(f.querySelectorAll('input[name=permits]'),function(i){i.checked=pm.indexOf(i.value)>-1});
   $('langs').parentNode.appendChild($('lang-add'));$('langs').innerHTML='';(elangs(p).length?elangs(p):[{}]).forEach(addLang);
   f.rate_amount.value=er?er.amount:'';f.rate_cur.value=(er&&er.cur)||'EUR';
   [].forEach.call(f.querySelectorAll('input[name=tdom]'),function(i){i.checked=p.travel_dom!=null&&(p.travel_dom?'yes':'no')===i.value});
@@ -652,7 +657,7 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
   var tfd=(f.querySelector('input[name=tfdom]:checked')||{}).value||null,tfi=(f.querySelector('input[name=tfint]:checked')||{}).value||null;
   if((td&&!tfd)||(ti&&!tfi)){say('m-pref','travel_freq_required');return}
   btn.disabled=true;
-  rpc('update_my_prefs',{p:{kind:kind,work:vals('work'),availability:av,countries:vals('countries'),rate_amount:f.rate_amount.value,rate_cur:f.rate_cur.value,langs:langs,travel_dom:td,travel_int:ti,travel_dom_freq:tfd,travel_int_freq:tfi,focus:f.focus.value}}).then(function(x){
+  rpc('update_my_prefs',{p:{kind:kind,work:vals('work'),availability:av,countries:vals('countries'),permits:vals('permits'),rate_amount:f.rate_amount.value,rate_cur:f.rate_cur.value,langs:langs,travel_dom:td,travel_int:ti,travel_dom_freq:tfd,travel_int_freq:tfi,focus:f.focus.value}}).then(function(x){
    btn.disabled=false;if(!x.ok){say('m-pref','generic');return}
    say('m-pref','');return load(true).then(function(){go(3)})}).catch(function(){btn.disabled=false;say('m-pref','network')})});
 
