@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="img/favicon.png?v=2" type="image/png"><title>Nora Yönetim · Analiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f6f8;color:#1c2330}
+.w{max-width:1150px;margin:0 auto;padding:24px 18px 80px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0}
+.card{background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:18px;margin:0 0 18px}
+input,select,button{font:inherit}input,select{border:1px solid #cfd5df;border-radius:8px;padding:7px 10px;background:#fff}
+button{border:0;border-radius:8px;padding:9px 16px;background:#1c2f5a;color:#fff;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}.muted{color:#667085;font-size:13px}.hide{display:none!important}
+.nav a{display:inline-block;padding:7px 14px;border-radius:8px;text-decoration:none;color:#1c2330;background:#e8ecf3;font-size:14px;margin-right:6px}.nav a.on{background:#1c2f5a;color:#fff}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #eef0f4;vertical-align:top;font-size:14px}
+th{font-size:12px;color:#667085;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:#fff}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.tot td{font-weight:600;border-top:2px solid #e3e6ec}
+.fc{display:inline-block;font-size:13px;border:1px solid #cfd5df;border-radius:20px;padding:4px 12px;cursor:pointer;background:#fff}.fc.on{background:#1c2f5a;color:#fff;border-color:#1c2f5a}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:0 0 18px}
+.k{background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:14px 16px}.k b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}.k span{font-size:12px;color:#667085}
+.k.now{background:#f0f4fb}
+.sub{font-size:12px;color:#667085;margin-top:2px}
+.bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#3d5a99;vertical-align:middle;margin-right:6px}
+.dots{display:flex;gap:3px;margin-top:4px}.dots i{width:12px;height:6px;border-radius:3px;background:#e3e6ec}.dots i.on{background:#3d5a99}
+.st{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;background:#e8ecf3;color:#475467}.st.a{background:#e0f3e6;color:#17613a}.st.w{background:#e8eefc;color:#2b4aa0}
+tr.off td{color:#98a2b3}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.scroll{max-height:60vh;overflow:auto}
+</style></head><body><div class="w">
+
+<div id="nologin" class="card hide" style="max-width:460px;margin:60px auto"><h1>Nora Yönetim</h1><p class="muted">Oturum bulunamadı.<br>Önce yönetim sayfasından giriş yap.</p><a class="fc" href="admin.html">Giriş sayfasına git →</a></div>
+
+<div id="app" class="hide">
+ <div class="row" style="margin-bottom:14px"><div><h1>Nora Yönetim</h1><div class="muted" id="who"></div></div><div class="sp"></div>
+  <div class="nav"><a href="admin.html">Eşleşmeler</a><a href="surecler.html">Süreçler</a><a href="analiz.html" class="on">Analiz</a></div></div>
+
+ <div class="card"><div class="row">
+  <span class="fc" data-r="7">7 gün</span><span class="fc" data-r="14">14 gün</span><span class="fc" data-r="30">30 gün</span><span class="fc" data-r="all">Tümü</span>
+  <div class="sp"></div><input type="date" id="f1"> – <input type="date" id="f2">
+ </div><div class="muted" style="margin-top:8px">Maliyet: Apify, 26 Kasım'dan beri. İlan ve kelime sayıları 5 Aralık'tan itibaren tam; öncesi yaklaşık. Maliyet her saat güncellenir.</div></div>
+
+ <div class="kp" id="kp"></div>
+
+ <div class="card"><div class="row" style="margin-bottom:8px"><h2>Süreçler</h2><div class="sp"></div><span class="muted">Seçili tarihlerde başlatılanlar · müşteri tarafında en ileri aşama</span></div>
+  <div class="scroll"><table><thead><tr><th>No</th><th>Müşteri</th><th>Rol</th><th>Başlangıç</th><th class="n">Aday</th><th>Durum</th><th>En ileri aşama</th></tr></thead><tbody id="tp"></tbody></table></div></div>
+
+ <div class="card"><div class="row" style="margin-bottom:8px"><h2>Araçlar ve maliyet</h2><div class="sp"></div><span class="muted" id="ms"></span></div>
+  <div class="scroll"><table><thead><tr><th>Araç</th><th>Kaynak</th><th class="n">Yeni ilan</th><th class="n">Öncelikli</th><th class="n">Çalıştırma</th><th class="n">Maliyet</th><th class="n">Öncelikli başına</th></tr></thead><tbody id="tt"></tbody></table></div></div>
+
+ <div class="g2">
+  <div class="card"><h2 style="margin-bottom:8px">Günlük</h2>
+   <div class="scroll"><table><thead><tr><th>Gün</th><th class="n">Yeni ilan</th><th class="n">Öncelikli</th><th>Maliyet</th></tr></thead><tbody id="td"></tbody></table></div></div>
+  <div class="card"><h2 style="margin-bottom:8px">Kelimeler</h2>
+   <div class="scroll"><table><thead><tr><th>Kelime</th><th class="n">Yeni ilan</th><th class="n">Öncelikli</th></tr></thead><tbody id="tk"></tbody></table></div></div>
+ </div>
+
+ <div class="card"><h2 style="margin-bottom:8px">Kurulan yapı: kaynaklar</h2>
+  <table><thead><tr><th>Kaynak</th><th>Ne zaman (TR saati)</th><th>Kime</th><th>Gelir</th><th>Durum</th><th>Not</th></tr></thead><tbody id="ti"></tbody></table></div>
+</div>
+
+<script>
+var SB='https://fulwkbmmsobyecelmqdj.supabase.co',KEY='sb_publishable_a13BN32K4vLsLhluf2o19w_5hTf50_m',SK='nora-admin',sess=null,R='14',D=null;
+function $(i){return document.getElementById(i)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+try{sess=JSON.parse(localStorage.getItem(SK))}catch(e){}
+function save(s){sess=s;try{s?localStorage.setItem(SK,JSON.stringify(s)):localStorage.removeItem(SK)}catch(e){}}
+function mk(j){return {access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)}}
+function ensure(){if(sess&&sess.refresh_token&&sess.expires_at-Date.now()/1000<60)return fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sess.refresh_token})}).then(function(r){return r.json()}).then(function(j){save(j.access_token?mk(j):null)}).catch(function(){});return Promise.resolve()}
+function rpc(n,b){return ensure().then(function(){if(!sess)throw new Error('auth');return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+sess.access_token},body:JSON.stringify(b||{})})}).then(function(r){if(r.status===401)throw new Error('auth');return r.text().then(function(t){if(!r.ok)throw new Error(t);return t?JSON.parse(t):null})})}
+
+var START='2026-11-26';
+function today(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'})}
+function addDays(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function nf(n){return Number(n||0).toLocaleString('tr-TR')}
+function usd(n){n=Number(n||0);return '$'+(n>=100?n.toFixed(0):n.toFixed(2))}
+function dt(d){var p=String(d).slice(0,10).split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+var GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+function gun(d){return GUN[new Date(d+'T12:00:00Z').getUTCDay()]}
+var STG=['Başlamadı','Davet','Bağlantı','Mesaj','Görüşülüyor','Özet','Anonim CV','CV','Kabul'];
+
+function setRange(r){R=r;var t=today();$('f2').value=t;$('f1').value=r==='all'?START:addDays(t,1-Number(r));chips();load()}
+function chips(){[].forEach.call(document.querySelectorAll('[data-r]'),function(e){e.classList.toggle('on',e.getAttribute('data-r')===R)})}
+
+function load(){var a=$('f1').value,b=$('f2').value;if(!a||!b)return;if(a>b){var x=a;a=b;b=x}
+ $('kp').innerHTML='<div class="k"><span>Yükleniyor…</span></div>';
+ return rpc('admin_analytics',{p_from:a,p_to:b}).then(function(r){D=r;draw()}).catch(function(e){if(String(e.message)==='auth'){$('app').classList.add('hide');$('nologin').classList.remove('hide')}else $('kp').innerHTML='<div class="k"><span>Yüklenemedi, sayfayı yenile.</span></div>'})}
+
+function kpi(v,l,c){return '<div class="k'+(c?' '+c:'')+'"><b>'+v+'</b><span>'+l+'</span></div>'}
+function draw(){var n=D.now||{},t=D.total||{},days=D.days||[];
+ var cd=days.filter(function(d){return Number(d.usd)>0}).length||1;
+ var avg=Number(t.usd||0)/cd;
+ $('kp').innerHTML=kpi(nf(n.panel),'Panelde öncelikli ilan · şu an','now')+kpi(nf(n.portal),'Portalda ilan · şu an','now')+kpi(nf(n.gizli),'Gizli ilan · şu an','now')
+  +kpi(nf(t.jobs),'Yeni ilan')+kpi(nf(t.onc),'Yeni öncelikli ilan')+kpi(usd(t.usd),'Apify maliyeti')
+  +kpi(t.onc?usd(t.usd/t.onc):'–','Öncelikli ilan başına')+kpi(nf(t.procs),'Başlatılan süreç');
+ $('ms').textContent='Maliyet olan gün ortalaması '+usd(avg)+' · aylık ~'+usd(avg*30);
+
+ var P=D.procs||[];
+ $('tp').innerHTML=P.map(function(p){var dots='';for(var i=1;i<STG.length;i++)dots+='<i'+(i<=p.rank?' class="on"':'')+' title="'+STG[i]+'"></i>';
+  return '<tr><td><b>'+esc(p.no)+'</b></td><td>'+esc(p.client)+'</td><td>'+esc(p.roles)+'</td><td>'+dt(p.created)+'</td><td class="n">'+nf(p.cands)+'</td>'
+   +'<td><span class="st'+(p.status==='Aktif'?' a':p.status==='Kazanıldı'?' w':'')+'">'+esc(p.status)+'</span></td>'
+   +'<td><b>'+esc(p.stage)+'</b><div class="dots">'+dots+'</div></td></tr>'}).join('')||'<tr><td colspan="7" class="muted">Bu tarihlerde başlatılan süreç yok.</td></tr>';
+
+ var T=(D.tools||[]).slice().sort(function(a,b){return (b.usd-a.usd)||(b.jobs-a.jobs)});
+ var s={jobs:0,onc:0,runs:0,usd:0};T.forEach(function(x){s.jobs+=x.jobs;s.onc+=x.onc;s.runs+=x.runs;s.usd+=Number(x.usd)});
+ $('tt').innerHTML=T.map(function(x){return '<tr><td><b>'+esc(x.name||x.tool)+'</b>'+(x.name?'<div class="sub">'+esc(x.tool)+'</div>':'')+'</td><td>'+esc(x.sources||'–')+'</td>'
+  +'<td class="n">'+nf(x.jobs)+'</td><td class="n">'+nf(x.onc)+'</td><td class="n">'+nf(x.runs)+'</td><td class="n">'+usd(x.usd)+'</td><td class="n">'+(x.onc&&Number(x.usd)?usd(x.usd/x.onc):'–')+'</td></tr>'}).join('')
+  +'<tr class="tot"><td>Toplam</td><td></td><td class="n">'+nf(s.jobs)+'</td><td class="n">'+nf(s.onc)+'</td><td class="n">'+nf(s.runs)+'</td><td class="n">'+usd(s.usd)+'</td><td class="n">'+(s.onc?usd(s.usd/s.onc):'–')+'</td></tr>';
+
+ var mx=Math.max.apply(null,days.map(function(d){return Number(d.usd)||0}).concat([0.01]));
+ $('td').innerHTML=days.map(function(d){var w=Math.round(80*Number(d.usd||0)/mx);
+  return '<tr><td>'+dt(d.day)+' <span class="muted">'+gun(d.day)+'</span></td><td class="n">'+nf(d.jobs)+'</td><td class="n">'+nf(d.onc)+'</td><td style="white-space:nowrap">'+(w?'<span class="bar" style="width:'+w+'px"></span>':'')+usd(d.usd)+'</td></tr>'}).join('');
+
+ var K=D.keywords||[];
+ $('tk').innerHTML=K.map(function(k){return '<tr><td>'+esc(k.q)+'</td><td class="n">'+nf(k.jobs)+'</td><td class="n">'+nf(k.onc)+'</td></tr>'}).join('')||'<tr><td colspan="3" class="muted">Kelime kaydı 5 Aralık sabahından itibaren tutuluyor.</td></tr>';
+
+ var I=(D.info||[]).slice().sort(function(a,b){return ((a.status==='Açık'?0:1)-(b.status==='Açık'?0:1))||(a.sort-b.sort)});
+ $('ti').innerHTML=I.map(function(x){var off=x.status!=='Açık';
+  return '<tr'+(off?' class="off"':'')+'><td><b>'+esc(x.name)+'</b><div class="sub">'+esc(x.tool)+'</div></td><td>'+esc(x.schedule)+'</td><td>'+esc(x.audience)+'</td><td>'+esc(x.revenue)+'</td>'
+   +'<td><span class="st'+(off?'':' a')+'">'+esc(x.status)+'</span></td><td>'+esc(x.note)+'</td></tr>'}).join('')}
+
+document.addEventListener('click',function(e){var c=e.target.closest('[data-r]');if(c)setRange(c.getAttribute('data-r'))});
+$('f1').addEventListener('change',function(){R='';chips();load()});$('f2').addEventListener('change',function(){R='';chips();load()});
+
+ensure().then(function(){if(!sess){$('nologin').classList.remove('hide');return}
+ $('app').classList.remove('hide');
+ try{var p=JSON.parse(atob(sess.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));$('who').textContent=p.email||''}catch(e){}
+ setRange('14')});
+</script>
+</div></body></html>
