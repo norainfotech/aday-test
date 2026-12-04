@@ -30,7 +30,7 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:480px;width:92%}dialog
   <div class="row" style="margin-bottom:10px"><h2>Takip edilen şirketler</h2><div class="sp"></div><span class="muted" id="sum"></span></div>
   <div id="fl"></div>
   <input id="q" placeholder="Şirket ara" style="width:100%;margin:4px 0 10px">
-  <div style="max-height:70vh;overflow:auto"><table><thead><tr><th>Şirket</th><th>Kariyer sayfası</th><th>Bağlantılar</th><th class="num">Havuzdaki ilan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div style="max-height:70vh;overflow:auto"><table><thead><tr><th>Şirket</th><th>Kariyer sayfası</th><th>İlan kaynağı</th><th>Bağlantılar</th><th class="num">Havuzdaki ilan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
 </div>
 
@@ -53,21 +53,26 @@ function rpc(n,b){return ensure().then(function(){if(!sess)throw new Error('auth
 
 var SL={var:'Var',yok:'Yok',bulamadim:'Bulamadım'};
 var ATS={greenhouse:'Greenhouse',lever:'Lever',ashby:'Ashby',personio:'Personio',recruitee:'Recruitee',workable:'Workable',smartrecruiters:'SmartRecruiters',breezy:'Breezy',bamboohr:'BambooHR',teamtailor:'Teamtailor',workday:'Workday',successfactors:'SuccessFactors',join:'JOIN',softgarden:'softgarden',jobvite:'Jobvite',icims:'iCIMS',bullhorn:'Bullhorn',jobadder:'JobAdder',vincere:'Vincere',site:'Kendi sitesi'};
+var FREE={workable:1,recruitee:1,greenhouse:1,lever:1,ashby:1,teamtailor:1,personio:1};
+function src(c){if(FREE[c.career_ats])return '<span class="st s-var">Kendi sitesi · ücretsiz</span><div class="sub">Her gün panosundan çekilir</div>';
+ return '<span class="st s-none">Genel aramalar</span><div class="sub">LinkedIn, Adzuna, Jooble alan aramaları</div>'}
 function url(u){return u&&/^https?:\/\//i.test(u)?u:(u?'https://'+u:'')}
 function lk(u,t){return u?'<a class="lk" href="'+esc(url(u))+'" target="_blank" rel="noopener noreferrer">'+t+' ↗</a>':''}
 function cnt(s){return ALL.filter(function(c){return s==='all'||(s==='none'?!c.career_status:c.career_status===s)}).length}
 function drawF(){var o=[['all','Tümü'],['var','Var'],['yok','Yok'],['bulamadim','Bulamadım']];
  $('fl').innerHTML=o.map(function(x){return '<span class="fc'+(F===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+' · '+cnt(x[0])+'</span>'}).join('');
  var pano=ALL.filter(function(c){return c.career_status==='var'&&c.career_ats&&c.career_ats!=='site'}).length;
- $('sum').textContent=ALL.length+' şirket · '+pano+' şirketin ilan panosu var'}
+ var fr=ALL.filter(function(c){return FREE[c.career_ats]}).length;
+ $('sum').textContent=ALL.length+' şirket · '+fr+' şirketin ilanları kendi sitesinden ücretsiz çekiliyor'}
 function draw(){var q=$('q').value.trim().toLowerCase();
  var L=ALL.filter(function(c){return (F==='all'||c.career_status===F)&&(!q||c.name.toLowerCase().indexOf(q)>-1)});
  $('tb').innerHTML=L.map(function(c){var s=c.career_status||'none';
   var det=c.career_status==='var'&&c.career_ats?(ATS[c.career_ats]||c.career_ats)+(c.career_jobs!=null?' · '+c.career_jobs+' açık ilan':''):(c.career_status==='bulamadim'?(c.website?'Site açılmadı':'Web sitesi bilinmiyor'):(c.career_status==='yok'?'Sitede kariyer sayfası bulunamadı':''));
   return '<tr><td><b>'+esc(c.name)+'</b>'+(c.in_process?'<span class="tg">Süreçte</span>':'')+'</td>'
    +'<td><span class="st s-'+s+'">'+(SL[s]||'Kontrol edilmedi')+'</span>'+(det?'<div class="sub">'+esc(det)+'</div>':'')+'</td>'
+   +'<td>'+src(c)+'</td>'
    +'<td>'+lk(c.career_url,'Kariyer')+lk(c.website,'Site')+lk(c.linkedin_url,'LinkedIn')+'</td>'
-   +'<td class="num">'+(c.pool_jobs||0)+'</td><td><button class="ib" data-e="'+c.id+'">Düzenle</button></td></tr>'}).join('')||'<tr><td colspan="5" class="muted">Kayıt yok.</td></tr>'}
+   +'<td class="num">'+(c.pool_jobs||0)+'</td><td><button class="ib" data-e="'+c.id+'">Düzenle</button></td></tr>'}).join('')||'<tr><td colspan="6" class="muted">Kayıt yok.</td></tr>'}
 function load(){return rpc('admin_companies').then(function(r){ALL=r||[];drawF();draw()})}
 
 $('fl').addEventListener('click',function(e){var f=e.target.closest('[data-f]');if(f){F=f.getAttribute('data-f');drawF();draw()}});
