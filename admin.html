@@ -271,6 +271,8 @@ async function loadCache(run){
  var by={};(c.rows||[]).forEach(function(x){(by[x.candidate_id]=by[x.candidate_id]||[]).push(x.job)});
  try{var px=await rpc('admin_process_job_ids',{});window.PXJ=Array.isArray(px)?px:[];if(Array.isArray(px))Object.keys(by).forEach(function(cid){by[cid]=by[cid].filter(function(j){return px.indexOf(j.id)<0})})}catch(e){}
  try{var am=await rpc('admin_ai_matches',{});if(Array.isArray(am))am.forEach(function(x){var L=by[x.candidate_id]=by[x.candidate_id]||[],i=L.findIndex(function(j){return j.id===x.job.id});if(i>-1)L.splice(i,1);if(x.job.status!=='elendi'&&!(window.PXJ&&PXJ.indexOf(x.job.id)>-1))L.push(x.job)})}catch(e){}
+ // CV'si boş aday (yalnız ad/LinkedIn) eşleşmelerde görünmez
+ CVS.forEach(function(c){if(!(c.headline||'').trim()&&!(c.skills||[]).length&&!c.years_experience)delete by[c.id]});
  var tj=null;try{tj=await rpc('admin_scan_count',{})}catch(e){}
  CACHE={by:by,total:typeof tj==='number'?tj:(c.total_jobs||0),states:c.states||[]};return CACHE}
 async function liveElendi(list,run){var out={},q=list.slice(),done=0;
