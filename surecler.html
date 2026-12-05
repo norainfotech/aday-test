@@ -290,7 +290,8 @@ function rateReps(){var lastDoc=(CUR.actions||[]).filter(function(a){return a.ki
 function rolesDone(){var J=JB(),R=RL();return R.length>0&&R.every(function(r){var j=J.filter(function(x){return x.title===r})[0];return !!j&&jf(j).open==='no'})}
 function clStages(){var cs=contacts(),S={},C={},B={};cs.forEach(function(k){var st=ctStage(k);if(st.k==='yok')st={k:'davet',t:k.linkedin_url?'Davet sırada':'Temas yok'+(k.email?' · e-posta var':'')};S[k.id]=st;(C[st.k]=C[st.k]||[]).push(k)});
  // tek muhatap: bekleyen (süresi dolmamış) mesaj ya da süren görüşme yoksa sıradaki bağlantıya rozet
- var LD=clLead(),busy=cs.some(function(k){var x=S[k.id];return (x.k==='mesaj'&&!x.hot)||(ADV.indexOf(x.k)>-1&&!(LD&&LD.k===k&&LD.stalled)&&x.live)})||!!(LD&&!LD.stalled);
+ var drf=function(k){return ctActs(k).some(function(a){return a.status==='acik'&&!isInv(a)})},dr=cs.some(drf);
+ var LD=clLead(),busy=dr||cs.some(function(k){var x=S[k.id];return (x.k==='mesaj'&&!x.hot)||(ADV.indexOf(x.k)>-1&&!(LD&&LD.k===k&&LD.stalled)&&x.live)})||!!(LD&&!LD.stalled);
  if(LD&&!LD.stalled)cs.forEach(function(k){if(k!==LD.k&&ADV.indexOf(S[k.id].k)<0)S[k.id].hot=false});
  if(C.baglandi)C.baglandi.sort(function(a,b){return ctRank(b)-ctRank(a)});(C.baglandi||[]).forEach(function(k,i){S[k.id].hot=!busy&&i===0});
  cs.forEach(function(k){if(S[k.id].hot)B[S[k.id].k]=(B[S[k.id].k]||0)+1});
@@ -1183,12 +1184,13 @@ function liTo(){if($('dc_ch').value!=='linkedin')return;var v=$('dc_to').value.t
 function nightTxt(){var h=new Date().getHours();return h>=23||h<8?' · eklenti 23:00–08:00 arası çalışmaz, 08:00’de başlar ya da eklentide “Sıradakini şimdi gönder”e bas':''}
 function liBtns(){if(!CMP)return;var a=CMP.a,li=(a&&a.meta&&a.meta.li)||{},ro=!!$('dc_mail').dataset.ro,on=$('dc_ch').value==='linkedin'&&!ro,q=li.q==='sirada';
  $('dc_li').classList.toggle('hide',!on||q);$('dc_iml').classList.toggle('hide',!on||q);$('dc_liq').classList.toggle('hide',!on||!q);
- $('dc_li').textContent=li.q==='hata'?'Tekrar dene (LinkedIn)':"Onayla, LinkedIn'den gönder";$('dc_im').checked=!!li.inmail;
+ $('dc_li').textContent=li.q==='hata'?'Tekrar dene (LinkedIn)':"Onayla, LinkedIn'den gönder";var im=CMP.im!=null?CMP.im:!!li.inmail;$('dc_im').checked=im;var stale=li.q==='hata'&&im&&!li.inmail&&/inmail/i.test(li.err||'');
  if(on){$('dc_gm').style.display='none';var n=$('dc_body').value.trim().length;
-  $('dc_msg').innerHTML=q?'<span class="bd bd-wait">Sırada</span> Eklenti gönderecek ('+dm(li.at)+' '+hm(li.at)+' onaylandı)':li.q==='hata'?'<span class="bd bd-due">LinkedIn hatası</span> '+esc(li.err||''):n+' karakter'+(n>300?' · Bağlantı değilse davet notu en fazla 300 karakter olabilir':'')}
+  $('dc_msg').innerHTML=q?'<span class="bd bd-wait">Sırada</span> Eklenti gönderecek ('+dm(li.at)+' '+hm(li.at)+' onaylandı)':li.q==='hata'&&!stale?'<span class="bd bd-due">LinkedIn hatası</span> '+esc(li.err||''):n+' karakter'+(n>300?' · Bağlantı değilse davet notu en fazla 300 karakter olabilir':'')}
  else if(!ro&&/karakter/.test($('dc_msg').textContent))$('dc_msg').textContent=''}
 $('dc_ch').addEventListener('change',function(){liTo();liBtns()});
 $('dc_body').addEventListener('input',liBtns);
+$('dc_im').addEventListener('change',function(){if(CMP){CMP.im=this.checked;liBtns()}});
 $('dc_li').onclick=function(){liTo();liSig();if(CMP.kind==='belge'){say('LinkedIn\'den belge gönderilemiyor; belgeyi e-postayla gönder.');return}var u=liNorm($('dc_to').value.trim()),p=u?liFind(u):null;
  if(!u){say('Kime alanına kişinin LinkedIn profil linkini yaz (linkedin.com/in/...).');return}
  if(!p){say('Bu LinkedIn linki kayıtlı bir muhatap ya da adayla eşleşmedi. Önce muhatabın kartına linki ekle; eklenti göndermeden önce profildeki ismi bununla karşılaştırır.');return}
