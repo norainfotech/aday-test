@@ -220,7 +220,7 @@ details.acct summary::-webkit-details-marker{display:none}details.acct summary::
 details.acct .in{padding-top:18px}
 .pp select{padding:13px 12px;border:1px solid #DDE3EC;border-radius:10px;font:inherit;font-size:16px;color:#0E1B2E;background:#fff}
 .rate{display:flex;gap:10px;max-width:360px}.rate input{flex:1}
-.btn2.sm,.btn.sm{padding:8px 16px;font-size:14px}.jrow{align-items:stretch}.jrow .btn.sm,.sumw .btn2.sm{box-sizing:border-box;padding:0 18px;font:500 14px Inter,system-ui,sans-serif;border:1px solid #153A72;justify-content:center;white-space:nowrap}.sumw .btn2.sm{min-height:38px;padding:0 22px}.jrow .btn.sm{padding:0 22px}
+.btn2.sm,.btn.sm{padding:8px 16px;font-size:14px}.jrow{align-items:stretch}.jrow .btn.sm,.sumw .btn2.sm{box-sizing:border-box;padding:0 18px;font:500 14px Inter,system-ui,sans-serif;border:1px solid #153A72;justify-content:center;white-space:nowrap}.sumw .btn2.sm{min-height:38px;padding:0 22px}.jrow .btn.sm{padding:0 22px}.jrow .btn{margin-top:0;min-height:48px}@media(max-width:560px){.jrow input{min-width:0;flex:1 1 100%}.jrow .btn{flex:1 1 100%}}.mf{margin-top:12px}
 .pcard{border:1px solid #DDE3EC;border-radius:14px;padding:20px 22px;margin:0 0 16px;background:#fff}
 .ph-t{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.ph-t h3{margin:0;font-size:17px;color:#0E1B2E}
 .trw{margin-top:10px;background:#FFF6E5;border:1px solid #F2D9A6;color:#7A4B00;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
@@ -443,6 +443,7 @@ details.acct .in{padding-top:18px}
  function render(){
   var f=flags();
   [1,2,3,4].forEach(function(i){$('s'+i).hidden=i!==step});$('steps').hidden=step===4;
+  if(step===3){$('mf').hidden=false;if(lastQ==null)drawBar()}
   [].forEach.call($('steps').children,function(li){
    var n=+li.getAttribute('data-n'),done=n!==step&&((n===1&&f.p1)||(n===2&&f.p2));
    li.className=(n===step?'cur':done?'done':'')+(allowed(n)?'':' lock');
@@ -735,11 +736,11 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
  var JOBS=[],EXTRA=[],SQ='',JBY={},FT='ok';
  function lname(c){for(var i=0;i<LANG.length;i++){if(LANG[i][0]===c)return L()?LANG[i][2]:LANG[i][1]}return c}
  var FK={dil:['Dil','Language'],konum:['Konum','Location'],izin:['Çalışma izni','Work permit']};
- function flagTxt(f){var md=f.mode==='hybrid'?b('Hibrit','Hybrid'):f.mode==='remote'?b('Uzaktan','Remote'):b('Ofiste','On-site');
+ function flagTxt(f){var mT=f.mode==='hybrid'?'Hibrit':f.mode==='remote'?'Uzaktan':'Ofiste',mE=f.mode==='hybrid'?'Hybrid':f.mode==='remote'?'Remote':'On-site';
   if(f.k==='dil'&&f.langs)return b(f.langs.map(lname).join(', ')+' isteniyor, profilinizde yok.',f.langs.map(lname).join(', ')+' required, not in your profile.');
   if(f.k==='dil')return b('İleri düzey '+lname(f.adv)+' isteniyor, sizinki '+f.lvl+'.','Advanced '+lname(f.adv)+' required, yours is '+f.lvl+'.');
-  if(f.k==='konum'&&f.ro)return b(md+' çalışma isteniyor, siz yalnız uzaktan seçtiniz.',md+' work required, you chose remote only.');
-  if(f.k==='konum')return b('Çalışma yeri: '+cname(f.c)+(f.mode?' ('+md+')':'')+', bu ülke tercihlerinizde yok.','Based in '+cname(f.c)+(f.mode?' ('+md+')':'')+', not in your preferred countries.');
+  if(f.k==='konum'&&f.ro)return b(mT+' çalışma isteniyor, siz yalnız uzaktan seçtiniz.',mE+' work required, you chose remote only.');
+  if(f.k==='konum')return b('Çalışma yeri: '+cname(f.c)+(f.mode?' ('+mT+')':'')+', bu ülke tercihlerinizde yok.','Based in '+cname(f.c)+(f.mode?' ('+mE+')':'')+', not in your preferred countries.');
   if(f.k==='izin')return b(cname(f.c)+' için çalışma izni isteniyor.','Work authorisation for '+cname(f.c)+' required.');return ''}
  function flagHtml(j){var fl=j.flags||[];if(!fl.length)return '';
   return '<div class="jfl">'+fl.map(function(f){return '<span class="ft">'+b(FK[f.k][0],FK[f.k][1])+'</span>'}).join('')+fl.map(function(f){return '<p>'+flagTxt(f)+'</p>'}).join('')+'</div>'}
@@ -791,9 +792,9 @@ function syncTrv(){var f=$('f-pref'),d=f.querySelector('input[name=tdom]:checked
   if(F.days&&j.posted_at&&Date.now()-Date.parse(j.posted_at)>F.days*864e5)return false;
   return true}
  $('fbar').addEventListener('click',function(e){
-  var c=e.target.closest('[data-fclr]');if(c){var so=F.sort;F=Object.assign({},F0,{sort:so,mode:[],emp:[],lang:[],yrs:[],ctry:[]});FOPEN=null;fSave();drawJobs();return}
+  var c=e.target.closest('[data-fclr]');if(c){var so=F.sort;F=Object.assign({},F0,{sort:so,mode:[],emp:[],lang:[],yrs:[],ctry:[]});FOPEN=null;fSave();(lastQ==null?drawBar:drawJobs)();return}
   var o=e.target.closest('[data-fk]');if(o){var k=o.getAttribute('data-fk'),d=fDefs().filter(function(x){return x.k===k})[0],raw=o.getAttribute('data-fv'),v=d.o.filter(function(x){return String(x[0])===raw})[0][0];
-   if(d.one){F[k]=v;FOPEN=null}else{var a=F[k].slice(),i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);F[k]=a}fSave();drawJobs();return}
+   if(d.one){F[k]=v;FOPEN=null}else{var a=F[k].slice(),i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);F[k]=a}fSave();(lastQ==null?drawBar:drawJobs)();return}
   var t=e.target.closest('[data-f]');if(t){var k2=t.getAttribute('data-f');FOPEN=FOPEN===k2?null:k2;drawBar()}});
  document.addEventListener('click',function(e){if(FOPEN&&document.contains(e.target)&&!$('fbar').contains(e.target)){FOPEN=null;drawBar()}});
 var SEL=null,TAB='det',LIST=[];
@@ -903,7 +904,7 @@ var SEL=null,TAB='det',LIST=[];
    if(x.status===402){$('jres').innerHTML='';freeLeft=0;updGo();return}
    if(x.status===429){$('jres').innerHTML='';say('m-js','daily_limit');updGo();return}
    if(!x.ok){$('jres').innerHTML='';say('m-js','generic');updGo();return}
-   lastQ=q;updGo();FT='ok';JOBS=x.j.jobs||[];EXTRA=x.j.extra||[];SQ=q;$('mf').hidden=!(JOBS.length||EXTRA.length);drawJobs();try{var t=($('mf').hidden?$('jres'):$('mf'));t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})
+   lastQ=q;updGo();FT='ok';JOBS=x.j.jobs||[];EXTRA=x.j.extra||[];SQ=q;$('mf').hidden=false;drawJobs();try{var t=($('mf').hidden?$('jres'):$('mf'));t.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}})
   .catch(function(){busy=false;updGo();$('jres').innerHTML='';say('m-js','network')})}
  $('jq').addEventListener('input',updGo);
  $('jgo').addEventListener('click',doSearch);
